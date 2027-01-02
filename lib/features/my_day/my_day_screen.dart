@@ -65,8 +65,10 @@ import '../../widgets/common/peek_card.dart' show peekAnchorOf;
 import '../../widgets/common/quick_long_press.dart' show secondaryAsHold;
 
 import 'day_stats.dart';
+import 'weather_look.dart';
+import 'weather_strip.dart';
 import 'weather_view.dart';
-import '../../services/weather/weather_service.dart' show weatherForProvider;
+import '../../services/weather/weather_service.dart' show weatherForProvider, weatherSettingsProvider;
 import '../../core/theme/ogneliss_look.dart';
 import '../tasks/task_undo.dart';
 import '../../core/utils/clock_format.dart';
@@ -419,9 +421,11 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
             tooltip: l10n.tr('myDayView'),
             icon: const Icon(AppIcons.tune),
             initialValue: _view.name,
-            onSelected: (v) => v == 'weather'
-                ? unawaited(showWeatherSheet(context))
-                : _setView(_DayView.values.byName(v)),
+            onSelected: (v) => switch (v) {
+              'weather' => unawaited(showWeatherSheet(context, placeKey: ref.read(weatherShownProvider))),
+              'weatherLook' => unawaited(showWeatherLook(context)),
+              _ => _setView(_DayView.values.byName(v)),
+            },
             itemBuilder: (_) => [
               AppMenuEntry(value: _DayView.overview.name, icon: AppIcons.view_agenda, label: l10n.tr('myDayViewOverview')),
               AppMenuEntry(value: _DayView.board.name, icon: AppIcons.view_column, label: l10n.tr('myDayViewBoard')),
@@ -430,6 +434,14 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
               if (weatherAllowed(ref)) ...[
                 const AppMenuEntry.divider(),
                 AppMenuEntry(value: 'weather', icon: AppIcons.partly_cloudy_day, label: l10n.tr('weather')),
+                // Полоса спрятана — вернуть её можно здесь же.
+                if (ref.watch(weatherSettingsProvider.select((s) => s.active && s.place != null)))
+                  AppMenuEntry(
+                    value: 'weatherLook',
+                    icon: AppIcons.tune,
+                    label: l10n.tr('weatherLook'),
+                    subtitle: weatherLookLabel(ref.watch(weatherLookProvider), l10n),
+                  ),
               ],
             ],
           ),

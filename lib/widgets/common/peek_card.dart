@@ -253,7 +253,7 @@ class _PeekOverlayState extends State<_PeekOverlay> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Material(
-                        color: AppColors.cardFill(context),
+                        color: AppColors.floatFill(context),
                         elevation: 12,
                         shadowColor: Colors.black.withValues(alpha: 0.35),
                         borderRadius: Radii.cardAll,
@@ -333,7 +333,7 @@ class _PeekMoreListState extends State<_PeekMoreList> {
     final fold = !_all && rare > 2 && groups.any((g) => !g.rare);
     final shown = [for (final g in groups) if (!fold || !g.rare) g];
     return Material(
-      color: AppColors.cardFill(context),
+      color: AppColors.floatFill(context),
       elevation: 8,
       shadowColor: Colors.black.withValues(alpha: 0.3),
       borderRadius: Radii.cardAll,
@@ -623,7 +623,7 @@ class _PeekActionsRowState extends State<PeekActionsRow> implements HoldTarget {
       );
     if (widget.island) return BarIsland(child: row);
     return Material(
-      color: AppColors.cardFill(context),
+      color: AppColors.floatFill(context),
       elevation: 8,
       shadowColor: Colors.black.withValues(alpha: 0.3),
       borderRadius: Radii.cardAll,
@@ -764,7 +764,7 @@ class _HoldMenuListState extends State<_HoldMenuList> implements HoldTarget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Material(
-      color: AppColors.cardFill(context),
+      color: AppColors.floatFill(context),
       elevation: 12,
       shadowColor: Colors.black.withValues(alpha: 0.35),
       borderRadius: Radii.cardAll,
@@ -975,7 +975,7 @@ class _AnchoredMenuList<T> extends StatelessWidget {
     final withIcons = entries.any((e) => e.icon != null || e.leading != null);
     final withCheck = selected != null || entries.any((e) => e.checked);
     return Material(
-      color: AppColors.cardFill(context),
+      color: AppColors.floatFill(context),
       elevation: 12,
       shadowColor: Colors.black.withValues(alpha: 0.35),
       borderRadius: Radii.cardAll,

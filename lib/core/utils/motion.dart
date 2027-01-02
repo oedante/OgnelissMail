@@ -43,6 +43,9 @@ abstract final class Motion {
   /// Подсветка изменённого места ([ChangeGlow]).
   static const glow = 240;
 
+  /// Найденная поиском настройка: подсветка строки гаснет.
+  static const spot = 900;
+
   /// Шторка снизу.
   static const sheet = 250;
   static const sheetBack = 200;

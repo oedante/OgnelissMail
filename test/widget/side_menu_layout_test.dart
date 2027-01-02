@@ -4,16 +4,25 @@
 // удаляет его свайпом.
 import 'dart:convert';
 
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/gestures.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderContainer, UncontrolledProviderScope;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ogneliss/core/theme/app_icons.dart';
+import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
+import 'package:ogneliss/features/mail/providers/drawer_prefs.dart';
 import 'package:ogneliss/features/mail/providers/mail_providers.dart';
 import 'package:ogneliss/features/mail/widgets/mail_drag.dart';
 import 'package:ogneliss/features/mail/widgets/mail_drawer.dart';
 import 'package:ogneliss/features/settings/providers/account_groups_provider.dart';
+import 'package:ogneliss/features/settings/screens/menu_order_screen.dart';
+import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/widgets/common/tile_grid.dart';
+import 'package:ogneliss/widgets/navigation/app_bottom_bar.dart';
+import 'package:ogneliss/widgets/navigation/section_nav.dart';
 
 import '../support/menu_harness.dart';
 
@@ -96,6 +105,94 @@ void main() {
     expect(box(t).read(activeAccountProvider)?.id, 'a7');
     expect(errors, isEmpty);
     await done(t, db);
+  });
+
+  // «Порядок блоков» (02.01.2027): любая расстановка помещается, у папок
+  // остаётся место, «Избранное» видно.
+  for (final (size, desktop) in const [(Size(1280, 800), true), (Size(1180, 820), false)]) {
+    testWidgets('${desktop ? 'компьютер' : 'планшет'}: части меню — в любом порядке', (t) async {
+      catchOverflow('порядок частей');
+      final prefs = await prefsOf();
+      await prefs.setBool('drawer_pinned', true);
+      final db = (await t.runAsync(() => seed(accounts: 7)))!;
+      await pumpShell(t, db: db, prefs: prefs, size: size, desktop: desktop);
+      Finder part(DrawerBlock b) => switch (b) {
+            DrawerBlock.boxes => _inMenu(find.text('Ящики')),
+            DrawerBlock.sections => _inMenu(find.byType(SectionNav)),
+            DrawerBlock.folders => _inMenu(find.text('Папки')),
+            DrawerBlock.favorites => _inMenu(find.text('Избранное')),
+          };
+      List<List<DrawerBlock>> all(List<DrawerBlock> left) => left.isEmpty
+          ? [[]]
+          : [for (final b in left) for (final rest in all([...left]..remove(b))) [b, ...rest]];
+      for (final order in all(DrawerBlock.values)) {
+        await t.runAsync(() => box(t).read(drawerOrderProvider(desktop).notifier).set(order));
+        await settle(t);
+        // Места мало — части листаются вместе: нижней сначала не видно.
+        final seen = [for (final b in order) if (part(b).evaluate().isNotEmpty) b];
+        final tops = [for (final b in seen) t.getTopLeft(part(b).first).dy];
+        expect(tops, [...tops]..sort(), reason: '$order');
+        if (seen.length < order.length) {
+          expect(seen, order.take(seen.length), reason: '$order');
+          await t.drag(part(seen.last).first, const Offset(0, -700));
+          await settle(t);
+          expect(part(order.last), findsWidgets, reason: '$order: до нижней части можно долистать');
+        }
+        expect(errors, isEmpty, reason: '$order');
+      }
+      await done(t, db);
+    });
+  }
+
+  testWidgets('«Порядок блоков»: выше, по умолчанию, сохранить; без сохранения — вопрос', (t) async {
+    final prefs = await prefsOf();
+    final c = ProviderContainer(overrides: [sharedPrefsProvider.overrideWithValue(prefs)]);
+    AppBottomBar.debugIgnoreDesktopPlatform = false;
+    const l10n = [
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ];
+    await t.pumpWidget(UncontrolledProviderScope(
+      container: c,
+      child: MaterialApp(
+        locale: const Locale('ru'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: l10n,
+        home: Builder(builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MenuOrderScreen())),
+            child: const Text('открыть'))),
+      ),
+    ));
+    await t.tap(find.text('открыть'));
+    await t.pumpAndSettle();
+    expect(find.text('На компьютере'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Ящики, 4 из 4')), findsOneWidget, reason: 'место — вслух');
+    await t.tap(find.byKey(const ValueKey('menu_order_up_boxes')));
+    await t.pumpAndSettle();
+    await t.tap(find.byType(BackButton));
+    await t.pumpAndSettle();
+    expect(find.text('Выйти без сохранения?'), findsOneWidget);
+    await t.tap(find.text('Отмена'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('menu_order_default')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('menu_order_save')));
+    await t.pumpAndSettle();
+    expect(find.byType(MenuOrderScreen), findsNothing);
+    expect(c.read(drawerOrderProvider(true)), DrawerBlock.values);
+    expect(prefs.getStringList('drawer_blocks_desktop'), ['boxes', 'sections', 'folders', 'favorites']);
+    expect(prefs.getStringList('drawer_blocks_tablet'), isNull, reason: 'планшет — отдельно');
+    await t.pumpWidget(const SizedBox());
+    c.dispose();
+  });
+
+  test('сохранённый порядок: повторы и неизвестное — убрать, новое — один раз', () {
+    final r = DrawerOrderNotifier.repair(['folders', 'labels', 'folders', 'boxes']);
+    expect(r.toSet(), DrawerBlock.values.toSet());
+    expect(r.length, 4);
+    expect(r.indexOf(DrawerBlock.folders), lessThan(r.indexOf(DrawerBlock.boxes)), reason: 'выбранное — как было');
   });
 
   testWidgets('поиск: место видно и меняется, запрос остаётся', (t) async {

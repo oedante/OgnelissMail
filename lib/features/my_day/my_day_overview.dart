@@ -1,11 +1,11 @@
 // lib/features/my_day/my_day_overview.dart
 // «Мой день» обзором — основной вид (02.01.2027, концепция «Малахит», экраны
-// 09 и 15): ближайшая встреча и погода, ниже — задачи и расписание. Широкое
-// окно — встреча слева, погода справа, под ними две колонки; узкое — столбцом.
-// День можно сменить; доска и шкала — в меню вида.
+// 06, 09 и 15): под датой — погода полосой, ниже ближайшая встреча, задачи,
+// расписание и письма. Широкое окно — погода и встреча узкой колонкой слева,
+// рабочие колонки справа. День можно сменить; доска и шкала — в меню вида.
 //
-// Верх ([_dayTop]) — общий для обзора, доски и шкалы. Фон ровный, без
-// свечения; погода выключена — её место занимает встреча.
+// Верх ([_dayTop]) — общий для обзора, доски и шкалы. Пейзаж — только внутри
+// полосы погоды, дела — на ровном фоне.
 
 part of 'my_day_screen.dart';
 
@@ -13,11 +13,17 @@ part of 'my_day_screen.dart';
 enum _DayView { overview, board, timeline }
 
 extension _MyDayOverview on _MyDayScreenState {
-  /// Уже — встреча и погода друг под другом.
+  /// Шкала: отсюда погода и встреча — рядом, уже — друг под другом.
   static const _pairWidth = 620.0;
 
-  /// Отсюда задачи и расписание — двумя колонками.
+  /// Отсюда погода и встреча — колонкой слева от дел.
   static const _columnsWidth = 700.0;
+
+  /// Отсюда задачи и расписание — двумя колонками.
+  static const _twoWidth = 640.0;
+
+  /// Полоса погоды не тянется во всю доску: пейзаж на ней — фон, а не баннер.
+  static double _sideOf(double width) => (width * 0.36).clamp(320.0, 380.0);
 
   /// Шире строки читаются с трудом: содержимое — по середине окна.
   static const _maxWidth = 1240.0;
@@ -36,20 +42,35 @@ extension _MyDayOverview on _MyDayScreenState {
       final tasks = _tasksSection(context, d, now, l10n);
       final letters = _lettersSection(context, d, now, l10n);
       final schedule = _scheduleSection(context, d, day, now, l10n);
+      final side0 = _sideOf(inner);
+      final rest = inner - side0 - Space.l;
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(side, surface ? Space.m : 0, side, Space.xl),
         children: [
           if (dayBar) _dayBar(context, day, now, l10n),
-          _dayTop(context, d, day, now, l10n, width: inner),
-          const SizedBox(height: Space.s),
           if (wide)
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [tasks, ?letters])),
+              SizedBox(
+                width: side0,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  _dayTop(context, d, day, now, l10n, width: side0),
+                  ?letters,
+                ]),
+              ),
               const SizedBox(width: Space.l),
-              Expanded(child: schedule),
+              if (rest >= _twoWidth) ...[
+                Expanded(child: tasks),
+                const SizedBox(width: Space.l),
+                Expanded(child: schedule),
+              ] else
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [tasks, schedule]),
+                ),
             ])
           else ...[
+            _dayTop(context, d, day, now, l10n, width: inner),
+            const SizedBox(height: Space.xs),
             tasks,
             schedule,
             ?letters,
@@ -94,36 +115,55 @@ extension _MyDayOverview on _MyDayScreenState {
     );
   }
 
-  // ── Верх: ближайшая встреча и погода ──
+  // ── Верх: погода и ближайшая встреча ──
 
+  /// [compact] — над шкалой: там важна высота, встреча и так стоит на шкале.
   Widget _dayTop(BuildContext context, _MyDayData d, DateTime day, DateTime now, AppLocalizations l10n,
       {required double width, bool compact = false}) {
     // Прогноз — на сейчас: у другого дня погоды нет.
-    final weather = day == _dayOf(now) && WeatherCard.on(ref);
+    final weather = day == _dayOf(now) && WeatherStrip.on(ref);
     final meeting = _meetingCard(context, d, day, now, l10n, compact: compact);
     if (!weather) return Padding(padding: const EdgeInsets.only(top: Space.xs), child: meeting);
-    if (width >= _pairWidth && !compact) {
-      final side = (width - Space.m) * 0.4;
+    if (compact && width >= _pairWidth) {
       return Padding(
         padding: const EdgeInsets.only(top: Space.xs),
-        child: IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(child: meeting),
-            const SizedBox(width: Space.m),
-            SizedBox(width: side, child: WeatherCard(width: side)),
-          ]),
-        ),
+        child: Row(children: [
+          SizedBox(width: _sideOf(width), child: const WeatherStrip()),
+          const SizedBox(width: Space.m),
+          Expanded(child: meeting),
+        ]),
       );
     }
     return Padding(
       padding: const EdgeInsets.only(top: Space.xs),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        WeatherStrip(low: compact),
+        SizedBox(height: compact ? Space.s : Space.xs),
         meeting,
-        SizedBox(height: compact ? Space.s : Space.m),
-        WeatherCard(width: width, line: compact),
       ]),
     );
   }
+
+  /// Встреча верхней карточки: идущая, иначе ближайшая.
+  static CalendarEvent? _mainMeeting(_MyDayData d, DateTime now) {
+    CalendarEvent? next;
+    for (final e in d.events) {
+      if (e.isAllDay || !e.endTime.toLocal().isAfter(now)) continue;
+      if (!e.startTime.toLocal().isAfter(now)) return e;
+      if (next == null || e.startTime.isBefore(next.startTime)) next = e;
+    }
+    return next;
+  }
+
+  /// С чем пересекается встреча (ещё не закончившиеся).
+  static Map<String, List<String>> _clashes(_MyDayData d, DateTime now) => DayStats.conflicts([
+        for (final e in d.events)
+          if (!e.isAllDay && e.endTime.toLocal().isAfter(now))
+            DayMeeting(id: e.id, title: e.title, start: e.startTime.toLocal(), end: e.endTime.toLocal(), free: e.showAs == 0),
+      ]);
+
+  static String _clashText(List<String> names, AppLocalizations l10n) => l10n.tr('myDayConflict').replaceAll(
+      '{names}', names.map((t) => t.trim().isEmpty ? l10n.tr('noSubject') : t).join(', '));
 
   Widget _meetingCard(BuildContext context, _MyDayData d, DateTime day, DateTime now, AppLocalizations l10n,
       {required bool compact}) {
@@ -190,80 +230,183 @@ extension _MyDayOverview on _MyDayScreenState {
 
     final start = e.startTime.toLocal(), end = e.endTime.toLocal();
     final isLive = live.isNotEmpty;
-    final label = isLive
-        ? '${l10n.tr('myDayNow')} · ${l10n.tr('myDayUntil').replaceAll('{time}', t.format(end))}'
-        : [
-            l10n.tr('myDayNextMeeting'),
-            if (isToday) l10n.tr('myDayIn').replaceAll('{d}', _MyDayScreenState._left(start.difference(now), l10n)),
-          ].join(' · ');
+    final label = isLive ? l10n.tr('myDayNowLabel') : l10n.tr('myDayNextMeeting');
+    final left = isLive
+        ? l10n.tr('myDayUntil').replaceAll('{time}', t.format(end))
+        : (isToday ? l10n.tr('myDayIn').replaceAll('{d}', _MyDayScreenState._left(start.difference(now), l10n)) : '');
     final place = (e.location ?? '').trim();
     final link = (e.onlineMeetingUrl ?? '').isNotEmpty
         ? e.onlineMeetingUrl
         : MeetingLinkService.find(location: e.location, description: e.description)?.url;
+    final where = place.isNotEmpty && place != link ? place : (link != null ? l10n.tr('calOnlineMeeting') : '');
+    void open() => unawaited(context.push(eventDetailsPath(e.id, accountId: e.accountId)));
+    final accent = isLive ? AppColors.successText(context) : theme.colorScheme.primary;
+    const digits = [FontFeature.tabularFigures()];
+    final hours = '${t.format(start)} – ${t.format(end)}';
+
+    if (compact) {
+      return _dayCard(
+        context,
+        onTap: open,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.m),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text([label, left].where((x) => x.isNotEmpty).join(' · '),
+                key: const ValueKey('my_day_next_label'),
+                maxLines: context.textLines(1),
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium
+                    ?.copyWith(color: accent, fontWeight: FontWeight.w600, fontFeatures: digits)),
+            Text(_titleOf(e, l10n),
+                maxLines: context.textLines(1),
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+            Text([hours, where].where((x) => x.isNotEmpty).join(' · '),
+                maxLines: context.textLines(1),
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(color: muted, fontFeatures: digits)),
+          ]),
+        ),
+      );
+    }
+
     // «К встрече» — письма по теме — ближайшей в пределах двух часов.
     final soon = isToday && start.difference(now) <= const Duration(hours: 2);
-    final letters = soon && !compact ? (ref.watch(meetingPrepProvider(e)).value?.mails.length ?? 0) : 0;
-    void open() => unawaited(context.push(eventDetailsPath(e.id, accountId: e.accountId)));
-    return _dayCard(
-      context,
-      onTap: open,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(Space.l + Space.xs, compact ? Space.m : Space.l, Space.l, compact ? Space.m : Space.l),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(
-            _caps(label, l10n.localeCode),
-            semanticsLabel: label,
-            key: const ValueKey('my_day_next_label'),
-            maxLines: context.textLines(2),
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: isLive ? AppColors.successText(context) : theme.colorScheme.primary,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.4,
-              fontFeatures: const [FontFeature.tabularFigures()],
+    final letters = soon ? (ref.watch(meetingPrepProvider(e)).value?.mails.length ?? 0) : 0;
+    final accounts = ref.watch(accountsProvider);
+    final box = accounts.length > 1
+        ? EmailListTile.accountMarkOf(accounts, e.accountId, labels: ref.watch(accountLabelsProvider))
+        : null;
+    final clash = _clashes(d, now)[e.id];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _sectionHead(
+        context,
+        key: const ValueKey('my_day_next_label'),
+        title: label,
+        trailing: [
+          if (left.isNotEmpty)
+            Flexible(
+              // Крупный шрифт — в две строки рядом с названием раздела.
+              flex: context.isLargeText ? 1 : 0,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: Space.s, end: Space.xs),
+                child: Text(capitalize(left),
+                    textAlign: TextAlign.end,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: isLive ? accent : muted, fontFeatures: digits)),
+              ),
             ),
-          ),
-          const SizedBox(height: Space.xs),
-          Text(_titleOf(e, l10n),
-              maxLines: context.textLines(compact ? 1 : 2),
-              overflow: TextOverflow.ellipsis,
-              style: (compact ? theme.textTheme.titleMedium : theme.textTheme.headlineSmall)
-                  ?.copyWith(fontWeight: FontWeight.w600)),
-          const SizedBox(height: Space.xxs),
-          Text(
-            [
-              '${t.format(start)} – ${t.format(end)}',
-              if (place.isNotEmpty && place != link) place else if (link != null) l10n.tr('calOnlineMeeting'),
-            ].join(' · '),
-            maxLines: context.textLines(1),
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodyMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-          ),
-          if (!compact) ...[
-            ?_people(context, e, l10n),
-            if (link != null || letters > 0)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.s),
-                child: Wrap(spacing: Space.s, runSpacing: Space.xs, children: [
-                  if (link != null)
-                    FilledButton.tonalIcon(
+        ],
+      ),
+      _dayCard(
+        context,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          InkWell(
+            onTap: open,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.m),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                // Время слева, ящик справа; крупный шрифт — ящик под временем.
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: Space.s,
+                    runSpacing: Space.xs,
+                    children: [
+                      Text(hours,
+                          style: theme.textTheme.titleSmall
+                              ?.copyWith(color: accent, fontWeight: FontWeight.w600, fontFeatures: digits)),
+                      if (box != null) _boxMark(context, box),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: Space.xs),
+                Text(_titleOf(e, l10n),
+                    maxLines: context.textLines(2),
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleLarge?.copyWith(fontSize: 20, height: 1.25, fontWeight: FontWeight.w600)),
+                if (where.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.xs),
+                    child: Row(children: [
+                      Icon(place.isNotEmpty && place != link ? AppIcons.location_on : AppIcons.videocam,
+                          size: Sizes.iconInline, color: muted),
+                      const SizedBox(width: Space.s),
+                      Expanded(
+                        child: Text(where,
+                            maxLines: context.textLines(1),
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+                      ),
+                    ]),
+                  ),
+                if (clash != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.xs),
+                    child: Text(_clashText(clash, l10n),
+                        style: theme.textTheme.bodySmall?.copyWith(color: AppColors.errorText(context))),
+                  ),
+                ?_people(context, e, l10n),
+                if (link != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.s),
+                    child: FilledButton.tonalIcon(
                       icon: const Icon(AppIcons.videocam, size: Sizes.iconInline),
                       label: Text(l10n.tr('calJoin')),
                       onPressed: () => unawaited(joinMeeting(link, l10n)),
                     ),
-                  if (letters > 0)
-                    TextButton.icon(
-                      icon: const Icon(AppIcons.mail, size: Sizes.iconInline),
-                      label: Text(l10n.tr('myDayPrepChip').replaceAll('{n}', '$letters')),
-                      onPressed: open,
+                  ),
+                if (extra.isNotEmpty) const SizedBox(height: Space.s),
+                ...extra,
+              ]),
+            ),
+          ),
+          if (letters > 0) ...[
+            const Divider(height: 1, thickness: 1, indent: Space.l, endIndent: Space.l),
+            InkWell(
+              onTap: open,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: Sizes.tapTarget),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.l),
+                  child: Row(children: [
+                    Icon(AppIcons.mail, size: Sizes.iconInline + 2, color: theme.colorScheme.primary),
+                    const SizedBox(width: Space.m),
+                    Expanded(
+                      child: Text(l10n.tr('myDayPrepChip').replaceAll('{n}', '$letters'),
+                          style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary)),
                     ),
-                ]),
+                    Icon(AppIcons.chevron_right, size: Sizes.iconRow, color: theme.colorScheme.primary),
+                  ]),
+                ),
               ),
-            if (extra.isNotEmpty) const SizedBox(height: Space.s),
-            ...extra,
+            ),
           ],
         ]),
       ),
+    ]);
+  }
+
+  /// Ящик встречи: точка его цвета и название.
+  Widget _boxMark(BuildContext context, ({int color, String label}) box) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: Space.xxs + 1),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.6),
+        borderRadius: Radii.chipAll,
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: 8, height: 8, decoration: BoxDecoration(color: Color(box.color), shape: BoxShape.circle)),
+        const SizedBox(width: Space.xs + Space.xxs),
+        Flexible(
+          child: Text(box.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSecondaryContainer)),
+        ),
+      ]),
     );
   }
 
@@ -460,11 +603,13 @@ extension _MyDayOverview on _MyDayScreenState {
         if (a.isAllDay != b.isAllDay) return a.isAllDay ? -1 : 1;
         return a.startTime.compareTo(b.startTime);
       });
-    final clashes = DayStats.conflicts([
+    final clashes = _clashes(d, now);
+    // Встреча верхней карточки — только там: дважды на одном экране не нужна.
+    final main = day == _dayOf(now) ? _mainMeeting(d, now) : null;
+    final rest = [
       for (final e in events)
-        if (!e.isAllDay && e.endTime.toLocal().isAfter(now))
-          DayMeeting(id: e.id, title: e.title, start: e.startTime.toLocal(), end: e.endTime.toLocal(), free: e.showAs == 0),
-    ]);
+        if (main == null || e.id != main.id || e.accountId != main.accountId) e,
+    ];
     final error = Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.errorText(context));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _sectionHead(
@@ -478,8 +623,9 @@ extension _MyDayOverview on _MyDayScreenState {
           ),
         ],
       ),
-      if (events.isEmpty) _emptyCard(context, AppIcons.event_available, l10n.tr('noEventsThisDay')),
-      for (final e in events) ...[
+      if (rest.isEmpty)
+        _emptyCard(context, AppIcons.event_available, l10n.tr(main == null ? 'noEventsThisDay' : 'myDayNoOther')),
+      for (final e in rest) ...[
         EventTile(
           key: ValueKey('day_e${e.accountId}|${e.id}'),
           event: e,
@@ -492,11 +638,7 @@ extension _MyDayOverview on _MyDayScreenState {
         if (clashes[e.id] case final names?)
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.xs),
-            child: Text(
-              l10n.tr('myDayConflict').replaceAll(
-                  '{names}', names.map((t) => t.trim().isEmpty ? l10n.tr('noSubject') : t).join(', ')),
-              style: error,
-            ),
+            child: Text(_clashText(names, l10n), style: error),
           ),
       ],
     ]);
@@ -505,9 +647,10 @@ extension _MyDayOverview on _MyDayScreenState {
   // ── Общие части ──
 
   /// Название раздела, число и действия справа — на одной высоте у всех.
-  Widget _sectionHead(BuildContext context, {required String title, int? count, List<Widget> trailing = const []}) {
+  Widget _sectionHead(BuildContext context, {Key? key, required String title, int? count, List<Widget> trailing = const []}) {
     final theme = Theme.of(context);
     return ConstrainedBox(
+      key: key,
       constraints: const BoxConstraints(minHeight: Sizes.tapTarget),
       child: Padding(
         padding: const EdgeInsetsDirectional.only(start: Space.xs),
@@ -559,10 +702,6 @@ extension _MyDayOverview on _MyDayScreenState {
 
   static String _titleOf(CalendarEvent e, AppLocalizations l10n) =>
       e.title.trim().isEmpty ? l10n.tr('noSubject') : e.title.trim();
-
-  /// Прописными — по правилам языка: в турецком «i» → «İ».
-  static String _caps(String s, String locale) =>
-      (locale.startsWith('tr') ? s.replaceAll('i', 'İ') : s).toUpperCase();
 }
 
 DateTime _dayOf(DateTime d) => DateTime(d.year, d.month, d.day);

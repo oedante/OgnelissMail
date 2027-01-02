@@ -223,9 +223,9 @@ extension _MyDayTimeline on _MyDayScreenState {
       final wide = c.maxWidth >= Breakpoints.tablet;
       final header = Padding(
         padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, 0),
-        // На телефоне высота — шкале: встреча и погода коротко.
+        // Высота — шкале: встреча и погода коротко.
         child: _dayTop(context, d, _dayOf(now), now, l10n,
-            width: c.maxWidth - (wide ? 340 : 0) - 2 * Space.m, compact: !wide),
+            width: c.maxWidth - (wide ? 340 : 0) - 2 * Space.m, compact: true),
       );
       if (wide) {
         return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

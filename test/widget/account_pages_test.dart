@@ -21,7 +21,7 @@ import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/mail/providers/mail_providers.dart';
 import 'package:ogneliss/features/settings/screens/account_screen.dart';
 import 'package:ogneliss/features/settings/screens/auto_reply_screen.dart';
-import 'package:ogneliss/features/settings/settings_search.dart';
+import 'package:ogneliss/features/settings/screens/settings_screen.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/services/mail/auto_responder_service.dart';
 import 'package:ogneliss/services/mail/engine/mail_engine_service.dart';
@@ -110,26 +110,27 @@ void main() {
   final mail = _acc('a', AccountType.imap, 'ivan@example.com');
   final other = _acc('b', AccountType.imap, 'office@example.org');
 
-  testWidgets('главный экран ящика короткий; «Получение» и «Отправка» — внутри', (tester) async {
+  testWidgets('экран ящика: чей он, задачи этого ящика; «Получение» и «Отправитель» — внутри', (tester) async {
     await pump(tester, const AccountScreen(accountId: 'a'), [mail, other]);
-    expect(find.byKey(const ValueKey('account_receiving')), findsOneWidget);
-    expect(find.byKey(const ValueKey('account_sending')), findsOneWidget);
+    final header = find.byKey(const ValueKey('box_header'));
+    expect(find.descendant(of: header, matching: find.text('ivan@example.com')), findsOneWidget, reason: 'адрес — целиком');
+    for (final k in ['signatures', 'auto_reply', 'notify', 'receiving', 'sending', 'server']) {
+      expect(find.byKey(ValueKey('account_$k')), findsOneWidget, reason: k);
+    }
     expect(find.text('Имя отправителя'), findsNothing);
     expect(find.text('Папки ящика'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('account_receiving')));
     await _settle(tester);
     expect(find.text('Проверка почты'), findsOneWidget);
-    expect(find.text('Уведомления о письмах'), findsOneWidget);
-    expect(find.byKey(const ValueKey('account_switch_b')), findsNothing, reason: 'переключатель — на главном экране ящика');
+    expect(find.text('Уведомления о письмах'), findsNothing, reason: 'уведомления — на экране ящика, в одном месте');
     await tester.tap(find.byType(BackButton).last);
     await _settle(tester);
 
     await tester.tap(find.byKey(const ValueKey('account_sending')));
     await _settle(tester);
     expect(find.text('Имя отправителя'), findsOneWidget);
-    expect(find.text('Подписи'), findsOneWidget);
-    expect(find.text('Автоответ'), findsOneWidget);
+    expect(find.text('Подписи'), findsNothing);
     await done(tester);
   });
 
@@ -176,8 +177,7 @@ void main() {
   });
 
   testWidgets('поиск по настройкам понимает обычные слова', (tester) async {
-    await pump(tester, const _SearchHome(), [mail]);
-    await tester.tap(find.byType(IconButton));
+    await pump(tester, const SettingsScreen(), [mail]);
     await _settle(tester);
     for (final (q, hit) in [
       ('тёмная тема', 'Тема'),
@@ -199,19 +199,9 @@ void main() {
     await tester.enterText(find.byType(TextField), 'щщщщ');
     await _settle(tester);
     expect(find.byType(ListTile), findsNothing);
+    expect(find.text('Нет результатов'), findsOneWidget);
     await done(tester);
   });
-}
-
-class _SearchHome extends StatelessWidget {
-  const _SearchHome();
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        body: IconButton(
-          icon: const Icon(Icons.search),
-          onPressed: () => showSearch<void>(context: context, delegate: SettingsSearchDelegate(AppLocalizations.of(context))),
-        ),
-      );
 }
 
 Future<void> _settle(WidgetTester tester) async {

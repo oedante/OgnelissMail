@@ -258,7 +258,7 @@ class AppSettings {
     this.licenseAccepted = false,
     this.themePreset = ThemePreset.malachite,
     this.accentColor,
-    this.listTint = ListTint.subtle,
+    this.listTint = ListTint.none,
     this.corners = CornerSize.medium,
     this.listDensity = ListDensity.normal,
     this.highContrast = false,
@@ -600,7 +600,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       licenseAccepted: _p.getBool(_K.licenseAccepted) ?? false,
       themePreset: ThemePreset.values.asNameMap()[_p.getString(_K.themePreset)] ?? ThemePreset.malachite,
       accentColor: _p.getInt(_K.accentColor),
-      listTint: ListTint.values[(_p.getInt(_K.listTint) ?? ListTint.subtle.index).clamp(0, ListTint.values.length - 1)],
+      listTint: ListTint.values[(_p.getInt(_K.listTint) ?? ListTint.none.index).clamp(0, ListTint.values.length - 1)],
       corners: CornerSize.values[(_p.getInt(_K.corners) ?? CornerSize.medium.index).clamp(0, CornerSize.values.length - 1)],
       listDensity:
           ListDensity.values[(_p.getInt(_K.listDensity) ?? ListDensity.normal.index).clamp(0, ListDensity.values.length - 1)],

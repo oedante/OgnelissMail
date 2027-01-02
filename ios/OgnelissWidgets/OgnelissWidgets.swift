@@ -88,12 +88,12 @@ private func dyn(_ light: UInt32, _ dark: UInt32) -> Color {
 }
 
 // Фон — как подложка «Мой день» в приложении (чисто белый выделялся, 10.10.2026).
-private let cBg = dyn(0xE4EDE9, 0x101D2D)
-private let cCard = dyn(0xF6FAF8, 0x192B39)
-private let cDivider = dyn(0xD3E0DB, 0x2C434E)
-private let cText = dyn(0x172E31, 0xF6FAF9)
-private let cSub = dyn(0x415958, 0xB4C8C9)
-private let cMuted = dyn(0x5A706F, 0x8FA6A8)
+private let cBg = dyn(0xE8EBEE, 0x121417)
+private let cCard = dyn(0xF8F9FA, 0x212529)
+private let cDivider = dyn(0xD2D7DD, 0x3B4149)
+private let cText = dyn(0x1A1F26, 0xE6E9ED)
+private let cSub = dyn(0x4A5462, 0xB4BBC5)
+private let cMuted = dyn(0x5F6875, 0x949CA7)
 private let cAccent = dyn(0x075E57, 0xA2E8C7)
 private let cOnAccent = dyn(0xFFFFFF, 0x0D352E)
 private let cTask = dyn(0x3F6E4B, 0x8CC59A)

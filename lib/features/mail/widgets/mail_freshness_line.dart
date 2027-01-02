@@ -54,6 +54,10 @@ class MailFreshnessLine extends ConsumerStatefulWidget {
   /// нет сети, идёт загрузка — как прежде, сначала об этом.
   final bool tailFirst;
 
+  /// Короткая замена [tail], когда вся строка не помещается (с [tailFirst]).
+  /// Пусто — остаётся [tail], а время обновления — без слов: значок и «15:40».
+  final List<InlineSpan> shortTail;
+
   const MailFreshnessLine({
     super.key,
     required this.accounts,
@@ -64,6 +68,7 @@ class MailFreshnessLine extends ConsumerStatefulWidget {
     this.maxLines = 1,
     this.loading,
     this.tailFirst = false,
+    this.shortTail = const [],
   });
 
   @override
@@ -163,8 +168,7 @@ class _MailFreshnessLineState extends ConsumerState<MailFreshnessLine> with Widg
     final base = widget.style ?? Theme.of(context).textTheme.bodySmall;
     final warn = icon != null;
     final statusStyle = warn ? base?.copyWith(color: widget.warnColor, fontWeight: FontWeight.w600) : base;
-    return Text.rich(
-      TextSpan(style: base, children: [
+    final mark = [
         if (icon != null)
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
@@ -181,20 +185,90 @@ class _MailFreshnessLineState extends ConsumerState<MailFreshnessLine> with Widg
               child: Icon(AppIcons.check_circle, fill: 1, size: (base?.fontSize ?? 11) + 4, color: widget.okColor),
             ),
           ),
-        if (widget.tailFirst && ok && widget.tail.isNotEmpty) ...[
-          ...widget.tail,
+    ];
+    if (widget.tailFirst && ok && widget.tail.isNotEmpty) {
+      return LayoutBuilder(
+        builder: (context, box) =>
+            _tailThenStatus(context, box.maxWidth, mark, text, _stamp(at!, now), base, statusStyle),
+      );
+    }
+    return Text.rich(
+      TextSpan(style: base, children: [
+        ...mark,
+        TextSpan(text: text, style: statusStyle),
+        if (widget.tail.isNotEmpty) ...[
           const TextSpan(text: '  ·  '),
-          TextSpan(text: text, style: statusStyle),
-        ] else ...[
-          TextSpan(text: text, style: statusStyle),
-          if (widget.tail.isNotEmpty) ...[
-            const TextSpan(text: '  ·  '),
-            ...widget.tail,
-          ],
+          ...widget.tail,
         ],
       ]),
       maxLines: widget.maxLines,
       overflow: TextOverflow.ellipsis,
     );
+  }
+
+  /// Ящик и за ним время обновления. Не помещается — короткое название ящика
+  /// или, если его нет, время [stamp] без слов; обрезается последним ящик.
+  Widget _tailThenStatus(
+    BuildContext context,
+    double width,
+    List<InlineSpan> mark,
+    String text,
+    String stamp,
+    TextStyle? base,
+    TextStyle? statusStyle,
+  ) {
+    final status = TextSpan(text: '  ·  $text', style: statusStyle);
+    bool fits(List<InlineSpan> tail) {
+      final painter = TextPainter(
+        text: TextSpan(style: DefaultTextStyle.of(context).style.merge(base), children: [...tail, status]),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final w = painter.width;
+      painter.dispose();
+      return w <= width;
+    }
+
+    // Значок перед строкой мерить нечем — там, где он есть, строка одна на всю
+    // ширину карточки.
+    if (mark.isNotEmpty || widget.maxLines > 1 || !width.isFinite || fits(widget.tail)) {
+      return Text.rich(
+        TextSpan(style: base, children: [...mark, ...widget.tail, status]),
+        maxLines: widget.maxLines,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+    final named = widget.shortTail.isNotEmpty;
+    final tail = named ? widget.shortTail : widget.tail;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Flexible(
+        child: Text.rich(TextSpan(style: base, children: tail), maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
+      ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: width * 0.7),
+        child: Text.rich(
+          TextSpan(style: base, children: [
+            if (named)
+              status
+            else ...[
+              const TextSpan(text: '  ·  '),
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(end: Space.xxs),
+                  child: Icon(AppIcons.sync, size: (base?.fontSize ?? 11) + 1, color: statusStyle?.color),
+                ),
+              ),
+              TextSpan(text: stamp, style: statusStyle),
+            ],
+          ]),
+          // Вслух — словами, как и в полной строке.
+          semanticsLabel: text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    ]);
   }
 }

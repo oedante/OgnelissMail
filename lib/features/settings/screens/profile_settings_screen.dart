@@ -5,6 +5,12 @@
 // приложения»), снизу — настройки Календаря, Контактов, Задач и Заметок
 // (раньше — четыре строки на главном экране настроек).
 
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import '../../my_day/weather_look.dart' show weatherLookProvider;
+import '../../my_day/weather_view.dart' show showWeatherLook, weatherLookLabel;
+import '../widgets/look_sections.dart' show PhoneLayoutSections, RotationSection;
 import '../../../widgets/ui/wheel_pickers.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
@@ -22,6 +28,10 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../../core/utils/clock_format.dart';
 
+/// Телефон или планшет: у компьютера нет виджетов рабочего стола.
+bool get _touch =>
+    !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+
 class ProfileSettingsScreen extends ConsumerWidget {
   const ProfileSettingsScreen({super.key});
 
@@ -35,7 +45,7 @@ class ProfileSettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: BarTitle(l10n.tr('sectionModules')),
+        title: BarTitle(l10n.tr('setPanels')),
       )),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
@@ -71,6 +81,14 @@ class ProfileSettingsScreen extends ConsumerWidget {
               value: st.myDay,
               onChanged: sn.setMyDay,
             ),
+            if (st.myDay)
+              SettingsItem(
+                key: const ValueKey('sections_weather'),
+                icon: AppIcons.wb_sunny,
+                title: l10n.tr('weatherLook'),
+                value: weatherLookLabel(ref.watch(weatherLookProvider), l10n),
+                onTap: () => unawaited(showWeatherLook(context)),
+              ),
             SettingsSwitchItem(
               icon: AppIcons.task_alt,
               title: l10n.tr('controlFilter'),
@@ -150,7 +168,19 @@ class ProfileSettingsScreen extends ConsumerWidget {
                 subtitle: l10n.tr('mailModuleDesc'),
                 onTap: () => context.push('/settings/notes'),
               ),
+            // Виджеты (телефон и планшет) — раньше на главном экране.
+            if (_touch)
+              SettingsItem(
+                key: const ValueKey('settings_widgets'),
+                icon: AppIcons.widgets,
+                title: l10n.tr('widgetsSettingsTitle'),
+                subtitle: l10n.tr('widgetsSettingsDesc'),
+                onTap: () => context.push('/settings/widgets'),
+              ),
           ]),
+          // Боковое меню, нижняя панель, поворот (раньше — «Текст и экран»).
+          const PhoneLayoutSections(),
+          const RotationSection(),
         ],
       ),
     );

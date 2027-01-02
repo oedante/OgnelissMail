@@ -107,15 +107,10 @@ class EmailListTile extends ConsumerWidget {
   /// «В архив»…): свайпом их с диктором не сделать.
   final Map<String, VoidCallback> spokenActions;
 
-  /// Строка внутри карточки дня (телефон, концепция «Малахит»): поля 12
-  /// вместо 16 и цвет карточки.
-  final bool inCard;
-
   /// Линия под строкой от начала текста — между письмами одного дня.
   final bool divider;
 
   const EmailListTile({
-    this.inCard = false,
     this.divider = false,
     this.showLaterTime = false,
     this.showControlDue = false,
@@ -436,15 +431,14 @@ class EmailListTile extends ConsumerWidget {
     // Фон строки: лента — цвета поверхности (белая в светлой теме), выбранное
     // письмо — заливкой secondaryContainer, правило «подсветить» и
     // непрочитанное — лёгким оттенком поверх фона ленты.
-    final edge = inCard ? Space.m : Space.l;
-    final listBg = inCard ? AppColors.rowCard(context) : AppColors.listFill(context);
+    const edge = Space.l;
+    final listBg = AppColors.listFill(context);
     final rowColor = isSelected
         ? theme.colorScheme.secondaryContainer
         : hlColor != null
             ? Color.alphaBlend(hlColor, listBg)
             // Непрочитанное — точкой, жирным и временем цвета темы, без
-            // заливки (концепция «Малахит», 02.01.2027): залитая строка
-            // сливалась с фоном между карточками.
+            // заливки (концепция «Малахит», 02.01.2027).
             : listBg;
 
     // Экранному диктору — вся строка одной фразой: сначала то, что глазами
@@ -537,7 +531,7 @@ class EmailListTile extends ConsumerWidget {
                       onLongPress: onAvatarLongPress ?? onLongPress,
                       tracker: onAvatarLongPress == null ? holdTracker : avatarHoldTracker,
                       child: Padding(
-                      padding: EdgeInsets.only(left: edge, right: Space.m),
+                      padding: const EdgeInsets.only(left: edge, right: Space.m),
                       child: _avatarSlot(
                         compact,
                         isInSelectionMode
@@ -835,7 +829,7 @@ class EmailListTile extends ConsumerWidget {
             // в высококонтрастной теме — под каждой строкой.
             if (divider || OgnelissLook.of(context).outlined)
               Padding(
-                padding: EdgeInsetsDirectional.only(start: edge + avatarSize + Space.m, end: divider ? Space.m : 0),
+                padding: EdgeInsetsDirectional.only(start: edge + avatarSize + Space.m, end: divider ? edge : 0),
                 child: Divider(
                     height: 1,
                     thickness: 1,

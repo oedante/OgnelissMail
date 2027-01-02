@@ -41,7 +41,6 @@ import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/archive/screens/archive_screen.dart';
 import 'package:ogneliss/features/auth/screens/login_screen.dart';
-import 'package:ogneliss/features/settings/screens/general_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/appearance_screen.dart';
 import 'package:ogneliss/features/settings/screens/notifications_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/mail_settings_screen.dart';
@@ -82,6 +81,7 @@ import 'package:ogneliss/features/assignments/project_editor.dart' show ProjectE
 import 'package:ogneliss/features/assignments/assignment_screen.dart';
 import 'package:ogneliss/services/assignments/assignment_codec.dart';
 import 'package:ogneliss/services/assignments/assignment_store.dart';
+import 'package:ogneliss/features/my_day/weather_strip.dart' show weatherShownProvider;
 import 'package:ogneliss/features/my_day/weather_view.dart' show showWeatherSheet;
 import 'package:ogneliss/services/weather/weather_service.dart';
 import 'package:ogneliss/services/weather/weather_symbols.dart';
@@ -132,6 +132,8 @@ Future<AppDatabase> _db() async {
         displayName: 'Иван Петров',
         username: 'i.petrov',
         createdAt: DateTime(2026),
+        // Обычный вид шапки: «Обновлено сейчас».
+        lastSyncAt: Value(DateTime.now()),
       ));
   await db.into(db.folders).insert(FoldersCompanion.insert(
         id: 'inbox',
@@ -828,9 +830,9 @@ void main() {
   // обзор, доска и шкала на телефоне и компьютере, прогноз по часам, крупный
   // шрифт. Время суток — как на часах машины: TZ='<X>-5:40' сдвигает их.
   // Запуск: flutter test tool/shots --plain-name «малахит-день» --update-goldens
-  WeatherForecast fakeWeather(String key) {
+  WeatherForecast fakeWeather(String key, [String symbol = 'lightrainshowers_day']) {
     final now = DateTime.now();
-    final own = key.startsWith('59');
+    final own = key.startsWith('55');
     WeatherPoint at(int hours, double temp, String symbol) => WeatherPoint(
           at: DateTime(now.year, now.month, now.day, now.hour + hours),
           temp: temp,
@@ -839,7 +841,7 @@ void main() {
           symbol: WeatherSymbols.known(symbol),
         );
     return WeatherForecast(
-      now: own ? at(0, 6.2, 'partlycloudy_day') : at(0, -11, 'clearsky_day'),
+      now: own ? at(0, symbol.contains('snow') ? -6 : 7.2, symbol) : at(0, -11, 'clearsky_day'),
       min: own ? -1 : -14,
       max: own ? 8 : -9,
       fetchedAt: now.subtract(const Duration(minutes: 4)),
@@ -909,16 +911,18 @@ void main() {
 
   for (final dark in const [false, true]) {
     final t = dark ? 'dark' : 'light';
-    for (final (name, size, view, text) in const [
-      ('phone', Size(412, 884), 'overview', 1.0),
-      ('phone_sheet', Size(412, 884), 'overview', 1.0),
-      ('phone_board', Size(412, 884), 'board', 1.0),
-      ('phone_timeline', Size(412, 884), 'timeline', 1.0),
-      ('phone_large', Size(360, 800), 'overview', 1.8),
-      ('tablet', Size(1024, 840), 'overview', 1.0),
-      ('desktop', Size(1440, 940), 'overview', 1.0),
-      ('desktop_board', Size(1440, 940), 'board', 1.0),
-      ('desktop_timeline', Size(1440, 940), 'timeline', 1.0),
+    for (final (name, size, view, text, symbol) in const [
+      ('phone', Size(412, 884), 'overview', 1.0, 'lightrainshowers_day'),
+      ('phone_city', Size(412, 884), 'overview', 1.0, 'clearsky_day'),
+      ('phone_compact', Size(360, 800), 'overview', 1.0, 'cloudy'),
+      ('phone_sheet', Size(412, 884), 'overview', 1.0, 'lightrainshowers_day'),
+      ('phone_board', Size(412, 884), 'board', 1.0, 'snow'),
+      ('phone_timeline', Size(412, 884), 'timeline', 1.0, 'clearsky_night'),
+      ('phone_large', Size(360, 800), 'overview', 1.8, 'fog'),
+      ('tablet', Size(1024, 840), 'overview', 1.0, 'snow'),
+      ('desktop', Size(1440, 940), 'overview', 1.0, 'clearsky_day'),
+      ('desktop_board', Size(1440, 940), 'board', 1.0, 'clearsky_day'),
+      ('desktop_timeline', Size(1440, 940), 'timeline', 1.0, 'rain'),
     ]) {
       testWidgets('малахит-день — $name $t', (tester) async {
         SharedPreferences.setMockInitialValues({
@@ -926,7 +930,8 @@ void main() {
           'reading_pane_asked_v1': true,
           'my_day_board_hint_day': 'moved',
           'weather_on': true,
-          'weather_places_v2': '[{"name":"Санкт-Петербург","region":"Россия","lat":59.94,"lon":30.31,"tz":"Europe/Moscow","w":true},'
+          if (name == 'phone_compact') 'myday_weather_look': 'compact',
+          'weather_places_v2': '[{"name":"Москва","region":"Россия","lat":55.75,"lon":37.62,"tz":"Europe/Moscow","w":true},'
               '{"name":"Екатеринбург","region":"Россия","lat":56.84,"lon":60.61,"tz":"Asia/Yekaterinburg"}]',
           'myday_view_v2': view,
         });
@@ -943,7 +948,8 @@ void main() {
               theme: dark ? AppTheme.darkTheme(1.0, appearance: look) : AppTheme.lightTheme(1.0, appearance: look),
               extra: [
                 weatherApprovedProvider.overrideWithValue(true),
-                weatherForProvider.overrideWith((ref, key) async => fakeWeather(key)),
+                weatherForProvider.overrideWith((ref, key) async => fakeWeather(key, symbol)),
+                if (name == 'phone_city') weatherShownProvider.overrideWith((ref) => '56.84,60.61'),
               ],
               before: (tt) async {
                 if (name == 'phone_sheet') {
@@ -1613,7 +1619,7 @@ void main() {
   // Platform — Linux, как у компьютера.
   // Запуск: flutter test tool/shots --plain-name «настройки компьютера» --update-goldens
   for (final (name, screen) in <(String, Widget)>[
-    ('general', const GeneralSettingsScreen()),
+    ('general', const AppearanceScreen()),
     ('appearance', const AppearanceScreen()),
     ('notifications', const NotificationsSettingsScreen()),
     ('mail_reading', const MailSettingsScreen()),
@@ -1713,6 +1719,9 @@ void main() {
   // Запуск: flutter test tool/shots --plain-name «малахит» --update-goldens
   for (final (name, location, size, dark) in const [
     ('01_inbox', '/mail', Size(412, 884), false),
+    // Ящик с названием, узкий телефон: шапка со значками поиска и фильтра.
+    ('02_named', '/mail', Size(412, 884), false),
+    ('03_narrow', '/mail', Size(340, 720), true),
     ('05_settings', '/settings', Size(412, 884), false),
     ('06_menu', '/mail', Size(412, 884), false),
     ('07_schedule', '/calendar', Size(412, 884), false),
@@ -1725,7 +1734,7 @@ void main() {
     ('15_day', '/my-day', Size(1440, 940), true),
   ]) {
     testWidgets('малахит — $name', (tester) async {
-      SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 'reading_pane_asked_v1': true});
+      SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 'reading_pane_asked_v1': true, if (name == '02_named') 'account_label_a1': 'Работа'});
       final prefs = await SharedPreferences.getInstance();
       final db = (await tester.runAsync(() async {
         final db = await _db();
@@ -2277,7 +2286,7 @@ void main() {
       final db = (await tester.runAsync(_db))!;
       AppTheme.fontFamily = AppTheme.familyFor(font);
       addTearDown(() => AppTheme.fontFamily = AppTheme.robotoFamily);
-      await _shot(tester, 'general_$font', const GeneralSettingsScreen(), theme: AppTheme.lightTheme(1.0), db: db, prefs: prefs,
+      await _shot(tester, 'general_$font', const AppearanceScreen(), theme: AppTheme.lightTheme(1.0), db: db, prefs: prefs,
           before: (tester) async {
         await tester.drag(find.byType(ListView), const Offset(0, -500));
       });
@@ -2293,7 +2302,7 @@ void main() {
     ('main', const SettingsScreen()),
     ('accounts', const AccountsSettingsScreen()),
     ('appearance', const AppearanceScreen()),
-    ('general', const GeneralSettingsScreen()),
+    ('general', const AppearanceScreen()),
     ('notifications', const NotificationsSettingsScreen()),
     ('widgets', const WidgetsSettingsScreen()),
     ('accessibility', const AccessibilityScreen()),
@@ -2425,7 +2434,7 @@ void main() {
       await UiFontLoader.selectOwn(prefs, f!);
     });
     AppTheme.fontFamily = AppTheme.familyFor('custom');
-    await _shot(tester, 'forum_font_settings', const GeneralSettingsScreen(),
+    await _shot(tester, 'forum_font_settings', const AppearanceScreen(),
         theme: AppTheme.lightTheme(1.0), db: db, prefs: prefs, size: const Size(393, 3200), dpr: 1, textScale: 1.0);
     await _shellShot(tester, 'forum_font_list', '/mail', db: db, prefs: prefs, theme: AppTheme.lightTheme(1.0));
     await tester.runAsync(db.close);
@@ -2448,7 +2457,7 @@ void main() {
         await UiFontLoader.addOwn(prefs, '$f.otf', await File('assets/fonts/OpenDyslexic-$f.otf').readAsBytes());
       }
     });
-    await _shot(tester, 'fonts_ui', const GeneralSettingsScreen(),
+    await _shot(tester, 'fonts_ui', const AppearanceScreen(),
         theme: _themes['light']!(), db: db, prefs: prefs, size: const Size(393, 3400), dpr: 1);
     await _shot(tester, 'fonts_letter', const AccountScreen(accountId: 'a1', page: AccountPage.sending),
         theme: _themes['light']!(), db: db, prefs: prefs, before: (t) async {

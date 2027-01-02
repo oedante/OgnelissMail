@@ -255,9 +255,9 @@ class _ComposeWindowSwitchState extends ConsumerState<ComposeWindowSwitch> with 
   }
 }
 
-/// «Для опытных → Скорость открытия писем» (05.12.2026; было «Почта →
-/// Открытие писем»): окно письма заранее, простые письма без браузера,
-/// сеанс Exchange, картинки письма отдельно. Каждое — выключатель на случай,
+/// «Открытое письмо → Скорость открытия писем» (с 02.01.2027; было в «Для
+/// опытных»): окно письма заранее, простые письма без браузера, картинки
+/// письма отдельно. Каждое — выключатель на случай,
 /// если на каком-то телефоне ведёт себя не так.
 class MailOpeningSection extends ConsumerStatefulWidget {
   const MailOpeningSection({super.key});
@@ -310,16 +310,32 @@ class _MailOpeningSectionState extends ConsumerState<MailOpeningSection> with _P
           value: pref(ExperimentalKeys.inlineByRequest, def: false),
           onChanged: (v) => setPref(ExperimentalKeys.inlineByRequest, v),
         ),
-        SettingsSwitchItem(
+      ]),
+    ]);
+  }
+}
+
+/// Сеанс Exchange (ActiveSync) между проверками — «Синхронизация»
+/// (02.01.2027; было в «Скорости открытия писем»).
+class EasSessionSwitch extends ConsumerStatefulWidget {
+  const EasSessionSwitch({super.key});
+
+  @override
+  ConsumerState<EasSessionSwitch> createState() => _EasSessionSwitchState();
+}
+
+class _EasSessionSwitchState extends ConsumerState<EasSessionSwitch> with _Prefs {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SettingsSwitchItem(
           icon: AppIcons.sync,
           title: l10n.tr('expEasSessionTitle'),
           subtitle: l10n.tr('expEasSessionDesc'),
           hint: l10n.tr('expEasSessionHint'),
           value: pref(ExperimentalKeys.easSession),
           onChanged: (v) => setPref(ExperimentalKeys.easSession, v),
-        ),
-      ]),
-    ]);
+        );
   }
 }
 

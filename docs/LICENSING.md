@@ -289,7 +289,10 @@ are never run (the macro part is not even read). Checked 4 November 2026:
   (Apache 2.0, как весь код); в размеры приложения их переводит
   `tool/dev/weather_art/office.py`. Из справочника MET Norway
   (github.com/metno/weathericons) взяты только названия кодов погоды, не
-  рисунки. numpy (BSD-3-Clause) и Pillow (MIT-CMU) — инструменты
+  рисунки. Панорамы полосы погоды (assets/weather/panorama/) — из листа,
+  который владелец сделал для приложения в ChatGPT и передал 02.01.2027:
+  изображение ИИ, не фотография; на файлы переведены без метаданных
+  исходника (`tool/dev/weather_art/panorama.py`). numpy (BSD-3-Clause) и Pillow (MIT-CMU) — инструменты
   разработчика, в приложение не входят.
 - **receive_sharing_intent в расширении «Поделиться» iPhone** (30.11.2026):
   файлы `RSIShareViewController.swift`, `RSIComposeView.swift` и часть

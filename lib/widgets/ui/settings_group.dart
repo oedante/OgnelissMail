@@ -13,6 +13,7 @@ import '../../core/theme/ogneliss_look.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/tokens.dart';
+import '../common/text_scale_cap.dart';
 import '../common/ui_zoom.dart';
 import 'help_hint.dart';
 // «?» с пояснением нужен почти всем экранам настроек.
@@ -179,6 +180,10 @@ class SettingsItem extends StatelessWidget {
   /// ([SettingsNavList]) остаётся только такая подпись.
   final bool subtitleOneLine;
 
+  /// Что выбрано сейчас — коротко, справа: «30 дней», «Вкл.». Длинное
+  /// значение и крупный шрифт — под названием, а не сжимает его.
+  final String? value;
+
   /// Раздел открыт справа (настройки в две колонки, 2.3.0).
   final bool selected;
   const SettingsItem({
@@ -192,14 +197,24 @@ class SettingsItem extends StatelessWidget {
     this.trailing,
     this.hint,
     this.subtitleOneLine = false,
+    this.value,
     this.selected = false,
   });
+
+  /// Длиннее — строкой под названием.
+  static const _valueFits = 16;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final nav = SettingsNavList.of(context);
-    final sub = nav && !subtitleOneLine ? null : subtitle;
+    final value = this.value ?? '';
+    final beside = value.isNotEmpty && value.length <= _valueFits && !context.isLargeText;
+    final sub = [
+      if (!nav || subtitleOneLine) ?subtitle,
+      if (value.isNotEmpty && !beside) value,
+    ].where((e) => e.isNotEmpty).join('\n');
+    final chevron = color == null && onTap != null && !nav ? const Icon(AppIcons.chevron_right) : null;
     // Справка (18.11.2026): долгое нажатие, на компьютере — правая кнопка.
     final help = settingHelpAction(context, title, hint);
     final tile = ListTile(
@@ -210,13 +225,19 @@ class SettingsItem extends StatelessWidget {
       selectedColor: scheme.onSecondaryContainer,
       leading: leading ?? (icon == null ? null : Icon(icon, color: color ?? scheme.primary)),
       title: TitleWithHelp(title, hint: nav ? null : hint, style: color == null ? null : TextStyle(color: color)),
-      subtitle: sub == null || sub.isEmpty
+      subtitle: sub.isEmpty
           ? null
           : Text(sub,
-              maxLines: subtitleOneLine ? 1 : null,
+              maxLines: subtitleOneLine ? (value.isEmpty || beside ? 1 : 2) : null,
               overflow: subtitleOneLine ? TextOverflow.ellipsis : null,
-              softWrap: !subtitleOneLine),
-      trailing: trailing ?? (color == null && onTap != null && !nav ? const Icon(AppIcons.chevron_right) : null),
+              softWrap: !subtitleOneLine || value.isNotEmpty),
+      trailing: trailing ??
+          (!beside
+              ? chevron
+              : Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text(value, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: selected ? null : AppColors.mutedText(context))),
+                  if (chevron != null) ...[const SizedBox(width: Space.xs), chevron],
+                ])),
       onTap: onTap == null
           ? null
           : () {

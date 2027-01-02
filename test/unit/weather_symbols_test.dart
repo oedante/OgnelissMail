@@ -37,15 +37,17 @@ void main() {
     }
     final have = {
       for (final f in Directory('assets/weather').listSync(recursive: true).whereType<File>())
-        f.path.replaceAll(r'\', '/'),
+        // Панорамы полосы — weather_strip_test.dart.
+        if (!f.path.contains('panorama')) f.path.replaceAll(r'\', '/'),
     };
     expect(have.difference(wanted), isEmpty);
   });
 
-  test('оба каталога рисунков входят в сборку', () {
+  test('каталоги рисунков и панорам входят в сборку', () {
     final spec = File('pubspec.yaml').readAsStringSync();
     expect(spec, contains('- assets/weather/light/'));
     expect(spec, contains('- assets/weather/dark/'));
+    expect(spec, contains('- assets/weather/panorama/'));
   });
 
   test('у каждого кода есть вид погоды — для подписи, значка и виджетов', () {

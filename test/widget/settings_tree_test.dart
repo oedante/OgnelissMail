@@ -16,13 +16,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ogneliss/features/settings/settings_sections.dart';
+import 'package:ogneliss/widgets/ui/settings_group.dart';
 import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/settings/providers/widget_prefs.dart';
 import 'package:ogneliss/features/settings/screens/appearance_screen.dart';
 import 'package:ogneliss/features/settings/screens/data_settings_screen.dart';
-import 'package:ogneliss/features/settings/screens/general_settings_screen.dart';
+import 'package:ogneliss/features/settings/screens/help_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/notifications_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/privacy_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/settings_screen.dart';
@@ -82,62 +84,48 @@ Future<void> _done(WidgetTester t, AppDatabase db) async {
 Finder _row(String title) => find.descendant(of: find.byType(ListTile), matching: find.text(title));
 
 /// Строка результатов поиска с этим названием (не с этим экраном в подписи).
-Finder _hit(String title) => find.byWidgetPredicate((w) => w is ListTile && w.title is Text && (w.title! as Text).data == title);
+Finder _hit(String title) => find.byWidgetPredicate((w) => w is SettingsItem && w.title == title);
 
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
 
-  testWidgets('главный экран: поле поиска сверху, пять групп, новые строки', (t) async {
+  testWidgets('главный экран: поиск сверху, три группы, одиннадцать разделов', (t) async {
     final (prefs, db) = await _setUp(t);
     await t.pumpWidget(_app(prefs, db, home: const SettingsScreen()));
     await _settle(t);
 
     expect(find.byKey(const ValueKey('settings_search_field')), findsOneWidget);
     expect(find.text(_ru.tr('settingsSearchField')), findsOneWidget);
-    for (final g in ['mailboxesTitle', 'sectionGeneral', 'sectionMail', 'sectionApp', 'sectionHelp']) {
+    expect(find.byType(SettingsSectionTitle), findsNWidgets(3));
+    for (final g in ['mailboxesTitle', 'sectionMail', 'sectionApp']) {
       expect(find.text(_ru.tr(g)), findsOneWidget, reason: 'группа $g');
     }
-    for (final r in [
-      'manageMailboxes',
-      'appearanceTitle',
-      'textScreenTitle',
-      'notifications',
-      'accessibility',
-      'mailListSettings',
-      'mailOpenSettings',
-      'composeSignatures',
-      'mailFilesSettings',
-      'vipRulesTitle',
-      'sectionModules',
-      'syncBgTitle',
-      'security',
-      'sectionStorageData',
-      'faqTitle',
-      'about',
-      'forExperts',
-      'experimentalTitle',
-    ]) {
-      expect(_row(_ru.tr(r)), findsOneWidget, reason: 'строка $r');
+    for (final s in SettingsSection.values.skip(1)) {
+      expect(_row(_ru.tr(s.titleKey)), findsOneWidget, reason: 'раздел ${s.name}');
     }
+    // Ящиков нет — добавить, а «Управление» не нужно.
+    expect(_row(_ru.tr('addAccount')), findsOneWidget);
+    expect(find.byKey(const ValueKey('settings_manage_mailboxes')), findsNothing);
     // Строки, которые теперь внутри разделов.
-    for (final r in [
-      'advancedSettings',
-      'swipeSettings',
-      'templatesSignature',
-      'accountGroups',
-      'backupTitle',
-      'storage',
-      'ognaArchive',
-      'pinLock',
-      'mailReadingSettings',
-    ]) {
+    for (final r in ['swipeSettings', 'mailOpenSettings', 'mailFilesSettings', 'vipRulesTitle', 'templatesSignature',
+        'backupTitle', 'pinLock', 'faqTitle', 'about', 'forExperts', 'experimentalTitle', 'widgetsSettingsTitle']) {
       expect(_row(_ru.tr(r)), findsNothing, reason: '$r — не на главном');
     }
     expect(find.byType(Switch), findsNothing, reason: 'PIN — в «Безопасности»');
     await _done(t, db);
   });
 
-  testWidgets('поиск: поле открывает поиск, найденное показывает новое место', (t) async {
+  testWidgets('«Помощь и диагностика»: вопросы, проверка уведомлений, журнал, прежний экран', (t) async {
+    final (prefs, db) = await _setUp(t);
+    await t.pumpWidget(_app(prefs, db, home: const HelpSettingsScreen()));
+    await _settle(t);
+    for (final r in ['faqTitle', 'ntfWhy', 'about', 'logsTitle', 'expertsMoved', 'experimentalTitle']) {
+      expect(_row(_ru.tr(r)), findsOneWidget, reason: r);
+    }
+    await _done(t, db);
+  });
+
+  testWidgets('поиск в списке: найденное — с путём, «Назад» сначала убирает запрос', (t) async {
     final (prefs, db) = await _setUp(t);
     final router = GoRouter(initialLocation: '/settings', routes: [
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
@@ -147,31 +135,38 @@ void main() {
     await t.pumpWidget(_app(prefs, db, router: router));
     await _settle(t);
 
-    await t.tap(find.byKey(const ValueKey('settings_search_field')));
-    await _settle(t);
     await t.enterText(find.byType(TextField).last, 'свайп');
     await t.pump();
+    expect(_row(_ru.tr('setHelp')), findsNothing, reason: 'найденное — вместо списка разделов');
     final tile = _hit(_ru.tr('swipeSettings'));
     expect(tile, findsOneWidget);
-    expect(find.descendant(of: tile, matching: find.text(_ru.tr('mailListSettings'))), findsOneWidget,
-        reason: 'свайпы — в «Списке писем»');
+    expect(find.descendant(of: tile, matching: find.textContaining(_ru.tr('setList'))), findsOneWidget,
+        reason: 'свайпы — в «Списке и чтении»');
 
     await t.enterText(find.byType(TextField).last, 'PIN');
     await t.pump();
     final pin = _hit(_ru.tr('pinLock'));
     expect(pin, findsOneWidget);
-    expect(find.descendant(of: pin, matching: find.text(_ru.tr('security'))), findsOneWidget);
+    expect(find.descendant(of: pin, matching: find.textContaining(_ru.tr('security'))), findsOneWidget);
     await t.tap(pin);
     await _settle(t);
     expect(find.text('route:/settings/privacy'), findsOneWidget);
+    // Вернулись — найденное на месте; ещё раз «Назад» — список разделов.
+    router.pop();
+    await _settle(t);
+    expect(_hit(_ru.tr('pinLock')), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await _settle(t);
+    expect(_row(_ru.tr('setHelp')), findsOneWidget);
+    expect(find.text('PIN'), findsNothing);
     await _done(t, db);
   });
 
   // Письма в отдельном окне: Android — «Открытое письмо», компьютер —
-  // «Написание и подписи» (владелец 08.12.2026).
+  // «Написание и отправка» (владелец 08.12.2026).
   for (final (platform, screen) in const [
     (TargetPlatform.android, 'mailOpenSettings'),
-    (TargetPlatform.windows, 'composeSignatures'),
+    (TargetPlatform.windows, 'setCompose'),
   ]) {
     testWidgets('${platform.name}: поиск «отдельном окне» ведёт в ${_ru.tr(screen)}', (t) async {
       debugDefaultTargetPlatformOverride = platform;
@@ -184,13 +179,11 @@ void main() {
         ]);
         await t.pumpWidget(_app(prefs, db, router: router));
         await _settle(t);
-        await t.tap(find.byKey(const ValueKey('settings_search_field')));
-        await _settle(t);
         await t.enterText(find.byType(TextField).last, 'отдельном окне');
         await t.pump();
         final hit = _hit(_ru.tr('composeWindowTitle'));
         expect(hit, findsOneWidget, reason: 'одна строка — место для этой платформы');
-        expect(find.descendant(of: hit, matching: find.text(_ru.tr(screen))), findsOneWidget);
+        expect(find.descendant(of: hit, matching: find.textContaining(_ru.tr(screen))), findsOneWidget);
         await _done(t, db);
       } finally {
         debugDefaultTargetPlatformOverride = null;
@@ -232,32 +225,26 @@ void main() {
     await _done(t, db);
   });
 
-  testWidgets('«Данные и место»: архив, резервная копия, хранилище', (t) async {
+  testWidgets('«Данные и память»: архив, резервная копия, хранилище, сброс', (t) async {
     final (prefs, db) = await _setUp(t);
     await t.pumpWidget(_app(prefs, db, home: const DataSettingsScreen()));
     await _settle(t);
-    expect(find.text(_ru.tr('sectionStorageData')), findsOneWidget);
-    for (final k in ['data_archive', 'data_backup', 'data_storage']) {
+    expect(find.text(_ru.tr('setData')), findsOneWidget);
+    for (final k in ['data_archive', 'data_backup', 'data_storage', 'data_reset']) {
       expect(find.byKey(ValueKey(k)), findsOneWidget, reason: k);
     }
     await _done(t, db);
   });
 
-  testWidgets('«Текст и экран»: язык и шрифт; в «Оформлении» шрифта нет', (t) async {
+  testWidgets('«Оформление и текст»: тема, язык, шрифт и масштаб — одним экраном', (t) async {
     final (prefs, db) = await _setUp(t, size: const Size(400, 8000));
-    await t.pumpWidget(_app(prefs, db, home: const GeneralSettingsScreen()));
-    await _settle(t);
-    expect(find.text(_ru.tr('textScreenTitle')), findsOneWidget);
-    expect(find.text(_ru.tr('language')), findsWidgets);
-    expect(find.text(_ru.tr('uiFontTitle')), findsOneWidget);
-    expect(find.text(_ru.tr('uiScaleTitle')), findsOneWidget);
-    expect(find.text(_ru.tr('widgetMailTitle')), findsNothing, reason: 'виджеты — своим экраном');
-
     await t.pumpWidget(_app(prefs, db, home: const AppearanceScreen()));
     await _settle(t);
-    expect(find.text(_ru.tr('uiFontTitle')), findsNothing);
-    expect(find.text(_ru.tr('uiScaleTitle')), findsNothing);
-    expect(find.text(_ru.tr('widgetThemeTitle')), findsNothing);
+    for (final k in ['setLook', 'theme', 'language', 'uiFontTitle', 'uiScaleTitle']) {
+      expect(find.text(_ru.tr(k)), findsWidgets, reason: k);
+    }
+    expect(find.text(_ru.tr('widgetMailTitle')), findsNothing, reason: 'виджеты — своим экраном');
+    expect(find.text(_ru.tr('warmPage')), findsNothing, reason: 'фон письма — в «Открытом письме»');
     await _done(t, db);
   });
 
@@ -282,12 +269,17 @@ void main() {
     final paths = RegExp(r"path: '([^']+)'").allMatches(router).map((m) => m.group(1)!).toSet();
     final sources = {
       'settings_search': File('lib/features/settings/settings_search.dart').readAsStringSync(),
+      'settings_sections': File('lib/features/settings/settings_sections.dart').readAsStringSync(),
       'faq_content': File('lib/features/help/faq_content.dart').readAsStringSync(),
     };
     for (final MapEntry(:key, :value) in sources.entries) {
-      final routes = RegExp(r"'(/(?:settings|vip-settings|login)[^'?]*)").allMatches(value).map((m) => m.group(1)!);
+      final routes = RegExp(r"'(/(?:settings|vip-settings|login)[^'?]*)")
+          .allMatches(value)
+          .map((m) => m.group(1)!.replaceAll('{id}', ':id'));
       expect(routes, isNotEmpty);
       for (final r in routes) {
+        // Страницы ящика собраны в цикле: '/settings/account/:id/\${p.name}'.
+        if (r.startsWith(RegExp(r'/settings/account/(:id|\$)'))) continue;
         expect(paths, contains(r), reason: '$key: нет маршрута $r');
       }
     }

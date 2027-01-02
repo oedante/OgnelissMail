@@ -21,6 +21,7 @@ import 'package:drift/drift.dart' show Value, BooleanExpressionOperators;
 import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
+import '../widgets/box_gate.dart' show BoxHeader;
 import '../../../widgets/ui/help_hint.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -69,7 +70,7 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
     final ru = l10n.isRussian;
     // Папки ИМЕННО этого ящика. Раньше брался foldersProvider (всегда
     // активный ящик) — у любого аккаунта показывались папки Exchange.
-    final account = ref.watch(accountOrActiveProvider(accountId));
+    final account = ref.watch(settingsBoxProvider(accountId));
     if (account == null) {
       return Scaffold(appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('folderSync')))));
     }
@@ -77,13 +78,7 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            BarTitle(l10n.tr('folderSync')),
-            Text(account.email, style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ),
+        title: BarTitle(l10n.tr('folderSync')),
         actions: [
           HelpButton(text: l10n.tr('folderSyncDisabledInfo'), title: l10n.tr('folderSync')),
           AppMenuButton<String>(
@@ -120,6 +115,10 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
           final hidden = ref.watch(hideUnsyncedFoldersProvider).contains(account.id);
           return ListView(
             children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.m),
+                child: BoxHeader(account: account),
+              ),
               // 1.6.10: убрать из меню почты папки, которые не синхронизируются.
               SwitchListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: Space.l),
@@ -244,7 +243,7 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
           ..where((t) => t.id.isIn(ids) & t.accountId.equals(f.accountId)))
         .write(FoldersCompanion(isSynced: Value(value)));
     // Включённую папку загружаем сразу, не дожидаясь планового синка.
-    final account = ref.read(accountOrActiveProvider(accountId));
+    final account = ref.read(settingsBoxProvider(accountId));
     if (value) {
       if (account != null) unawaited(ref.read(syncServiceProvider).syncAccount(account));
     } else if (account != null && context.mounted) {
@@ -268,7 +267,7 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
 
   Future<void> _bulk(BuildContext context, WidgetRef ref,
       {required bool enable}) async {
-    final account = ref.read(accountOrActiveProvider(accountId));
+    final account = ref.read(settingsBoxProvider(accountId));
     if (account == null) return;
     final db = ref.read(databaseProvider);
     // Только папки текущего аккаунта (раньше — всех аккаунтов сразу).

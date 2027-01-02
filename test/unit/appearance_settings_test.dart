@@ -22,10 +22,10 @@ void main() {
     expect(s.dynamicColor, isFalse);
     expect((await _notifier({'s_dynamic_color': true})).state.dynamicColor, isTrue);
     // Лёгкий оттенок — по умолчанию (владелец 27.12.2026).
-    expect(s.listTint, ListTint.subtle);
+    expect(s.listTint, ListTint.none);
     expect(s.corners, CornerSize.medium);
     expect(s.listDensity, ListDensity.normal);
-    expect(s.appearance(), const Appearance(preset: ThemePreset.malachite, tint: ListTint.subtle));
+    expect(s.appearance(), const Appearance(preset: ThemePreset.malachite, tint: ListTint.none));
     expect(s.appearance().classicColors, isFalse);
   });
 
@@ -79,7 +79,7 @@ void main() {
     });
     await n.resetAll();
     final again = SettingsNotifier(await SharedPreferences.getInstance()).state;
-    expect(again.appearance(), const Appearance(preset: ThemePreset.malachite, tint: ListTint.subtle));
+    expect(again.appearance(), const Appearance(preset: ThemePreset.malachite, tint: ListTint.none));
   });
 
   test('плотность: строки превью', () {

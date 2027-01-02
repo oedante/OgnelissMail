@@ -46,6 +46,8 @@ import '../../features/mail/screens/subscriptions_screen.dart';
 import '../../features/notes/screens/note_edit_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../../features/settings/screens/tracker_settings_screen.dart';
+import '../../data/models/account_model.dart';
+import '../../features/settings/widgets/box_gate.dart';
 import '../../features/settings/widgets/settings_split.dart';
 import '../../features/settings/screens/advanced_settings_screen.dart';
 import '../../features/settings/screens/sync_settings_screen.dart';
@@ -63,7 +65,9 @@ import '../../features/settings/screens/swipe_settings_screen.dart';
 import '../../features/settings/screens/peek_buttons_screen.dart';
 import '../../features/settings/screens/account_groups_screen.dart';
 import '../../features/auth/screens/shared_mailbox_screen.dart';
-import '../../features/settings/screens/general_settings_screen.dart';
+import '../../features/settings/screens/help_settings_screen.dart';
+import '../../features/settings/screens/menu_order_screen.dart';
+import '../../features/settings/screens/notify_check_screen.dart';
 import '../../features/settings/screens/profile_settings_screen.dart';
 import '../../features/settings/screens/mail_settings_screen.dart';
 import '../../features/settings/screens/calendar_settings_screen.dart';
@@ -386,13 +390,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/settings/experimental', name: 'experimental',
           pageBuilder: (_, st) => settingsRoutePage(st, const ExperimentalSettingsScreen())),
       // Exchange на сервере: правила и «Восстановить удалённые» (EWS).
-      GoRoute(path: '/settings/server-rules', name: 'server-rules', pageBuilder: (_, st) => settingsRoutePage(st, ServerRulesScreen(accountId: st.uri.queryParameters['accountId']))),
-      GoRoute(path: '/settings/recover-deleted', name: 'recover-deleted', pageBuilder: (_, st) => settingsRoutePage(st, RecoverDeletedScreen(accountId: st.uri.queryParameters['accountId']))),
+      GoRoute(path: '/settings/server-rules', name: 'server-rules', pageBuilder: (_, st) => settingsRoutePage(st, _box(st, 'srvRulesTitle', (id) => ServerRulesScreen(accountId: id), where: serverToolsAccount))),
+      GoRoute(path: '/settings/recover-deleted', name: 'recover-deleted', pageBuilder: (_, st) => settingsRoutePage(st, _box(st, 'srvRecoverTitle', (id) => RecoverDeletedScreen(accountId: id), where: serverToolsAccount))),
       // Фильтры на сервере IMAP (Sieve).
-      GoRoute(path: '/settings/sieve', name: 'sieve', pageBuilder: (_, st) => settingsRoutePage(st, SieveRulesScreen(accountId: st.uri.queryParameters['accountId']))),
+      GoRoute(path: '/settings/sieve', name: 'sieve', pageBuilder: (_, st) => settingsRoutePage(st, _box(st, 'sieveTitle', (id) => SieveRulesScreen(accountId: id), where: sieveAccount))),
       GoRoute(path: '/settings/delivery-schedule', name: 'delivery-schedule', pageBuilder: (_, st) => settingsRoutePage(st, const DeliveryScheduleScreen())),
       GoRoute(path: '/settings/profile', name: 'profile-settings', pageBuilder: (_, st) => settingsRoutePage(st, const ProfileSettingsScreen())),
-      GoRoute(path: '/settings/general', name: 'general-settings', pageBuilder: (_, st) => settingsRoutePage(st, const GeneralSettingsScreen())),
+      // «Текст и экран» до 02.01.2027; язык, шрифт и масштаб — в «Оформлении и тексте».
+      GoRoute(path: '/settings/general', name: 'general-settings', pageBuilder: (_, st) => settingsRoutePage(st, const AppearanceScreen())),
       // «Оформление» (1.9.x): тема, цвета, скругление, плотность ленты.
       GoRoute(path: '/settings/appearance', name: 'appearance', pageBuilder: (_, st) => settingsRoutePage(st, const AppearanceScreen())),
       GoRoute(path: '/settings/mail', name: 'mail-settings', pageBuilder: (_, st) => settingsRoutePage(st, const MailSettingsScreen())),
@@ -443,22 +448,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               child: ArchiveItemsScreen(
                   kind: st.pathParameters['kind'] ?? 'events',
                   accounts: archiveAccountsParam(st.uri.queryParameters['accounts'])))),
-      GoRoute(path: '/settings/folder-sync', name: 'folderSync', pageBuilder: (_, st) => settingsRoutePage(st, FolderSyncSettingsScreen(accountId: st.uri.queryParameters['accountId']))),
+      GoRoute(path: '/settings/folder-sync', name: 'folderSync', pageBuilder: (_, st) => settingsRoutePage(st, _box(st, 'folderSync', (id) => FolderSyncSettingsScreen(accountId: id)))),
       GoRoute(path: '/settings/conflicts', name: 'conflicts', pageBuilder: (_, st) => settingsRoutePage(st, const ConflictSettingsScreen())),
       GoRoute(path: '/contacts/duplicates', name: 'contacts-duplicates', builder: (_, _) => const WideFrame(child: DuplicateContactsScreen())),
       GoRoute(path: '/contacts/me', name: 'my-contact', builder: (_, _) => const WideFrame(child: MyContactScreen())),
       GoRoute(path: '/settings/logs', name: 'log-viewer', pageBuilder: (_, st) => settingsRoutePage(st, const LogViewerScreen(), maxWidth: double.infinity)),
-      GoRoute(path: '/settings/auto-reply', name: 'auto-reply', pageBuilder: (_, st) => settingsRoutePage(st, AutoReplyScreen(accountId: st.uri.queryParameters['accountId']))),
-      GoRoute(path: '/settings/signatures', name: 'signatures-settings', pageBuilder: (_, st) => settingsRoutePage(st, SignaturesSettingsScreen(accountId: st.uri.queryParameters['accountId']))),
+      GoRoute(path: '/settings/auto-reply', name: 'auto-reply', pageBuilder: (_, st) => settingsRoutePage(st, _box(st, 'autoReplies', (id) => AutoReplyScreen(accountId: id)))),
+      GoRoute(path: '/settings/signatures', name: 'signatures-settings', pageBuilder: (_, st) => settingsRoutePage(st, _box(st, 'signatures', (id) => SignaturesSettingsScreen(accountId: id)))),
       GoRoute(path: '/settings/accounts', name: 'accounts-settings', pageBuilder: (_, st) => settingsRoutePage(st, const AccountsSettingsScreen())),
-      // Ключ — по ящику: при переключении ящика (replace) страница та же, и
-      // поля вложенных строк оставались от прежнего — пароль приложения
-      // одного ящика можно было записать другому (26.12.2026).
+      // Поля одного ящика не остаются у другого (26.12.2026: пароль
+      // приложения можно было записать не тому) — ключ даёт BoxGate.
       GoRoute(
           path: '/settings/account/:id',
           name: 'account-settings',
           pageBuilder: (_, st) => settingsRoutePage(
-              st, AccountScreen(key: ValueKey('account-${st.pathParameters['id']}'), accountId: st.pathParameters['id']!))),
+              st,
+              BoxGate(
+                  accountId: st.pathParameters['id'],
+                  title: 'boxSettings',
+                  builder: (id) => AccountScreen(accountId: id!)))),
       // «Получение», «Отправка» (26.12.2026) и «Расширенные» (1.8.0).
       for (final p in const [AccountPage.receiving, AccountPage.sending, AccountPage.advanced])
         GoRoute(
@@ -466,10 +474,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             name: 'account-${p.name}',
             pageBuilder: (_, st) => settingsRoutePage(
                 st,
-                AccountScreen(
-                    key: ValueKey('account-${p.name}-${st.pathParameters['id']}'),
-                    accountId: st.pathParameters['id']!,
-                    page: p))),
+                BoxGate(
+                    accountId: st.pathParameters['id'],
+                    title: 'boxSettings',
+                    builder: (id) => AccountScreen(accountId: id!, page: p)))),
+      // «Отправитель и адреса» без ящика в адресе — сначала выбор ящика.
+      GoRoute(path: '/settings/sender', name: 'sender-settings', pageBuilder: (_, st) => settingsRoutePage(st, _box(st, 'boxSender', (id) => id == null ? const AccountsSettingsScreen() : AccountScreen(accountId: id, page: AccountPage.sending)))),
+      GoRoute(path: '/settings/help', name: 'help-settings', pageBuilder: (_, st) => settingsRoutePage(st, const HelpSettingsScreen())),
+      GoRoute(path: '/settings/menu-order', name: 'menu-order', pageBuilder: (_, st) => settingsRoutePage(st, const MenuOrderScreen())),
+      GoRoute(path: '/settings/notify-check', name: 'notify-check', pageBuilder: (_, st) => settingsRoutePage(st, const NotifyCheckScreen())),
       GoRoute(path: '/settings/security', name: 'security-settings', pageBuilder: (_, st) => settingsRoutePage(st, const SecuritySettingsScreen())),
       GoRoute(
           path: '/settings/permissions',
@@ -519,6 +532,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   );
 });
 
+
+/// Экран настроек ящика из адреса `?accountId=`: назван — только он, не
+/// назван — выбор ящика ([BoxGate]).
+Widget _box(GoRouterState st, String title, Widget Function(String? id) builder, {bool Function(AccountModel)? where}) =>
+    BoxGate(accountId: st.uri.queryParameters['accountId'], title: title, where: where, builder: builder);
 
 /// Страница письма из ленты или беседы — те же ключ, имя и аргументы, что
 /// у MaterialPage, которую go_router строит для builder.

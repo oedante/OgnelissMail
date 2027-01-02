@@ -77,7 +77,8 @@ class MainShell extends ConsumerStatefulWidget {
   /// Лента писем и контакты — на заливке списка, остальные разделы — на
   /// фоне экрана (их Scaffold — без своего цвета).
   static Color rootBackground(BuildContext context, String path) => switch (path) {
-        '/mail' || '/contacts' => CanvasCard.background(context),
+        '/mail' => CanvasCard.feedBackground(context),
+        '/contacts' => CanvasCard.background(context),
         _ => Theme.of(context).scaffoldBackgroundColor,
       };
 
@@ -361,11 +362,7 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
                       key: const ValueKey('section_panel'),
                       width: 248,
                       child: Material(
-                        // Панель и рабочая область — на одном холсте, без
-                        // линии между ними (концепция «Малахит»).
-                        color: WorkSurface.on(context)
-                            ? theme.scaffoldBackgroundColor
-                            : theme.colorScheme.surfaceContainerLow,
+                        color: theme.scaffoldBackgroundColor,
                         child: const SafeArea(
                           right: false,
                           child: Align(

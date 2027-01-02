@@ -30,50 +30,23 @@ import '../../../services/mail/engine/graph_server_tools.dart' show graphServerT
 import '../../../services/mail/engine/mail_engine_service.dart' show mailEngineServiceProvider;
 import '../../../services/mail/oauth/graph_tokens.dart' show graphTokensProvider;
 import '../../../services/mail/sieve/sieve_rules.dart' show SieveAction;
+import '../widgets/box_gate.dart' show BoxHeader;
 import '../../../widgets/common/app_sheet.dart';
 import '../../../widgets/ui/confirm_dialog.dart' show confirmDestructive;
 import '../widgets/filter_rule_editor.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../widgets/ui/settings_group.dart';
-import '../../mail/providers/mail_providers.dart' show accountsProvider, activeAccountProvider, emailsProvider;
+import '../../mail/providers/mail_providers.dart' show accountsProvider, emailsProvider;
 import '../../../core/errors/error_text.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/bottom_notices.dart';
 import '../../../widgets/common/glass_surface.dart';
 import '../../../widgets/ui/motion_widgets.dart';
 
-/// Ящики, где есть EWS (основной транспорт или «спутник» ActiveSync).
-List<AccountModel> ewsAccounts(WidgetRef ref) =>
-    [for (final a in ref.read(accountsProvider)) if (a.isActive && a.hasEwsExtras) a];
-
-/// Переключатель ящика (если EWS-ящиков несколько).
-class _AccountChips extends StatelessWidget {
-  final List<AccountModel> accounts;
-  final AccountModel selected;
-  final ValueChanged<AccountModel> onSelect;
-  const _AccountChips({required this.accounts, required this.selected, required this.onSelect});
-
-  @override
-  Widget build(BuildContext context) {
-    if (accounts.length < 2) return const SizedBox.shrink();
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, 0),
-      child: Row(children: [
-        for (final a in accounts)
-          Padding(
-            padding: const EdgeInsets.only(right: Space.s),
-            child: ChoiceChip(
-              label: Text(a.displayName.trim().isNotEmpty ? a.displayName.trim() : a.email),
-              selected: a.id == selected.id,
-              onSelected: (_) => onSelect(a),
-            ),
-          ),
-      ]),
-    );
-  }
-}
+/// Ящик с серверными правилами и «Восстановить удалённые»: Exchange — с EWS,
+/// Graph или «спутником» ActiveSync.
+bool serverToolsAccount(AccountModel a) => a.isActive && (a.hasEwsExtras || a.isMsExchange);
 
 /// Ящик для запросов EWS (1.7.3): сам ящик, если EWS у него есть; ящик
 /// ActiveSync — с адресом EWS того же сервера, если сервер его открывает;
@@ -99,18 +72,12 @@ Future<({AccountModel account, ServerTools tools, bool graph})?> serverToolsFor(
   return ews == null ? null : (account: ews, tools: ref.read(ewsServerToolsProvider), graph: false);
 }
 
-AccountModel? _initial(WidgetRef ref, String? accountId) {
-  // Из настроек ящика — этот ящик Exchange, даже без своего EWS (1.7.3).
-  if (accountId != null) {
-    final own = ref.read(accountsProvider).where((a) => a.id == accountId && a.isMsExchange).firstOrNull;
-    if (own != null) return own;
-  }
-  final list = ewsAccounts(ref);
-  if (list.isEmpty) return null;
-  return list.where((a) => a.id == accountId).firstOrNull ??
-      list.where((a) => a.id == ref.read(activeAccountProvider)?.id).firstOrNull ??
-      list.first;
-}
+/// Только названный ящик Exchange — даже без своего EWS (1.7.3). Раньше
+/// вместо него открывался первый подходящий.
+AccountModel? _initial(WidgetRef ref, String? accountId) => ref
+    .read(accountsProvider)
+    .where((a) => a.id == accountId && serverToolsAccount(a))
+    .firstOrNull;
 
 // ════════════════════════ Серверные правила ════════════════════════
 
@@ -123,7 +90,7 @@ class ServerRulesScreen extends ConsumerStatefulWidget {
 }
 
 class _ServerRulesScreenState extends ConsumerState<ServerRulesScreen> {
-  late AccountModel? _account = _initial(ref, widget.accountId);
+  late final AccountModel? _account = _initial(ref, widget.accountId);
 
   /// Ящик для запросов EWS (у ActiveSync — с адресом EWS того же сервера)
   /// или ящик Exchange Online для запросов Graph.
@@ -349,18 +316,7 @@ class _ServerRulesScreenState extends ConsumerState<ServerRulesScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, 96),
                 children: [
-                  if (widget.accountId == null)
-                  _AccountChips(
-                    accounts: ewsAccounts(ref),
-                    selected: acc,
-                    onSelect: (a) {
-                      setState(() {
-                        _account = a;
-                        _result = null;
-                      });
-                      unawaited(_load());
-                    },
-                  ),
+                  BoxHeader(account: acc, where: serverToolsAccount),
                   SettingsIntro(l10n.tr('srvRulesIntro'), more: l10n.tr('srvRulesMore'), moreTitle: l10n.tr('srvRulesTitle')),
                   if (_viaGraph) _notice(context, l10n.tr('srvViaGraph'), warn: false),
                   // Ящик ActiveSync, а EWS сервер не открывает (1.7.3).
@@ -452,7 +408,7 @@ class RecoverDeletedScreen extends ConsumerStatefulWidget {
 }
 
 class _RecoverDeletedScreenState extends ConsumerState<RecoverDeletedScreen> {
-  late AccountModel? _account = _initial(ref, widget.accountId);
+  late final AccountModel? _account = _initial(ref, widget.accountId);
 
   /// Ящик для запросов EWS (у ActiveSync — EWS того же сервера), 1.7.3,
   /// или ящик Exchange Online для запросов Graph (1.8.10).
@@ -566,21 +522,7 @@ class _RecoverDeletedScreenState extends ConsumerState<RecoverDeletedScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.xl),
                 children: [
-                  if (widget.accountId == null)
-                  _AccountChips(
-                    accounts: ewsAccounts(ref),
-                    selected: acc,
-                    onSelect: (a) {
-                      setState(() {
-                        _account = a;
-                        _ews = null;
-                        _tools = null;
-                        _items = null;
-                        _picked.clear();
-                      });
-                      unawaited(_load());
-                    },
-                  ),
+                  BoxHeader(account: acc, where: serverToolsAccount),
                   SettingsIntro(l10n.tr('srvRecoverIntro'), more: l10n.tr('srvRecoverMore'), moreTitle: l10n.tr('srvRecoverTitle')),
                   if (_viaGraph) _notice(context, l10n.tr('srvViaGraph'), warn: false),
                   if (_noEws) _notice(context, l10n.tr('srvRecoverNoEwsEas'), warn: false),

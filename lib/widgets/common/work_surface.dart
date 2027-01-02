@@ -1,9 +1,10 @@
 // lib/widgets/common/work_surface.dart
-// Холст и поверхности концепции «Малахит» (02.01.2027,
-// docs/design/MALACHITE.md). Телефон: фон экрана, на нём — группы строк
-// белыми карточками ([CanvasCard]). Широкое окно: боковая панель и шапка — на
-// холсте, а список и открытая карточка рядом — одной скруглённой поверхностью
-// ([WorkSurface]). Высокий контраст — без карточек: строки разделяют линии.
+// Поверхности экрана (02.01.2027, docs/design/MALACHITE.md). Фон один —
+// белый или тёмно-серый, у любой цветовой темы. Телефон: группы строк —
+// карточками на нём ([CanvasCard]); лента писем — сплошная, без карточек.
+// Широкое окно: список и открытая карточка рядом — одна область в тонкой
+// рамке со скруглением ([WorkSurface]), боковая панель и шапка — вокруг.
+// Высокий контраст — без карточек: строки разделяют линии.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -27,17 +28,18 @@ class CanvasCard extends StatelessWidget {
   /// Строки этого экрана — карточками на холсте.
   static bool on(BuildContext context) => AppBottomBar.inUse(context) && !OgnelissLook.of(context).outlined;
 
-  /// Заливка карточки там, где она стоит: на холсте — белая, на рабочей
-  /// поверхности — приглушённая, второй слой; в тёмной теме — везде на ступень
-  /// светлее фона.
-  static Color fill(BuildContext context) => WorkSurface.inside(context) && Theme.of(context).brightness == Brightness.light
-      ? Theme.of(context).colorScheme.surfaceContainerLow
-      : AppColors.rowCard(context);
+  /// Заливка карточки.
+  static Color fill(BuildContext context) => AppColors.cardFill(context);
 
-  /// Фон экрана со списком: холст под карточками, иначе — заливка списка.
+  /// Фон экрана со списком: фон экрана под карточками, иначе — заливка списка.
   static Color background(BuildContext context) => on(context) || WorkSurface.on(context)
       ? Theme.of(context).scaffoldBackgroundColor
       : AppColors.listFill(context);
+
+  /// Фон ленты писем: на телефоне — сплошная заливка списка без карточек, в
+  /// широком окне — фон экрана вокруг рабочей области.
+  static Color feedBackground(BuildContext context) =>
+      WorkSurface.on(context) ? Theme.of(context).scaffoldBackgroundColor : AppColors.listFill(context);
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +48,7 @@ class CanvasCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Space.m),
       child: Material(
-        color: AppColors.rowCard(context),
+        color: AppColors.cardFill(context),
         borderRadius: BorderRadius.vertical(top: top ? corner : Radius.zero, bottom: bottom ? corner : Radius.zero),
         clipBehavior: Clip.antiAlias,
         child: child,
@@ -83,7 +85,11 @@ class WorkSurface extends StatelessWidget {
         removeBottom: true,
         child: Material(
           color: AppColors.listFill(context),
-          borderRadius: Radii.cardAll,
+          // Границу области задаёт линия: фон внутри и вокруг один.
+          shape: RoundedRectangleBorder(
+            borderRadius: Radii.cardAll,
+            side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+          ),
           clipBehavior: Clip.antiAlias,
           child: _OnSurface(child: child),
         ),

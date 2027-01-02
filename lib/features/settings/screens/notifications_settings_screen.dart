@@ -15,7 +15,12 @@ import '../providers/quiet_hours_provider.dart';
 import '../../../services/mail/focus_mode_service.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
+import '../../../services/notifications/account_notify_mode.dart';
 import '../../../services/notifications/notification_service.dart' show notificationServiceProvider;
+import '../../mail/providers/mail_providers.dart' show accountsProvider;
+import '../widgets/box_gate.dart' show BoxItem;
+import '../widgets/box_notify.dart';
+import 'package:go_router/go_router.dart';
 import '../../../services/notifications/notification_text.dart' show NotificationLines;
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../core/utils/clock_format.dart';
@@ -44,13 +49,14 @@ class NotificationsSettingsScreen extends ConsumerWidget {
     final focus = ref.watch(focusModeProvider);
     final focusN = ref.read(focusModeProvider.notifier);
     final l10n = AppLocalizations.of(context);
+    final accounts = ref.watch(accountsProvider);
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('notifications')), actions: const [FaqButton(section: 'notify')])),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [
-          SettingsSectionTitle(l10n.tr('notifySectionMail')),
+          SettingsSectionTitle(l10n.tr('boxAllSection')),
           SettingsGroup(children: [
             SettingsSwitchItem(
               icon: AppIcons.notifications,
@@ -253,8 +259,28 @@ class NotificationsSettingsScreen extends ConsumerWidget {
             ),
           ],
           ]),
-          // «VIP и правила» — на главном экране, в «Почте» (перегруппировка
-          // 08.11.2026): здесь повторялись.
+          // По ящикам: режим у каждого свой, общие звук и вибрация — выше.
+          if (accounts.isNotEmpty) ...[
+            SettingsSectionTitle(l10n.tr('ntfByBox'), help: l10n.tr('ntfByBoxHint')),
+            SettingsGroup(children: [
+              for (final a in accounts)
+                BoxItem(
+                  key: ValueKey('ntf_box_${a.id}'),
+                  account: a,
+                  value: l10n.tr(AccountNotify.labelKey(ref.watch(notifyModeProvider(a.id)))),
+                  onTap: () => unawaited(pickNotifyMode(context, a)),
+                ),
+            ]),
+          ],
+          const SizedBox(height: Space.l),
+          SettingsGroup(children: [
+            SettingsItem(
+              key: const ValueKey('ntf_why'),
+              icon: AppIcons.help,
+              title: l10n.tr('ntfWhy'),
+              onTap: () => context.push('/settings/notify-check'),
+            ),
+          ]),
         ],
       ),
     );

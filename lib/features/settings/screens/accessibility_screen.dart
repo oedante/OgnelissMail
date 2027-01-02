@@ -17,7 +17,7 @@ import '../providers/settings_provider.dart';
 import '../../../widgets/common/keyboard_shortcuts.dart' show showKeyboardHelp;
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
-import 'package:go_router/go_router.dart';
+import '../widgets/settings_spot.dart' show openSettingsAt;
 import '../../../core/utils/action_time.dart';
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../core/utils/motion.dart';
@@ -70,13 +70,13 @@ class AccessibilityScreen extends ConsumerWidget {
               value: settings.highContrast || MediaQuery.highContrastOf(context),
               onChanged: MediaQuery.highContrastOf(context) ? null : notifier.setHighContrast,
             ),
-            // Размер шрифта — одна настройка, в «Тексте и экране»; второй
+            // Размер шрифта — одна настройка, в «Оформлении и тексте»; второй
             // ползунок под другим названием путал (26.12.2026).
             SettingsItem(
               icon: AppIcons.format_size,
               title: l10n.tr('fontSize'),
               subtitle: '${(settings.fontScale * 100).round()}%',
-              onTap: () => context.push('/settings/general'),
+              onTap: () => openSettingsAt(context, '/settings/appearance', 'fontSize'),
             ),
             SettingsItem(
               icon: AppIcons.palette,

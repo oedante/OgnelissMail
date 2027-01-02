@@ -22,6 +22,7 @@ import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/services/assignments/assignment_service.dart';
 import 'package:ogneliss/services/assignments/assignment_store.dart';
 import 'package:ogneliss/services/mail/letter_plan.dart';
+import 'package:ogneliss/services/calendar/quick_create_service.dart';
 import 'package:ogneliss/services/mail/offline_send_service.dart';
 import 'package:ogneliss/services/mail/transport/mail_transport.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -30,6 +31,7 @@ class _Accounts extends AccountsNotifier {
   _Accounts(AppDatabase db, this.list) : super(db, SecureStorageService());
   final List<AccountModel> list;
   void put() => state = list;
+  void clear() => state = const [];
 }
 
 class _Transport implements MailTransport {
@@ -292,6 +294,30 @@ void main() {
       expect(t.reminderAt, start);
       expect(transport.sent.single.files, isEmpty);
       expect(await db.select(db.assignments).get(), isEmpty);
+    });
+
+    // 02.01.2027: пока первая задача обновляла напоминания и виджеты, вторая
+    // ложилась в очередь, и её никто не разбирал до открытия приложения.
+    test('задачи подряд — созданы все, по одному разу, очередь пуста', () async {
+      final quick = c.read(quickCreateProvider);
+      Map<String, Object?> ask(int i) =>
+          LetterPlan(kind: PlanKind.task, title: 'Задача $i', start: start, shared: false).request(accountId: 'a1');
+      await Future.wait([for (var i = 0; i < 5; i++) quick.add(ask(i))]);
+      final titles = [for (final t in await db.select(db.tasks).get()) t.title]..sort();
+      expect(titles, ['Задача 0', 'Задача 1', 'Задача 2', 'Задача 3', 'Задача 4']);
+      expect((await SharedPreferences.getInstance()).getString(QuickCreateService.queueKey), isNull);
+    });
+
+    test('создать не вышло — запрос остаётся в очереди и создаётся потом', () async {
+      final quick = c.read(quickCreateProvider);
+      final ask = LetterPlan(kind: PlanKind.task, title: 'Позже', start: start, shared: false).request(accountId: 'a1');
+      final accounts = c.read(accountsProvider.notifier) as _Accounts;
+      accounts.clear();
+      expect(await quick.add(ask), 0);
+      expect(await db.select(db.tasks).get(), isEmpty);
+      accounts.put();
+      expect(await quick.drain(), 1);
+      expect((await db.select(db.tasks).get()).single.title, 'Позже');
     });
 
     test('задача получателям — поручение у обоих, копия письма его не задваивает', () async {

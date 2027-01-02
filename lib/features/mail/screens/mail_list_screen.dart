@@ -866,7 +866,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
           // Шапка цвета ящика, когда открыт один ящик (в том числе его «Вся
           // почта»): рабочий и личный не перепутать. Стиль — в настройке цвета
           // ящика. В Хабе и группе — обычная.
-          backgroundColor: look?.background,
+          // Телефон — того же фона, что лента под ней: экран одной областью.
+          backgroundColor: look?.background ?? (phone ? CanvasCard.feedBackground(context) : null),
           foregroundColor: look?.foreground,
           // Заливка: значки действий и строка состояния — цвета, читаемого на
           // цвете ящика (замечание владельца 21.11.2026: значки и подписи
@@ -998,6 +999,15 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                                 ),
                               TextSpan(text: name == null ? account.email : ' · ${account.email}'),
                             ],
+                            // Рядом значки — места меньше: вместо обрезанного
+                            // времени обновления уходит адрес, имя ящика есть.
+                            shortTail: [
+                              if (name != null)
+                                TextSpan(
+                                  text: name,
+                                  style: TextStyle(color: barTheme.colorScheme.primary, fontWeight: FontWeight.w600),
+                                ),
+                            ],
                           );
                           if (!phone) return line;
                           return Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1052,11 +1062,12 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                   ),
                 ),
               )
-            // Телефон (02.01.2027, просьба владельца): поиск и фильтр — в меню
-            // «⋮», места в ленте и шапке не занимают. Поле над лентой включено
-            // в настройках — значок появляется, когда его прокрутили.
-            else if (!phone || _isSearching || (_searchInFeed(context) && _awayFromTop))
+            // Телефон (02.01.2027, просьбы владельца): поиск и фильтр — значками
+            // здесь и в меню «⋮». Поле или фильтры включены над лентой — их
+            // значок появляется, когда строку прокрутили.
+            else if (!phone || _isSearching || _headIcon(ref.watch(feedSearchProvider)))
             IconButton(
+              key: const ValueKey('mail_search_icon'),
               tooltip: _isSearching ? l10n.tr('cancel') : l10n.search,
               icon: Icon(_isSearching ? AppIcons.close : AppIcons.search),
               onPressed: () {
@@ -1071,9 +1082,10 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                 });
               },
             ),
-            if (!phone)
+            if (!phone || (!_isSearching && _headIcon(ref.watch(quickFiltersProvider))))
               Builder(
                 builder: (button) => IconButton(
+                  key: const ValueKey('mail_filter_icon'),
                   tooltip: l10n.tr('filter'),
                   icon: const Icon(AppIcons.filter_list),
                   onPressed: () => unawaited(_showFilterMenu(button, l10n)),
@@ -1173,9 +1185,10 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
             ],
             Expanded(child: Scaffold(
       key: _scaffoldKey,
-      // Телефон — дни белыми карточками на фоне экрана (концепция «Малахит»);
-      // широкое окно — лента на белом (1.6.25).
-      backgroundColor: CanvasCard.background(context),
+      // Телефон — письма сплошной лентой (владелец 02.01.2027: «уберём
+      // разбивку на отдельные области»); широкое окно — лента на рабочей
+      // поверхности.
+      backgroundColor: CanvasCard.feedBackground(context),
       appBar: low ? null : bar,
 
       // Телефон — справа (1.6.40, решение владельца: портрет «Меню» внизу
@@ -1917,16 +1930,17 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
   /// Высота шапки ленты на телефоне: крупное название и строка ящика.
   static const _phoneBarHeight = 64.0;
 
-  /// Письма дня — карточкой на фоне экрана (концепция «Малахит», 02.01.2027);
-  /// в широком окне карточка одна на всю рабочую область ([WorkSurface]).
-  bool _inCards(BuildContext context) => CanvasCard.on(context);
-
   /// Поле поиска — первой строкой ленты: телефон, включено в «Настройки →
   /// Список писем». «Исходящие» — не лента папки, поиска по ним нет.
   bool _searchInFeed(BuildContext context) =>
       ref.watch(feedSearchProvider) &&
       AppBottomBar.inUse(context) &&
       ref.read(selectedFolderIdProvider) != kOutboxFolderId;
+
+  /// Значок поиска или фильтра в шапке телефона: [inFeed] — своя строка над
+  /// лентой включена и, пока она видна, значок её не повторяет.
+  bool _headIcon(bool inFeed) =>
+      ref.read(selectedFolderIdProvider) != kOutboxFolderId && (!inFeed || _awayFromTop);
 
   /// Начало ленты: поиск (телефон) и быстрые фильтры. Прокручивается вместе
   /// с письмами — место на экране занимает только у верха ленты. null — нечего
@@ -1948,21 +1962,9 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
               padding: const EdgeInsets.fromLTRB(Space.m, Space.xs, Space.m, Space.xs),
               child: _FeedSearchField(onTap: () => setState(() => _isSearching = true)),
             ),
-          if (filters) _QuickFilterBar(edge: _inCards(context) ? Space.m : Space.l),
+          if (filters) const _QuickFilterBar(edge: Space.l),
         ]),
       ),
-    );
-  }
-
-  /// Строка ленты в карточке своего дня: первая и последняя — со скруглением.
-  Widget _inDayCard(BuildContext context, int index, Widget row) {
-    if (!_inCards(context)) return row;
-    final grouped = _cachedGrouped ?? const <dynamic>[];
-    if (index >= grouped.length || grouped[index] is String) return row;
-    return CanvasCard(
-      top: index == 0 || grouped[index - 1] is String,
-      bottom: _lastOfDay(index),
-      child: row,
     );
   }
 
@@ -2114,8 +2116,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
       itemBuilder: (context, i) {
         if (i < above) return head;
         final index = i - above;
-        return _RowMark(
-            index: index, marks: _rowMarks, child: _inDayCard(context, index, _itemAt(context, index)));
+        return _RowMark(index: index, marks: _rowMarks, child: _itemAt(context, index));
       },
     );
     return Stack(children: [
@@ -2217,13 +2218,14 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
 
         final item = grouped[index];
 
-        // Заголовок группы
-        // (СЕГОДНЯ / ВЧЕРА / дни) — серой полосой, как разделы бокового меню.
+        // Заголовок группы (СЕГОДНЯ / ВЧЕРА / дни): на телефоне — подписью на
+        // фоне ленты, в широком окне — полосой, как разделы бокового меню.
+        final phone = CanvasCard.on(context);
         if (item is String) {
-          return SectionBand.light(title: item, background: _inCards(context) ? Colors.transparent : null);
+          return SectionBand.light(title: item, background: phone ? Colors.transparent : null);
         }
-        final inCard = _inCards(context);
-        final divider = inCard && !_lastOfDay(index);
+        // Линия — между письмами одного дня; дни разделяет подпись.
+        final divider = phone && !_lastOfDay(index);
 
         // Дата — в заголовке дня, у письма — только время (26.12.2026,
         // решение владельца). У закреплённых и при сортировке не по дате
@@ -2269,7 +2271,6 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                 onCancel: cancel,
                 child: EmailListTile(
                   email: item,
-                  inCard: inCard,
                   divider: divider,
                   timeOnly: underDay,
                   showConversationIndicator: settings.groupByConversation,
@@ -2365,7 +2366,6 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                 ],
                 child: Builder(builder: (rowCtx) => EmailListTile(
               email: item,
-              inCard: inCard,
               divider: divider,
               timeOnly: underDay,
               spokenActions: _selectionMode

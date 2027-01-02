@@ -1870,6 +1870,11 @@ class _MailHtmlViewState extends State<MailHtmlView> {
         baseUrl: WebUri('about:blank'));
   }
 
+  /// Запас оценки высоты, когда текст переносится по более широкой строке:
+  /// в узкой больше пустых хвостов, и строк убывает чуть сильнее, чем растёт
+  /// ширина. Оценка должна быть не больше будущей высоты — замер поднимет.
+  static const _rewrapSlack = 0.85;
+
   /// «100 %» ↔ «По ширине экрана».
   Future<void> _toggleScale() async {
     final c = _web;
@@ -1880,11 +1885,16 @@ class _MailHtmlViewState extends State<MailHtmlView> {
       _fitWidth = _actualSize ? null : _fitTarget;
       // «По ширине экрана» — письмо мельче: высота уменьшается сразу (замер
       // её не уменьшил бы — документ не ниже окна, под письмом оставалось
-      // пустое поле); больше — поднимут замеры.
+      // пустое поле); больше — поднимут замеры. Текст при этом ещё и
+      // переносится реже: строка шире экрана во столько же раз (02.01.2027 —
+      // под письмом с таблицей и длинным текстом оставалось пустое поле).
       if (_scale < was) {
         final from = _height;
-        _height = (_height * _scale / was).clamp(40.0, 60000.0);
+        final rewrap = _fitWidth == null ? 1.0 : _scale * _rewrapSlack;
+        _height = (_height * _scale / was * rewrap).clamp(40.0, 60000.0);
         _noteShrink(from);
+        // Письмо подрастёт до своей высоты под заглушкой, а не на глазах.
+        _ready = false;
       }
       _pinched = false;
       _zoom = null;
@@ -1895,6 +1905,9 @@ class _MailHtmlViewState extends State<MailHtmlView> {
       _knownLayout = false;
       _reloading = true;
     });
+    // Загрузка отменит это ожидание ([_scheduleMeasures]); не дошла — письмо
+    // всё равно видно.
+    _timers.add(Timer(const Duration(seconds: 3), _markReady));
     await c.loadData(data: _htmlFor(), mimeType: 'text/html', encoding: 'utf-8',
         baseUrl: WebUri('about:blank'));
   }
@@ -2048,7 +2061,7 @@ class _MailHtmlViewState extends State<MailHtmlView> {
         if (_wide && !wasWide) _actualSize = !MailHtmlView.fitWide;
         _fitWidth = _wide && !_actualSize ? t : null;
         final from = _height;
-        _height = (_height * (r < 1 ? r : 1 / r)).clamp(40.0, 60000.0);
+        _height = (_height * (r < 1 ? r : _rewrapSlack / r)).clamp(40.0, 60000.0);
         _noteShrink(from);
         _measured = false;
         _knownLayout = false;

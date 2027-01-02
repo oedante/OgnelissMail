@@ -4824,4 +4824,14 @@
     <string name="myDayNextDay">Nästa dag</string>
     <string name="feedSearch">Sök ovanför listan</string>
     <string name="feedSearchDesc">På telefonen ett fält på första raden. Utan det finns sökningen i menyn ⋮</string>
+    <string name="weatherLook">Vädervisning</string>
+    <string name="weatherLookNormal">Vanlig remsa</string>
+    <string name="weatherLookCompact">Smal remsa</string>
+    <string name="weatherLookPlain">Utan foto</string>
+    <string name="weatherLookHidden">Dölj</string>
+    <string name="weatherLookHiddenHint">Orter och vädret i widgetar finns kvar</string>
+    <string name="weatherOpenForecast">öppna prognosen</string>
+    <string name="weatherNextHours">Närmaste timmarna</string>
+    <string name="weatherTurnOffHint">Vädret försvinner även från widgetar. Orterna sparas.</string>
+    <string name="myDayNoOther">Inga andra möten</string>
 </resources>

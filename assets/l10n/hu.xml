@@ -4818,4 +4818,14 @@
     <string name="myDayNextDay">Következő nap</string>
     <string name="feedSearch">Keresés a lista felett</string>
     <string name="feedSearchDesc">Telefonon mező az első sorban. Nélküle a keresés a ⋮ menüben van</string>
+    <string name="weatherLook">Időjárás megjelenése</string>
+    <string name="weatherLookNormal">Normál sáv</string>
+    <string name="weatherLookCompact">Keskeny sáv</string>
+    <string name="weatherLookPlain">Fotó nélkül</string>
+    <string name="weatherLookHidden">Elrejtés</string>
+    <string name="weatherLookHiddenHint">A városok és a modulok időjárása megmarad</string>
+    <string name="weatherOpenForecast">előrejelzés megnyitása</string>
+    <string name="weatherNextHours">A következő órák</string>
+    <string name="weatherTurnOffHint">Az időjárás a modulokból is eltűnik. A városok megmaradnak.</string>
+    <string name="myDayNoOther">Nincs több találkozó</string>
 </resources>

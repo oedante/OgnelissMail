@@ -4797,4 +4797,14 @@
     <string name="myDayNextDay">วันถัดไป</string>
     <string name="feedSearch">การค้นหาเหนือรายการ</string>
     <string name="feedSearchDesc">บนโทรศัพท์เป็นช่องในแถวแรก หากปิดไว้ การค้นหาจะอยู่ในเมนู ⋮</string>
+    <string name="weatherLook">รูปแบบสภาพอากาศ</string>
+    <string name="weatherLookNormal">แถบปกติ</string>
+    <string name="weatherLookCompact">แถบแคบ</string>
+    <string name="weatherLookPlain">ไม่มีรูปภาพ</string>
+    <string name="weatherLookHidden">ซ่อน</string>
+    <string name="weatherLookHiddenHint">เมืองและสภาพอากาศในวิดเจ็ตยังคงอยู่</string>
+    <string name="weatherOpenForecast">เปิดพยากรณ์</string>
+    <string name="weatherNextHours">ชั่วโมงถัดไป</string>
+    <string name="weatherTurnOffHint">สภาพอากาศจะหายไปจากวิดเจ็ตด้วย เมืองยังถูกเก็บไว้</string>
+    <string name="myDayNoOther">ไม่มีการประชุมอื่น</string>
 </resources>

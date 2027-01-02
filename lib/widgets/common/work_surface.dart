@@ -1,7 +1,7 @@
 // lib/widgets/common/work_surface.dart
 // Холст и поверхности концепции «Малахит» (02.01.2027,
 // docs/design/MALACHITE.md). Телефон: фон экрана, на нём — группы строк
-// белыми карточками ([CanvasCard]). Широкое окно: боковая панель и шапка — на
+// белыми карточками ([CanvasCard]); лента писем — сплошная, без карточек. Широкое окно: боковая панель и шапка — на
 // холсте, а список и открытая карточка рядом — одной скруглённой поверхностью
 // ([WorkSurface]). Высокий контраст — без карточек: строки разделяют линии.
 
@@ -38,6 +38,11 @@ class CanvasCard extends StatelessWidget {
   static Color background(BuildContext context) => on(context) || WorkSurface.on(context)
       ? Theme.of(context).scaffoldBackgroundColor
       : AppColors.listFill(context);
+
+  /// Фон ленты писем: на телефоне — сплошная заливка списка без карточек, в
+  /// широком окне — холст вокруг рабочей поверхности.
+  static Color feedBackground(BuildContext context) =>
+      WorkSurface.on(context) ? Theme.of(context).scaffoldBackgroundColor : AppColors.listFill(context);
 
   @override
   Widget build(BuildContext context) {

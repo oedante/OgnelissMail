@@ -4818,4 +4818,14 @@
     <string name="myDayNextDay">Sonraki gün</string>
     <string name="feedSearch">Liste üstünde arama</string>
     <string name="feedSearchDesc">Telefonda ilk satırda bir alan. Kapalıyken arama ⋮ menüsündedir</string>
+    <string name="weatherLook">Hava durumu görünümü</string>
+    <string name="weatherLookNormal">Normal şerit</string>
+    <string name="weatherLookCompact">Dar şerit</string>
+    <string name="weatherLookPlain">Fotoğrafsız</string>
+    <string name="weatherLookHidden">Gizle</string>
+    <string name="weatherLookHiddenHint">Şehirler ve araçlardaki hava durumu kalır</string>
+    <string name="weatherOpenForecast">tahmini aç</string>
+    <string name="weatherNextHours">Önümüzdeki saatler</string>
+    <string name="weatherTurnOffHint">Hava durumu araçlardan da kalkar. Şehirler saklanır.</string>
+    <string name="myDayNoOther">Başka toplantı yok</string>
 </resources>

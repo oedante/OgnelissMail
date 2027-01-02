@@ -4824,4 +4824,14 @@
     <string name="myDayNextDay">Volgende dag</string>
     <string name="feedSearch">Zoeken boven de lijst</string>
     <string name="feedSearchDesc">Op de telefoon een veld op de eerste regel. Zonder dit veld staat zoeken in het menu ⋮</string>
+    <string name="weatherLook">Weergave van het weer</string>
+    <string name="weatherLookNormal">Normale strook</string>
+    <string name="weatherLookCompact">Smalle strook</string>
+    <string name="weatherLookPlain">Zonder foto</string>
+    <string name="weatherLookHidden">Verbergen</string>
+    <string name="weatherLookHiddenHint">Steden en het weer in widgets blijven</string>
+    <string name="weatherOpenForecast">verwachting openen</string>
+    <string name="weatherNextHours">Komende uren</string>
+    <string name="weatherTurnOffHint">Het weer verdwijnt ook uit widgets. Steden blijven bewaard.</string>
+    <string name="myDayNoOther">Geen andere afspraken</string>
 </resources>

@@ -4824,4 +4824,14 @@
     <string name="myDayNextDay">Next day</string>
     <string name="feedSearch">Search above the list</string>
     <string name="feedSearchDesc">On a phone, a field in the first row. Without it, search is in the ⋮ menu</string>
+    <string name="weatherLook">Weather look</string>
+    <string name="weatherLookNormal">Regular strip</string>
+    <string name="weatherLookCompact">Narrow strip</string>
+    <string name="weatherLookPlain">No photo</string>
+    <string name="weatherLookHidden">Hide</string>
+    <string name="weatherLookHiddenHint">Cities and the weather in widgets stay</string>
+    <string name="weatherOpenForecast">open the forecast</string>
+    <string name="weatherNextHours">Next hours</string>
+    <string name="weatherTurnOffHint">The weather disappears from widgets too. Cities are kept.</string>
+    <string name="myDayNoOther">No other meetings</string>
 </resources>

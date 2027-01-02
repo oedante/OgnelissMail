@@ -4851,4 +4851,14 @@
     <string name="myDayNextDay">Ziua următoare</string>
     <string name="feedSearch">Căutare deasupra listei</string>
     <string name="feedSearchDesc">Pe telefon, un câmp pe primul rând. Fără el, căutarea este în meniul ⋮</string>
+    <string name="weatherLook">Aspectul vremii</string>
+    <string name="weatherLookNormal">Bandă normală</string>
+    <string name="weatherLookCompact">Bandă îngustă</string>
+    <string name="weatherLookPlain">Fără fotografie</string>
+    <string name="weatherLookHidden">Ascunde</string>
+    <string name="weatherLookHiddenHint">Orașele și vremea din widgeturi rămân</string>
+    <string name="weatherOpenForecast">deschide prognoza</string>
+    <string name="weatherNextHours">Orele următoare</string>
+    <string name="weatherTurnOffHint">Vremea dispare și din widgeturi. Orașele rămân salvate.</string>
+    <string name="myDayNoOther">Nu mai sunt alte întâlniri</string>
 </resources>

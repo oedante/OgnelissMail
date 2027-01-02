@@ -17,9 +17,8 @@ import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/models/folder_model.dart';
 import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
-import 'package:ogneliss/features/calendar/widgets/event_tile.dart';
 import 'package:ogneliss/features/my_day/my_day_screen.dart';
-import 'package:ogneliss/features/my_day/weather_view.dart';
+import 'package:ogneliss/features/my_day/weather_strip.dart';
 import 'package:ogneliss/features/tasks/widgets/task_editor_sheet.dart' show TaskRoundCheck;
 import 'package:ogneliss/features/tasks/widgets/task_tile.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
@@ -142,7 +141,7 @@ void main() {
     expect(find.textContaining(_overdueTitle, findRichText: true), findsOneWidget);
     expect(find.text('Всё на сегодня'), findsOneWidget);
     expect(find.byKey(const ValueKey('weather_temp')), findsNothing);
-    expect(find.byType(WeatherCard), findsNothing);
+    expect(find.byType(WeatherStrip), findsNothing);
     await tester.scrollUntilVisible(find.textContaining(_laterSubject, findRichText: true), 200,
         scrollable: find.byType(Scrollable).first);
     expect(find.textContaining('Письма и поручения', findRichText: true), findsOneWidget);
@@ -150,7 +149,7 @@ void main() {
     await _tearDown(tester, db);
   });
 
-  testWidgets('обзор: ближайшая встреча сверху и в расписании, прошедшая — с галочкой', (tester) async {
+  testWidgets('обзор: встреча верхней карточки в расписании не повторяется', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final db = (await tester.runAsync(_db))!;
@@ -169,7 +168,8 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.byKey(const ValueKey('my_day_next_label')), findsOneWidget);
-    expect(find.text('Обзор проекта'), findsWidgets);
+    expect(find.text('Обзор проекта', skipOffstage: false), findsOneWidget);
+    expect(find.text('Других встреч нет', skipOffstage: false), findsOneWidget);
     expect(find.text('Завтрашняя встреча', skipOffstage: false), findsNothing);
 
     // Другой день: своё расписание, задачи и просроченное сегодняшнего — не его.
@@ -189,8 +189,7 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('Обзор проекта', skipOffstage: false), findsWidgets);
-    expect(find.byType(EventTile, skipOffstage: false), findsWidgets);
+    expect(find.text('Обзор проекта', skipOffstage: false), findsOneWidget);
 
     await _tearDown(tester, db);
   });

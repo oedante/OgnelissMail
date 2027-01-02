@@ -4823,4 +4823,14 @@
     <string name="myDayNextDay">अगला दिन</string>
     <string name="feedSearch">सूची के ऊपर खोज</string>
     <string name="feedSearchDesc">फ़ोन पर पहली पंक्ति में फ़ील्ड। इसके बिना खोज ⋮ मेनू में है</string>
+    <string name="weatherLook">मौसम का रूप</string>
+    <string name="weatherLookNormal">सामान्य पट्टी</string>
+    <string name="weatherLookCompact">पतली पट्टी</string>
+    <string name="weatherLookPlain">बिना फ़ोटो</string>
+    <string name="weatherLookHidden">छिपाएँ</string>
+    <string name="weatherLookHiddenHint">शहर और विजेट का मौसम बना रहेगा</string>
+    <string name="weatherOpenForecast">पूर्वानुमान खोलें</string>
+    <string name="weatherNextHours">अगले कुछ घंटे</string>
+    <string name="weatherTurnOffHint">मौसम विजेट से भी हट जाएगा। शहर सहेजे रहेंगे।</string>
+    <string name="myDayNoOther">कोई और बैठक नहीं</string>
 </resources>

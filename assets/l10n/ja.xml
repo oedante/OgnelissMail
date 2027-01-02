@@ -4797,4 +4797,14 @@
     <string name="myDayNextDay">次の日</string>
     <string name="feedSearch">リスト上部の検索</string>
     <string name="feedSearchDesc">スマートフォンでは先頭行の検索欄。オフのときは ⋮ メニューから検索</string>
+    <string name="weatherLook">天気の表示</string>
+    <string name="weatherLookNormal">標準の帯</string>
+    <string name="weatherLookCompact">細い帯</string>
+    <string name="weatherLookPlain">写真なし</string>
+    <string name="weatherLookHidden">表示しない</string>
+    <string name="weatherLookHiddenHint">都市とウィジェットの天気はそのままです</string>
+    <string name="weatherOpenForecast">予報を開く</string>
+    <string name="weatherNextHours">これからの数時間</string>
+    <string name="weatherTurnOffHint">ウィジェットからも天気が消えます。都市は保存されます。</string>
+    <string name="myDayNoOther">ほかの会議はありません</string>
 </resources>

@@ -4878,4 +4878,14 @@
     <string name="myDayNextDay">Następny dzień</string>
     <string name="feedSearch">Wyszukiwanie nad listą</string>
     <string name="feedSearchDesc">Na telefonie pole w pierwszym wierszu. Bez niego wyszukiwanie jest w menu ⋮</string>
+    <string name="weatherLook">Wygląd pogody</string>
+    <string name="weatherLookNormal">Zwykły pasek</string>
+    <string name="weatherLookCompact">Wąski pasek</string>
+    <string name="weatherLookPlain">Bez zdjęcia</string>
+    <string name="weatherLookHidden">Ukryj</string>
+    <string name="weatherLookHiddenHint">Miasta i pogoda w widżetach zostaną</string>
+    <string name="weatherOpenForecast">otwórz prognozę</string>
+    <string name="weatherNextHours">Najbliższe godziny</string>
+    <string name="weatherTurnOffHint">Pogoda zniknie też z widżetów. Miasta zostaną zapisane.</string>
+    <string name="myDayNoOther">Brak innych spotkań</string>
 </resources>

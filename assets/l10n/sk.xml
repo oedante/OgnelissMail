@@ -4857,4 +4857,14 @@
     <string name="myDayNextDay">Nasledujúci deň</string>
     <string name="feedSearch">Vyhľadávanie nad zoznamom</string>
     <string name="feedSearchDesc">V telefóne pole v prvom riadku. Bez neho je vyhľadávanie v ponuke ⋮</string>
+    <string name="weatherLook">Vzhľad počasia</string>
+    <string name="weatherLookNormal">Bežný pás</string>
+    <string name="weatherLookCompact">Úzky pás</string>
+    <string name="weatherLookPlain">Bez fotografie</string>
+    <string name="weatherLookHidden">Nezobrazovať</string>
+    <string name="weatherLookHiddenHint">Mestá a počasie vo widgetoch zostanú</string>
+    <string name="weatherOpenForecast">otvoriť predpoveď</string>
+    <string name="weatherNextHours">Najbližšie hodiny</string>
+    <string name="weatherTurnOffHint">Počasie zmizne aj z widgetov. Mestá zostanú uložené.</string>
+    <string name="myDayNoOther">Žiadne ďalšie stretnutia</string>
 </resources>

@@ -4878,4 +4878,14 @@
     <string name="myDayNextDay">Следующий день</string>
     <string name="feedSearch">Поиск над лентой</string>
     <string name="feedSearchDesc">На телефоне — полем в первой строке. Без него поиск — в меню ⋮</string>
+    <string name="weatherLook">Вид погоды</string>
+    <string name="weatherLookNormal">Обычная полоса</string>
+    <string name="weatherLookCompact">Узкая полоса</string>
+    <string name="weatherLookPlain">Без фотографии</string>
+    <string name="weatherLookHidden">Не показывать</string>
+    <string name="weatherLookHiddenHint">Города и погода в виджетах останутся</string>
+    <string name="weatherOpenForecast">открыть прогноз</string>
+    <string name="weatherNextHours">Ближайшие часы</string>
+    <string name="weatherTurnOffHint">Погоды не станет и в виджетах. Города сохранятся.</string>
+    <string name="myDayNoOther">Других встреч нет</string>
 </resources>

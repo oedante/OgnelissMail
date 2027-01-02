@@ -4830,4 +4830,14 @@
     <string name="myDayNextDay">Jour suivant</string>
     <string name="feedSearch">Recherche au-dessus de la liste</string>
     <string name="feedSearchDesc">Sur téléphone, un champ en première ligne. Sans lui, la recherche est dans le menu ⋮</string>
+    <string name="weatherLook">Affichage de la météo</string>
+    <string name="weatherLookNormal">Bandeau normal</string>
+    <string name="weatherLookCompact">Bandeau étroit</string>
+    <string name="weatherLookPlain">Sans photo</string>
+    <string name="weatherLookHidden">Masquer</string>
+    <string name="weatherLookHiddenHint">Les villes et la météo des widgets restent</string>
+    <string name="weatherOpenForecast">ouvrir les prévisions</string>
+    <string name="weatherNextHours">Prochaines heures</string>
+    <string name="weatherTurnOffHint">La météo disparaît aussi des widgets. Les villes sont conservées.</string>
+    <string name="myDayNoOther">Aucune autre réunion</string>
 </resources>

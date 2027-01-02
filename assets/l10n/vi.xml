@@ -4797,4 +4797,14 @@
     <string name="myDayNextDay">Ngày sau</string>
     <string name="feedSearch">Tìm kiếm phía trên danh sách</string>
     <string name="feedSearchDesc">Trên điện thoại là ô ở dòng đầu tiên. Khi tắt, tìm kiếm nằm trong menu ⋮</string>
+    <string name="weatherLook">Kiểu hiển thị thời tiết</string>
+    <string name="weatherLookNormal">Dải thường</string>
+    <string name="weatherLookCompact">Dải hẹp</string>
+    <string name="weatherLookPlain">Không có ảnh</string>
+    <string name="weatherLookHidden">Ẩn</string>
+    <string name="weatherLookHiddenHint">Thành phố và thời tiết trong tiện ích vẫn giữ nguyên</string>
+    <string name="weatherOpenForecast">mở dự báo</string>
+    <string name="weatherNextHours">Những giờ tới</string>
+    <string name="weatherTurnOffHint">Thời tiết cũng biến mất khỏi tiện ích. Các thành phố được giữ lại.</string>
+    <string name="myDayNoOther">Không có cuộc họp nào khác</string>
 </resources>

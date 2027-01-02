@@ -4797,4 +4797,14 @@
     <string name="myDayNextDay">다음 날</string>
     <string name="feedSearch">목록 위 검색</string>
     <string name="feedSearchDesc">휴대전화에서는 첫 줄의 입력란. 끄면 ⋮ 메뉴에서 검색</string>
+    <string name="weatherLook">날씨 모양</string>
+    <string name="weatherLookNormal">일반 띠</string>
+    <string name="weatherLookCompact">좁은 띠</string>
+    <string name="weatherLookPlain">사진 없이</string>
+    <string name="weatherLookHidden">숨기기</string>
+    <string name="weatherLookHiddenHint">도시와 위젯의 날씨는 그대로 유지됩니다</string>
+    <string name="weatherOpenForecast">예보 열기</string>
+    <string name="weatherNextHours">앞으로 몇 시간</string>
+    <string name="weatherTurnOffHint">위젯에서도 날씨가 사라집니다. 도시는 저장됩니다.</string>
+    <string name="myDayNoOther">다른 회의가 없습니다</string>
 </resources>

@@ -242,6 +242,7 @@ flutter:
     # тёмной темы — tool/dev/weather_art/office.py.
     - assets/weather/light/
     - assets/weather/dark/
+    - assets/weather/panorama/
     - assets/fonts/pdf/
     # Лицензии для страницы «Тексты лицензий» (lib/main.dart): шрифты
     # OpenDyslexic (OFL 1.1) и само приложение (Apache 2.0).

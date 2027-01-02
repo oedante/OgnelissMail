@@ -4797,4 +4797,14 @@
     <string name="myDayNextDay">Hari berikutnya</string>
     <string name="feedSearch">Pencarian di atas daftar</string>
     <string name="feedSearchDesc">Di ponsel berupa kolom di baris pertama. Tanpanya, pencarian ada di menu ⋮</string>
+    <string name="weatherLook">Tampilan cuaca</string>
+    <string name="weatherLookNormal">Bilah biasa</string>
+    <string name="weatherLookCompact">Bilah sempit</string>
+    <string name="weatherLookPlain">Tanpa foto</string>
+    <string name="weatherLookHidden">Sembunyikan</string>
+    <string name="weatherLookHiddenHint">Kota dan cuaca di widget tetap ada</string>
+    <string name="weatherOpenForecast">buka prakiraan</string>
+    <string name="weatherNextHours">Beberapa jam ke depan</string>
+    <string name="weatherTurnOffHint">Cuaca juga hilang dari widget. Kota tetap tersimpan.</string>
+    <string name="myDayNoOther">Tidak ada rapat lain</string>
 </resources>

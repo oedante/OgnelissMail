@@ -4849,4 +4849,14 @@
     <string name="myDayNextDay">היום הבא</string>
     <string name="feedSearch">חיפוש מעל הרשימה</string>
     <string name="feedSearchDesc">בטלפון – שדה בשורה הראשונה. בלעדיו החיפוש נמצא בתפריט ⋮</string>
+    <string name="weatherLook">תצוגת מזג האוויר</string>
+    <string name="weatherLookNormal">פס רגיל</string>
+    <string name="weatherLookCompact">פס צר</string>
+    <string name="weatherLookPlain">ללא תמונה</string>
+    <string name="weatherLookHidden">הסתרה</string>
+    <string name="weatherLookHiddenHint">הערים ומזג האוויר בווידג׳טים יישארו</string>
+    <string name="weatherOpenForecast">פתיחת התחזית</string>
+    <string name="weatherNextHours">השעות הקרובות</string>
+    <string name="weatherTurnOffHint">מזג האוויר ייעלם גם מהווידג׳טים. הערים יישמרו.</string>
+    <string name="myDayNoOther">אין פגישות נוספות</string>
 </resources>

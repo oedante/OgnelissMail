@@ -4824,4 +4824,14 @@
     <string name="myDayNextDay">Giorno successivo</string>
     <string name="feedSearch">Ricerca sopra l’elenco</string>
     <string name="feedSearchDesc">Sul telefono, un campo nella prima riga. Senza, la ricerca è nel menu ⋮</string>
+    <string name="weatherLook">Aspetto del meteo</string>
+    <string name="weatherLookNormal">Fascia normale</string>
+    <string name="weatherLookCompact">Fascia stretta</string>
+    <string name="weatherLookPlain">Senza foto</string>
+    <string name="weatherLookHidden">Nascondi</string>
+    <string name="weatherLookHiddenHint">Le città e il meteo nei widget restano</string>
+    <string name="weatherOpenForecast">apri le previsioni</string>
+    <string name="weatherNextHours">Prossime ore</string>
+    <string name="weatherTurnOffHint">Il meteo sparisce anche dai widget. Le città restano salvate.</string>
+    <string name="myDayNoOther">Nessun’altra riunione</string>
 </resources>

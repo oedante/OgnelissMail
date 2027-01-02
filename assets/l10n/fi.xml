@@ -4824,4 +4824,14 @@
     <string name="myDayNextDay">Seuraava päivä</string>
     <string name="feedSearch">Haku luettelon yläpuolella</string>
     <string name="feedSearchDesc">Puhelimessa kenttä ensimmäisellä rivillä. Ilman sitä haku on ⋮-valikossa</string>
+    <string name="weatherLook">Sään ulkoasu</string>
+    <string name="weatherLookNormal">Tavallinen palkki</string>
+    <string name="weatherLookCompact">Kapea palkki</string>
+    <string name="weatherLookPlain">Ilman kuvaa</string>
+    <string name="weatherLookHidden">Piilota</string>
+    <string name="weatherLookHiddenHint">Kaupungit ja widgettien sää säilyvät</string>
+    <string name="weatherOpenForecast">avaa ennuste</string>
+    <string name="weatherNextHours">Lähitunnit</string>
+    <string name="weatherTurnOffHint">Sää poistuu myös widgeteistä. Kaupungit säilyvät.</string>
+    <string name="myDayNoOther">Ei muita kokouksia</string>
 </resources>

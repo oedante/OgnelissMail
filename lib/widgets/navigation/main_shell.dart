@@ -77,7 +77,8 @@ class MainShell extends ConsumerStatefulWidget {
   /// Лента писем и контакты — на заливке списка, остальные разделы — на
   /// фоне экрана (их Scaffold — без своего цвета).
   static Color rootBackground(BuildContext context, String path) => switch (path) {
-        '/mail' || '/contacts' => CanvasCard.background(context),
+        '/mail' => CanvasCard.feedBackground(context),
+        '/contacts' => CanvasCard.background(context),
         _ => Theme.of(context).scaffoldBackgroundColor,
       };
 

@@ -141,7 +141,7 @@ extension _MyDayBoard on _MyDayScreenState {
   }
 
   /// Ширина левой колонки (часы и встречи) на широком экране.
-  static const _sideWidth = 340.0;
+  static const _sideWidth = 360.0;
 
   /// Уже — в колонке не читается название дела.
   static const _minColumn = 210.0;

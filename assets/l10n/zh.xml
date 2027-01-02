@@ -4797,4 +4797,14 @@
     <string name="myDayNextDay">后一天</string>
     <string name="feedSearch">列表上方的搜索栏</string>
     <string name="feedSearchDesc">在手机上显示为首行的搜索框；关闭后，搜索在 ⋮ 菜单中</string>
+    <string name="weatherLook">天气样式</string>
+    <string name="weatherLookNormal">普通横条</string>
+    <string name="weatherLookCompact">窄横条</string>
+    <string name="weatherLookPlain">不显示照片</string>
+    <string name="weatherLookHidden">不显示</string>
+    <string name="weatherLookHiddenHint">城市和小组件中的天气会保留</string>
+    <string name="weatherOpenForecast">打开预报</string>
+    <string name="weatherNextHours">未来几小时</string>
+    <string name="weatherTurnOffHint">小组件中的天气也会消失。城市会保留。</string>
+    <string name="myDayNoOther">没有其他会议</string>
 </resources>

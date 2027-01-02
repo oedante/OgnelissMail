@@ -5,7 +5,10 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ogneliss/core/theme/app_icons.dart';
+import 'package:ogneliss/core/theme/app_theme.dart';
 import 'package:ogneliss/features/mail/providers/mail_providers.dart';
+import 'package:ogneliss/features/mail/widgets/email_list_tile.dart';
+import 'package:ogneliss/widgets/common/work_surface.dart';
 import 'package:ogneliss/widgets/ui/filter_pills.dart';
 
 import '../support/menu_harness.dart';
@@ -50,6 +53,21 @@ void main() {
     expect(find.text('Поиск'), findsNothing);
     expect(find.text('Фильтр'), findsOneWidget);
     expect(errors, isEmpty);
+    await done(t, db);
+  });
+
+  // Владелец 02.01.2027: «в списке почты уберем разбивку на отдельные области».
+  testWidgets('телефон: лента сплошная — без карточек по дням, шапка того же фона', (t) async {
+    final prefs = await prefsOf();
+    final db = (await t.runAsync(() => seed(unread: const [3])))!;
+    await pumpShell(t, db: db, prefs: prefs, size: _phone);
+    expect(find.byType(EmailListTile), findsWidgets);
+    expect(find.ancestor(of: find.byType(EmailListTile), matching: find.byType(CanvasCard)), findsNothing);
+    final tile = t.element(find.byType(EmailListTile).first);
+    final page = tile.findAncestorWidgetOfExactType<Scaffold>()!;
+    expect(page.backgroundColor, AppColors.listFill(tile));
+    expect(t.widget<AppBar>(find.byType(AppBar).first).backgroundColor, page.backgroundColor);
+    expect(t.getRect(find.byType(EmailListTile).first).width, _phone.width, reason: 'строка — во всю ширину');
     await done(t, db);
   });
 

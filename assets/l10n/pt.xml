@@ -4824,4 +4824,14 @@
     <string name="myDayNextDay">Próximo dia</string>
     <string name="feedSearch">Pesquisa acima da lista</string>
     <string name="feedSearchDesc">No telefone, um campo na primeira linha. Sem ele, a pesquisa fica no menu ⋮</string>
+    <string name="weatherLook">Aspeto da meteorologia</string>
+    <string name="weatherLookNormal">Faixa normal</string>
+    <string name="weatherLookCompact">Faixa estreita</string>
+    <string name="weatherLookPlain">Sem fotografia</string>
+    <string name="weatherLookHidden">Ocultar</string>
+    <string name="weatherLookHiddenHint">As cidades e a meteorologia nos widgets mantêm-se</string>
+    <string name="weatherOpenForecast">abrir a previsão</string>
+    <string name="weatherNextHours">Próximas horas</string>
+    <string name="weatherTurnOffHint">A meteorologia desaparece também dos widgets. As cidades ficam guardadas.</string>
+    <string name="myDayNoOther">Não há outras reuniões</string>
 </resources>

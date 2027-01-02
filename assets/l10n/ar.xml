@@ -4927,4 +4927,14 @@
     <string name="myDayNextDay">اليوم التالي</string>
     <string name="feedSearch">البحث أعلى القائمة</string>
     <string name="feedSearchDesc">على الهاتف حقل في السطر الأول. من دونه يكون البحث في القائمة ⋮</string>
+    <string name="weatherLook">مظهر الطقس</string>
+    <string name="weatherLookNormal">شريط عادي</string>
+    <string name="weatherLookCompact">شريط ضيق</string>
+    <string name="weatherLookPlain">بدون صورة</string>
+    <string name="weatherLookHidden">إخفاء</string>
+    <string name="weatherLookHiddenHint">تبقى المدن والطقس في الأدوات</string>
+    <string name="weatherOpenForecast">فتح التوقعات</string>
+    <string name="weatherNextHours">الساعات القادمة</string>
+    <string name="weatherTurnOffHint">يختفي الطقس من الأدوات أيضًا. تبقى المدن محفوظة.</string>
+    <string name="myDayNoOther">لا توجد اجتماعات أخرى</string>
 </resources>

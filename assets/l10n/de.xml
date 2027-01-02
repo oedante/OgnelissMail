@@ -4824,4 +4824,14 @@
     <string name="myDayNextDay">Nächster Tag</string>
     <string name="feedSearch">Suche über der Liste</string>
     <string name="feedSearchDesc">Auf dem Telefon als Feld in der ersten Zeile. Ohne es: Suche im Menü ⋮</string>
+    <string name="weatherLook">Wetteransicht</string>
+    <string name="weatherLookNormal">Normaler Streifen</string>
+    <string name="weatherLookCompact">Schmaler Streifen</string>
+    <string name="weatherLookPlain">Ohne Foto</string>
+    <string name="weatherLookHidden">Ausblenden</string>
+    <string name="weatherLookHiddenHint">Orte und das Wetter in Widgets bleiben</string>
+    <string name="weatherOpenForecast">Vorhersage öffnen</string>
+    <string name="weatherNextHours">Nächste Stunden</string>
+    <string name="weatherTurnOffHint">Das Wetter verschwindet auch aus den Widgets. Orte bleiben gespeichert.</string>
+    <string name="myDayNoOther">Keine weiteren Termine</string>
 </resources>

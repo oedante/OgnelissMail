@@ -27,7 +27,6 @@ import '../../../data/models/email_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/calendar/meeting_link_service.dart';
 import '../../../services/calendar/pending_invites.dart' show markInviteAnswered;
-import 'package:url_launcher/url_launcher.dart';
 import '../../../services/calendar/imip_service.dart';
 import '../../../services/mail/engine/mail_engine_service.dart';
 import '../../../services/mail/transport_capabilities.dart';
@@ -40,6 +39,7 @@ import '../../calendar/event_conflicts.dart' show meetingConflicts;
 import '../../calendar/widgets/ics_events_view.dart' show createEventExtra, eventRangeText;
 import 'package:drift/drift.dart' hide Column;
 import '../../../widgets/common/inline_notice.dart' show showInlineError;
+import '../../calendar/join_meeting.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/ui/wheel_pickers.dart';
 import '../../../core/utils/clock_format.dart';
@@ -243,18 +243,7 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
               child: FilledButton.icon(
                 icon: const Icon(AppIcons.videocam, size: 18),
                 label: Text('${l10n.tr('joinMeeting')} · ${link.platform}'),
-                onPressed: () async {
-                  final uri = Uri.tryParse(link.url);
-                  if (uri == null) return;
-                  try {
-                    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-                    if (!ok) {
-                      showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', link.url), log: 'ссылка встречи не открылась (${uri.host})');
-                    }
-                  } catch (_) {
-                    showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', link.url), log: 'ссылка встречи не открылась (${uri.host})');
-                  }
-                },
+                onPressed: () => unawaited(joinMeeting(link.url, l10n)),
               ),
             );
           }),

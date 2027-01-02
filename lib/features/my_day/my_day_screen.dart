@@ -22,7 +22,6 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../services/calendar/pending_invites.dart' show loadPendingInvites;
 import '../../core/navigation/app_router.dart' show eventDetailsPath, mailOpenPath;
@@ -67,7 +66,7 @@ import '../../widgets/common/quick_long_press.dart' show secondaryAsHold;
 
 import 'day_stats.dart';
 import 'weather_view.dart';
-import '../../services/weather/weather_service.dart' show weatherProvider;
+import '../../services/weather/weather_service.dart' show weatherForProvider;
 import '../../core/theme/ogneliss_look.dart';
 import '../tasks/task_undo.dart';
 import '../../core/utils/clock_format.dart';
@@ -77,6 +76,7 @@ import '../../widgets/common/ui_zoom.dart';
 import '../../widgets/ui/motion_widgets.dart';
 import '../../widgets/ui/wheel_pickers.dart';
 import '../../core/utils/motion.dart';
+import '../calendar/join_meeting.dart';
 
 part 'my_day_overview.dart';
 part 'my_day_board.dart';
@@ -359,7 +359,7 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
       if (_ticks % 20 == 0) {
         ref.invalidate(_myDayProvider);
         // Погода — из кэша до срока ответа сервиса, потом с сервера.
-        ref.invalidate(weatherProvider);
+        ref.invalidate(weatherForProvider);
       }
       setState(() {});
     });
@@ -436,7 +436,10 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
         ],
       )),
       body: RefreshIndicator(
-        onRefresh: () async => ref.invalidate(_myDayProvider),
+        onRefresh: () async {
+          ref.invalidate(_myDayProvider);
+          ref.invalidate(weatherForProvider);
+        },
         // На доске списки — внутри листаемых вбок колонок: обновление
         // жестом вниз из любой колонки.
         notificationPredicate: (n) => n.metrics.axis == Axis.vertical,

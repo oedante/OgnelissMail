@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:ogneliss/core/theme/app_theme.dart';
@@ -23,6 +24,7 @@ import 'package:ogneliss/features/tasks/widgets/task_editor_sheet.dart' show Tas
 import 'package:ogneliss/features/tasks/widgets/task_tile.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/services/mail/later_service.dart';
+import 'package:ogneliss/services/weather/weather_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _laterSubject = 'Квартальный отчёт по ремонтам';
@@ -86,11 +88,13 @@ Future<AppDatabase> _db() async {
   return db;
 }
 
-Future<void> _pumpScreen(WidgetTester tester, AppDatabase db, SharedPreferences prefs) async {
+Future<void> _pumpScreen(WidgetTester tester, AppDatabase db, SharedPreferences prefs,
+    {List<Override> extra = const []}) async {
   await tester.pumpWidget(ProviderScope(
     overrides: [
       databaseProvider.overrideWithValue(db),
       sharedPrefsProvider.overrideWithValue(prefs),
+      ...extra,
     ],
     child: MaterialApp(
       theme: AppTheme.lightTheme(1.0),
@@ -188,6 +192,57 @@ void main() {
     expect(find.text('Обзор проекта', skipOffstage: false), findsWidgets);
     expect(find.byType(EventTile, skipOffstage: false), findsWidgets);
 
+    await _tearDown(tester, db);
+  });
+
+  testWidgets('прошедший день со встречами — «больше нет», а не «встреч нет»', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = (await tester.runAsync(_db))!;
+    final now = DateTime.now();
+    DateTime yesterday(int h) => DateTime(now.year, now.month, now.day - 1, h);
+    await tester.runAsync(() => db.into(db.calendarEvents).insert(CalendarEventsCompanion.insert(
+        id: 'e1', accountId: 'a1', title: 'Вчерашняя', startTime: yesterday(10), endTime: yesterday(11), createdAt: now)));
+    await _pumpScreen(tester, db, prefs);
+    await tester.tap(find.byTooltip('Предыдущий день'));
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Вчерашняя', skipOffstage: false), findsOneWidget);
+    expect(find.text('Больше встреч нет'), findsOneWidget);
+    expect(find.text('Встреч нет'), findsNothing);
+    await _tearDown(tester, db);
+  });
+
+  testWidgets('потянуть вниз — и погода перечитывается', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'weather_on': true,
+      'weather_place_v1': '{"name":"Казань","region":"","lat":55.8,"lon":49.11,"tz":"Europe/Moscow"}',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final db = (await tester.runAsync(_db))!;
+    var asked = 0;
+    await _pumpScreen(tester, db, prefs, extra: [
+      weatherApprovedProvider.overrideWithValue(true),
+      weatherForProvider.overrideWith((ref, key) async {
+        asked++;
+        return WeatherForecast(
+            now: WeatherPoint(at: DateTime.now(), temp: asked.toDouble(), kind: WeatherKind.cloudy, symbol: 'cloudy'),
+            min: 0,
+            max: 9);
+      }),
+    ]);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(asked, 1);
+    expect(find.text('+1°'), findsOneWidget);
+    await tester.fling(find.byType(Scrollable).first, const Offset(0, 400), 1200);
+    for (var i = 0; i < 15; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(asked, 2);
+    expect(find.text('+2°'), findsOneWidget);
     await _tearDown(tester, db);
   });
 

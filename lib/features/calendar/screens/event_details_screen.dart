@@ -49,6 +49,7 @@ import '../../../widgets/ui/action_sheet.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../core/utils/avatar_colors.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
+import '../join_meeting.dart';
 import '../../../widgets/common/quick_long_press.dart' show secondaryAsHold;
 import '../../../core/logging/app_logger.dart';
 import 'dart:async';
@@ -319,7 +320,7 @@ class _EventDetails extends ConsumerWidget {
                     label: Text(link.platform.isEmpty
                         ? l10n.tr('joinMeeting')
                         : l10n.tr('joinMeetingIn').replaceAll('{platform}', link.platform)),
-                    onPressed: () => _launch(link.url),
+                    onPressed: () => unawaited(joinMeeting(link.url, l10n)),
                   ),
                 ),
               ),
@@ -536,12 +537,6 @@ class _EventDetails extends ConsumerWidget {
   /// телефон — листом номера, сайт — через окно с настоящим адресом.
   static void _openLink(BuildContext context, String url, String text, AccountModel? account) =>
       unawaited(LinkOpener.open(context, url, linkText: text, accountId: account?.id));
-
-  static Future<void> _launch(String url) async {
-    final uri = Uri.tryParse(url);
-    if (uri == null) return;
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
-  }
 
   /// Место: ссылка открывается ссылкой — тем же окном, что у ссылок писем;
   /// адрес — в картах (отзыв на форуме: раньше в карты уходила и ссылка).

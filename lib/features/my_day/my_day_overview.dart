@@ -181,7 +181,7 @@ extension _MyDayOverview on _MyDayScreenState {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Space.l + Space.xs, Space.m, Space.l, Space.l),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _nowLine(context, AppIcons.event_available, muted, l10n.tr(isToday && was ? 'myDayNoMore' : 'boardFreeDay'), null),
+            _nowLine(context, AppIcons.event_available, muted, l10n.tr(!was ? 'boardFreeDay' : (isToday ? 'myDayNoMore' : 'boardNoMoreEvents')), null),
             ...extra,
           ]),
         ),
@@ -249,7 +249,7 @@ extension _MyDayOverview on _MyDayScreenState {
                     FilledButton.tonalIcon(
                       icon: const Icon(AppIcons.videocam, size: Sizes.iconInline),
                       label: Text(l10n.tr('calJoin')),
-                      onPressed: () => unawaited(launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication)),
+                      onPressed: () => unawaited(joinMeeting(link, l10n)),
                     ),
                   if (letters > 0)
                     TextButton.icon(
@@ -478,7 +478,7 @@ extension _MyDayOverview on _MyDayScreenState {
           ),
         ],
       ),
-      if (events.isEmpty) _emptyCard(context, AppIcons.event_available, l10n.tr('boardFreeDay')),
+      if (events.isEmpty) _emptyCard(context, AppIcons.event_available, l10n.tr('noEventsThisDay')),
       for (final e in events) ...[
         EventTile(
           key: ValueKey('day_e${e.accountId}|${e.id}'),

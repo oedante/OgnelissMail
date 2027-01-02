@@ -2,6 +2,8 @@
 // Карточка события в списках («Расписание», день под месяцем): цветная полоса
 // ящика, время, тема, место, отметки (онлайн-встреча, повтор, участники).
 
+import 'dart:async' show unawaited;
+
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import '../../../widgets/common/work_surface.dart';
@@ -12,12 +14,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/utils/category_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../data/database/app_database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/calendar/meeting_link_service.dart';
 import '../calendar_data.dart';
+import '../join_meeting.dart';
 import '../../contacts/person_names.dart' show personNamesProvider, fullPersonNameProvider, bestPersonName;
 import '../../../core/utils/clock_format.dart';
 
@@ -311,7 +313,7 @@ class EventTile extends StatelessWidget {
                               // закончившихся онлайн-встреч.
                               if (link != null && !past)
                                 TextButton.icon(
-                                  onPressed: () => launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication),
+                                  onPressed: () => unawaited(joinMeeting(link, l10n)),
                                   icon: const Icon(AppIcons.videocam, size: 16),
                                   label: Text(l10n.tr('calJoin')),
                                   style: TextButton.styleFrom(

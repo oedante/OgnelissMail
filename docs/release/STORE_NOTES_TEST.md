@@ -15,7 +15,7 @@
 
 ```
 <ru-RU>
-• Новый вид «Малахит» и значок; тема меняется в «Оформлении»
+• Тема по умолчанию — «Классика», прежний значок, новая подсветка вкладок
 • «Мой день»: ближайшая встреча, задачи, расписание и погода
 • Фон — белый или тёмный без оттенка, больше контраста
 • «Завтра» в письме — предложение создать задачу или встречу с получателями
@@ -25,7 +25,7 @@
 • Беседа: «Ответить» и «Ответить всем» вверху — на последнее письмо
 </ru-RU>
 <en-US>
-• New Malachite look and app icon. Your theme is kept; switch in Appearance
+• Classic is the default theme again, previous app icon, new tab highlight
 • Plain white or dark background, more contrast
 • Write “tomorrow” in a message to add a task or meeting with the recipients
 • Dictation: words appear in the message as you speak
@@ -35,7 +35,7 @@
 • Conversations: Reply and Reply All on top, for the latest message
 </en-US>
 <de-DE>
-• Neues Aussehen „Malachit“ und neues Symbol; Wechsel unter „Darstellung“
+• „Klassisch“ wieder Standard, bisheriges Symbol, neue Tab-Markierung
 • Mein Tag: nächster Termin, Aufgaben, Zeitplan und Wetter
 • Hintergrund weiß oder dunkel ohne Farbton, mehr Kontrast
 • „Morgen“ in der E-Mail: Aufgabe oder Termin mit den Empfängern anlegen
@@ -45,7 +45,7 @@
 • Unterhaltung: oben „Antworten“ und „Allen antworten“
 </de-DE>
 <fr-FR>
-• Nouveau style Malachite et nouvelle icône ; à choisir dans Apparence
+• Thème Classique par défaut, ancienne icône, onglet actif illuminé
 • Fond blanc ou sombre sans teinte, contraste renforcé
 • Une date dans le message : créez une tâche ou une réunion avec les destinataires
 • Dictée : les mots apparaissent dans le message pendant que vous parlez
@@ -55,7 +55,7 @@
 • Conversation : Répondre et Répondre à tous en haut
 </fr-FR>
 <ar>
-• مظهر «ملكيت» الجديد وأيقونة جديدة؛ اختره من «المظهر»
+• السمة «كلاسيكي» افتراضية والأيقونة السابقة وإبراز جديد للتبويب
 • خلفية بيضاء أو داكنة بلا تلوين وتباين أوضح
 • اكتب موعدًا في الرسالة لإضافة مهمة أو اجتماع لك وللمستلمين
 • الإملاء: تظهر الكلمات في الرسالة أثناء حديثك
@@ -65,7 +65,7 @@
 • المحادثة: «رد» و«رد على الكل» في الأعلى لآخر رسالة
 </ar>
 <hu-HU>
-• Új Malachit megjelenés és ikon; váltás a Megjelenés részben
+• Alapértelmezett a Klasszikus téma, a korábbi ikon, új fülkiemelés
 • Fehér vagy sötét háttér színárnyalat nélkül, jobb kontraszt
 • Dátum a levélben: feladat vagy értekezlet Önnek és a címzetteknek
 • Diktálás: a szavak már beszéd közben megjelennek az üzenetben
@@ -75,7 +75,7 @@
 • Beszélgetés: fent Válasz és Válasz mindenkinek
 </hu-HU>
 <vi>
-• Giao diện Malachit và biểu tượng mới; chọn trong mục Giao diện
+• Chủ đề Cổ điển là mặc định, biểu tượng cũ, thẻ đang chọn phát sáng
 • Nền trắng hoặc tối không pha màu, độ tương phản rõ hơn
 • Viết ngày trong thư để thêm việc hoặc cuộc họp cho bạn và người nhận
 • Đọc để nhập: chữ hiện trong thư ngay khi bạn nói
@@ -85,7 +85,7 @@
 • Cuộc trò chuyện: Trả lời và Trả lời tất cả ở trên cùng
 </vi>
 <da-DK>
-• Nyt udseende, Malakit, og nyt ikon; skift under Udseende
+• Temaet Klassisk er standard, det tidligere ikon, ny fanemarkering
 • Hvid eller mørk baggrund uden farvetone, mere kontrast
 • En dato i meddelelsen: opret en opgave eller et møde med modtagerne
 • Diktering: ordene vises i mailen, mens du taler
@@ -95,7 +95,7 @@
 • Samtale: Svar og Svar til alle øverst
 </da-DK>
 <iw-IL>
-• מראה חדש, ״מלכיט״, וסמל חדש; בוחרים אותו ב״מראה״
+• ערכת ״קלאסי״ כברירת מחדל, הסמל הקודם והדגשת לשונית חדשה
 • רקע לבן או כהה ללא גוון, ניגודיות ברורה יותר
 • כתבו תאריך בהודעה כדי להוסיף משימה או פגישה לכם ולנמענים
 • הכתבה: המילים מופיעות בהודעה תוך כדי דיבור
@@ -105,7 +105,7 @@
 • שיחה: ״השב״ ו״השב לכולם״ למעלה, להודעה האחרונה
 </iw-IL>
 <id>
-• Tampilan baru Malakit dan ikon baru; pilih di Tampilan
+• Tema Klasik jadi bawaan, ikon sebelumnya, sorotan tab baru
 • Latar putih atau gelap tanpa rona, kontras lebih jelas
 • Tulis tanggal di pesan untuk menambah tugas atau rapat dengan penerima
 • Dikte: kata muncul di pesan saat Anda berbicara
@@ -115,7 +115,7 @@
 • Percakapan: Balas dan Balas semua di bagian atas
 </id>
 <es-ES>
-• Nuevo aspecto Malaquita y nuevo icono; cámbielo en Apariencia
+• Tema Clásico por defecto, icono anterior, nuevo resalte de pestaña
 • Fondo blanco u oscuro sin tono de color, más contraste
 • Una fecha en el mensaje: cree una tarea o reunión con los destinatarios
 • Dictado: las palabras aparecen en el mensaje mientras habla
@@ -125,7 +125,7 @@
 • Conversación: Responder y Responder a todos arriba
 </es-ES>
 <it-IT>
-• Nuovo aspetto Malachite e nuova icona; si sceglie in Aspetto
+• Tema Classico predefinito, icona precedente, nuova evidenza scheda
 • Sfondo bianco o scuro senza tinta, più contrasto
 • Una data nel messaggio: crea un’attività o una riunione con i destinatari
 • Dettatura: le parole compaiono nel messaggio mentre parla
@@ -135,7 +135,7 @@
 • Conversazione: Rispondi e Rispondi a tutti in alto
 </it-IT>
 <zh-CN>
-• 全新“孔雀石”外观和应用图标，可在“外观”中切换
+• 默认主题恢复为“经典”，沿用原图标，标签新增高亮
 • 背景为纯白或深色，不带色调，对比更清晰
 • 在邮件中写日期，即可为您和收件人创建任务或会议
 • 语音输入：边说边在邮件中显示文字
@@ -145,7 +145,7 @@
 • 会话：顶部新增“回复”和“全部回复”，回复最新邮件
 </zh-CN>
 <ko-KR>
-• 새로운 말라카이트 디자인과 앱 아이콘, ‘모양’에서 변경
+• 기본 테마는 ‘클래식’, 이전 앱 아이콘, 새로운 탭 강조
 • 색조 없는 흰색 또는 어두운 배경, 더 뚜렷한 대비
 • 메일에 날짜를 쓰면 받는 사람과 함께할 작업이나 회의를 추가할 수 있습니다
 • 음성 입력: 말하는 동안 메일에 바로 글자가 나타납니다
@@ -155,7 +155,7 @@
 • 대화: 맨 위에 최신 메일용 답장·전체 답장 버튼
 </ko-KR>
 <nl-NL>
-• Nieuw uiterlijk Malachiet en nieuw pictogram; kies het bij Weergave
+• Thema Klassiek als standaard, vorige pictogram, nieuwe tabmarkering
 • Witte of donkere achtergrond zonder tint, meer contrast
 • Een datum in het bericht: maak een taak of vergadering met de ontvangers
 • Dicteren: woorden verschijnen in het bericht terwijl u spreekt
@@ -165,7 +165,7 @@
 • Gesprek: Beantwoorden en Allen beantwoorden bovenaan
 </nl-NL>
 <no-NO>
-• Nytt utseende, Malakitt, og nytt ikon; bytt under Utseende
+• Temaet Klassisk er standard, tidligere ikon, ny fanemarkering
 • Hvit eller mørk bakgrunn uten fargetone, mer kontrast
 • En dato i meldingen: opprett en oppgave eller et møte med mottakerne
 • Diktering: ordene vises i e-posten mens du snakker
@@ -175,7 +175,7 @@
 • Samtale: Svar og Svar til alle øverst
 </no-NO>
 <pl-PL>
-• Nowy wygląd Malachit i nowa ikona; zmiana w sekcji Wygląd
+• Domyślny motyw Klasyczny, poprzednia ikona, nowe wyróżnienie kart
 • Białe lub ciemne tło bez odcienia, większy kontrast
 • Data w wiadomości: utwórz zadanie lub spotkanie z odbiorcami
 • Dyktowanie: słowa pojawiają się w wiadomości, gdy Państwo mówią
@@ -185,7 +185,7 @@
 • Rozmowa: Odpowiedz i Odpowiedz wszystkim u góry
 </pl-PL>
 <pt-BR>
-• Novo visual Malaquita e novo ícone; troque em Aparência
+• Tema Clássico como padrão, ícone anterior, novo destaque da aba
 • Fundo branco ou escuro sem tom de cor, mais contraste
 • Uma data na mensagem: crie uma tarefa ou reunião com os destinatários
 • Ditado: as palavras aparecem na mensagem enquanto você fala
@@ -195,7 +195,7 @@
 • Conversa: Responder e Responder a todos no topo
 </pt-BR>
 <ro>
-• Aspect nou, Malachit, și pictogramă nouă; se alege în Aspect
+• Tema Clasic implicită, pictograma anterioară, evidențiere nouă a filei
 • Fundal alb sau întunecat fără nuanță, contrast mai bun
 • O dată în mesaj: creați o sarcină sau o întâlnire cu destinatarii
 • Dictare: cuvintele apar în mesaj în timp ce vorbiți
@@ -205,7 +205,7 @@
 • Conversație: Răspunde și Răspunde tuturor sus
 </ro>
 <sk>
-• Nový vzhľad Malachit a nová ikona; zmena v časti Vzhľad
+• Predvolený motív Klasický, predošlá ikona, nové zvýraznenie karty
 • Biele alebo tmavé pozadie bez odtieňa, lepší kontrast
 • Dátum v správe: vytvorte úlohu alebo schôdzku s príjemcami
 • Diktovanie: slová sa v správe objavujú už počas reči
@@ -215,7 +215,7 @@
 • Konverzácia: Odpovedať a Odpovedať všetkým hore
 </sk>
 <th>
-• รูปลักษณ์ใหม่ “มาลาไคต์” และไอคอนใหม่ เลือกได้ใน “รูปลักษณ์”
+• ธีมเริ่มต้นเป็น “คลาสสิก” ไอคอนเดิม และไฮไลต์แท็บแบบใหม่
 • พื้นหลังขาวหรือเข้มไม่เจือสี คอนทราสต์ชัดขึ้น
 • เขียนวันที่ในอีเมลเพื่อเพิ่มงานหรือการประชุมกับผู้รับ
 • พูดเพื่อพิมพ์: คำปรากฏในอีเมลทันทีขณะที่คุณพูด
@@ -225,7 +225,7 @@
 • การสนทนา: ปุ่มตอบกลับและตอบกลับทั้งหมดด้านบน
 </th>
 <tr-TR>
-• Yeni Malakit görünümü ve yeni simge; Görünüm bölümünden seçin
+• Varsayılan tema Klasik, önceki simge, yeni sekme vurgusu
 • Renk tonu olmayan beyaz veya koyu arka plan, daha net kontrast
 • İletiye tarih yazın: alıcılarla görev veya toplantı oluşturun
 • Dikte: siz konuşurken sözcükler iletide belirir
@@ -235,7 +235,7 @@
 • Görüşme: üstte Yanıtla ve Tümünü yanıtla
 </tr-TR>
 <fi-FI>
-• Uusi Malakiitti-ulkoasu ja kuvake; vaihda kohdassa Ulkoasu
+• Oletusteemana Klassinen, entinen kuvake, uusi välilehden korostus
 • Valkoinen tai tumma tausta ilman sävyä, selkeämpi kontrasti
 • Päivämäärä viestissä: luo tehtävä tai kokous vastaanottajien kanssa
 • Sanelu: sanat ilmestyvät viestiin puhuessasi
@@ -245,7 +245,7 @@
 • Keskustelu: Vastaa ja Vastaa kaikille ylhäällä
 </fi-FI>
 <hi-IN>
-• नया मैलाकाइट रूप और नया आइकन; “रूप-रंग” में चुनें
+• डिफ़ॉल्ट थीम “क्लासिक”, पहले वाला आइकन, टैब की नई हाइलाइट
 • बिना रंगत की सफ़ेद या गहरी पृष्ठभूमि, बेहतर कंट्रास्ट
 • संदेश में तारीख लिखें और प्राप्तकर्ताओं के साथ कार्य या मीटिंग जोड़ें
 • बोलकर लिखें: बोलते समय ही शब्द मेल में दिखते हैं
@@ -255,7 +255,7 @@
 • बातचीत: ऊपर जवाब दें और सभी को जवाब दें
 </hi-IN>
 <cs-CZ>
-• Nový vzhled Malachit a nová ikona; změna v části Vzhled
+• Výchozí motiv Klasický, dřívější ikona, nové zvýraznění karty
 • Bílé nebo tmavé pozadí bez odstínu, lepší kontrast
 • Datum ve zprávě: vytvořte úkol nebo schůzku s příjemci
 • Diktování: slova se ve zprávě objevují už během řeči
@@ -265,7 +265,7 @@
 • Konverzace: Odpovědět a Odpovědět všem nahoře
 </cs-CZ>
 <sv-SE>
-• Nytt utseende, Malakit, och ny ikon; byt under Utseende
+• Temat Klassisk är standard, tidigare ikon, ny flikmarkering
 • Vit eller mörk bakgrund utan färgton, tydligare kontrast
 • Ett datum i meddelandet: skapa en uppgift eller ett möte med mottagarna
 • Diktering: orden visas i mejlet medan du talar
@@ -275,7 +275,7 @@
 • Konversation: Svara och Svara alla högst upp
 </sv-SE>
 <ja-JP>
-• 新しい外観「マラカイト」と新アイコン。「外観」で切り替え
+• 既定テーマは「クラシック」、以前のアイコン、新しいタブ強調
 • 背景は色味のない白またはダークに、コントラストも向上
 • メールに日付を書くと、宛先の人とのタスクや会議を追加できます
 • 音声入力：話している間に、言葉がメールに表示されます

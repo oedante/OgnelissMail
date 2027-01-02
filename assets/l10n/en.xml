@@ -3745,10 +3745,6 @@
     <string name="apDynamicOverrides">Colors now come from the wallpaper. Pick a theme or an accent to turn wallpaper colors off.</string>
     <string name="apColorsHc">The color theme and accent are not used with high contrast</string>
     <string name="apColorsReading">The Reading theme has its own colors: the color theme and accent are not used</string>
-    <string name="apListTint">List and conversation background</string>
-    <string name="apTintNone">No tint</string>
-    <string name="apTintSubtle">Subtle tint</string>
-    <string name="apTintSoft">Stronger tint</string>
     <string name="apCorners">Corner radius</string>
     <string name="apCornersSmall">Small</string>
     <string name="apCornersMedium">Medium</string>

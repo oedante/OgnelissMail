@@ -25,7 +25,6 @@ const kSettingsKeywords = <String, String>{
   'theme': 'тёмная, светлая, ночная, чёрная, ночь, amoled, системная, чтение, dark mode, light, night, black, amoled, system, reading',
   'apColorTheme': 'цвет, палитра, небо, океан, лес, закат, color, palette, scheme',
   'apAccent': 'цвет, цвет кнопок, выделение, color, highlight, button color',
-  'apListTint': 'цвет фона, оттенок, фон ленты, background, tint',
   'apCorners': 'круглые углы, закругление, радиус, rounded, radius, corners',
   'apDensity': 'компактно, просторно, высота строк, больше писем, compact, comfortable, spacing, row height',
   'dynamicColor': 'обои, цвета системы, material you, wallpaper, system colors, material you',

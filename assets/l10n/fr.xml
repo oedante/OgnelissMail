@@ -3751,10 +3751,6 @@
     <string name="apDynamicOverrides">Les couleurs viennent du fond d\'écran. Choisissez un thème ou un accent pour les désactiver.</string>
     <string name="apColorsHc">Le thème de couleurs et l\'accent ne s\'appliquent pas en contraste élevé</string>
     <string name="apColorsReading">Le thème Lecture a ses propres couleurs : thème de couleurs et accent ne s\'appliquent pas</string>
-    <string name="apListTint">Fond de la liste et des conversations</string>
-    <string name="apTintNone">Sans teinte</string>
-    <string name="apTintSubtle">Teinte légère</string>
-    <string name="apTintSoft">Teinte marquée</string>
     <string name="apCorners">Arrondi des angles</string>
     <string name="apCornersSmall">Petit</string>
     <string name="apCornersMedium">Moyen</string>

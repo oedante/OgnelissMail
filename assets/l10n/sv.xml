@@ -3745,10 +3745,6 @@
     <string name="apDynamicOverrides">Färgerna kommer nu från bakgrundsbilden. Välj ett tema eller en accent för att stänga av dem.</string>
     <string name="apColorsHc">Med hög kontrast används inte färgtema och accent</string>
     <string name="apColorsReading">Temat Läsning har egna färger: färgtema och accent används inte</string>
-    <string name="apListTint">Bakgrund för lista och konversation</string>
-    <string name="apTintNone">Ingen ton</string>
-    <string name="apTintSubtle">Lätt ton</string>
-    <string name="apTintSoft">Tydlig ton</string>
     <string name="apCorners">Hörnrundning</string>
     <string name="apCornersSmall">Liten</string>
     <string name="apCornersMedium">Mellan</string>

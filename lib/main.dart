@@ -818,7 +818,7 @@ class MailApp extends ConsumerWidget {
     ref.watch(uiFontRevisionProvider);
     AppTheme.fontFamily = AppTheme.familyFor(settings.uiFont);
     // «Оформление» (1.9.x, просьба владельца 31.10.2026): цветовая тема,
-    // акцент, оттенок ленты, скругление, плотность, анимация открытия
+    // акцент, скругление, плотность, анимация открытия
     // письма. Системное «Убрать анимацию» — только как признак (без
     // подписки на весь MediaQuery: клавиатура перестраивала бы приложение).
     final appearance = settings.appearance(systemNoAnimations: systemNoAnimations);

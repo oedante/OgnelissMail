@@ -3768,10 +3768,6 @@
     <string name="apDynamicOverrides">הצבעים מגיעים כעת מהטפט. בחרו ערכה או צבע הדגשה כדי לכבות את צבעי הטפט.</string>
     <string name="apColorsHc">בניגודיות גבוהה ערכת הצבעים וצבע ההדגשה אינם בשימוש</string>
     <string name="apColorsReading">לערכת „קריאה” צבעים משלה: ערכת הצבעים וצבע ההדגשה אינם בשימוש</string>
-    <string name="apListTint">רקע הרשימה והשיחה</string>
-    <string name="apTintNone">ללא גוון</string>
-    <string name="apTintSubtle">גוון עדין</string>
-    <string name="apTintSoft">גוון בולט</string>
     <string name="apCorners">עיגול פינות</string>
     <string name="apCornersSmall">קטן</string>
     <string name="apCornersMedium">בינוני</string>

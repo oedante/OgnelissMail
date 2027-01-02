@@ -3745,10 +3745,6 @@
     <string name="apDynamicOverrides">De kleuren komen nu van de schermachtergrond. Kies een thema of accent om ze uit te zetten.</string>
     <string name="apColorsHc">Bij hoog contrast worden kleurenthema en accent niet gebruikt</string>
     <string name="apColorsReading">Het thema Lezen heeft eigen kleuren: kleurenthema en accent worden niet gebruikt</string>
-    <string name="apListTint">Achtergrond van lijst en gesprek</string>
-    <string name="apTintNone">Geen tint</string>
-    <string name="apTintSubtle">Lichte tint</string>
-    <string name="apTintSoft">Duidelijke tint</string>
     <string name="apCorners">Hoekafronding</string>
     <string name="apCornersSmall">Klein</string>
     <string name="apCornersMedium">Middel</string>

@@ -3739,10 +3739,6 @@
     <string name="apDynamicOverrides">Renkler şu an duvar kâğıdından geliyor. Kapatmak için bir tema ya da vurgu rengi seçin.</string>
     <string name="apColorsHc">Yüksek kontrastta renk teması ve vurgu kullanılmaz</string>
     <string name="apColorsReading">Okuma temasının kendi renkleri var: renk teması ve vurgu kullanılmaz</string>
-    <string name="apListTint">Liste ve konuşma arka planı</string>
-    <string name="apTintNone">Renk tonu yok</string>
-    <string name="apTintSubtle">Hafif ton</string>
-    <string name="apTintSoft">Belirgin ton</string>
     <string name="apCorners">Köşe yuvarlaklığı</string>
     <string name="apCornersSmall">Küçük</string>
     <string name="apCornersMedium">Orta</string>

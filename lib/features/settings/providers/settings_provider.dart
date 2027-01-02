@@ -105,8 +105,6 @@ class AppSettings {
   final ThemePreset themePreset;
   /// Свой акцент (ARGB) или null — акцент цветовой темы.
   final int? accentColor;
-  /// Оттенок фона ленты и беседы.
-  final ListTint listTint;
   /// Скругление карточек, шторок и «пузырей».
   final CornerSize corners;
   /// Плотность ленты (и строк беседы и архива).
@@ -256,9 +254,8 @@ class AppSettings {
     this.uiScale = 0,
     this.uiFont = 'roboto',
     this.licenseAccepted = false,
-    this.themePreset = ThemePreset.malachite,
+    this.themePreset = ThemePreset.classic,
     this.accentColor,
-    this.listTint = ListTint.none,
     this.corners = CornerSize.medium,
     this.listDensity = ListDensity.normal,
     this.highContrast = false,
@@ -315,7 +312,6 @@ class AppSettings {
   Appearance appearance({bool systemNoAnimations = false}) => Appearance(
         preset: themePreset,
         accent: accentColor,
-        tint: listTint,
         corners: corners,
         density: listDensity,
         colorBlind: colorBlindMode,
@@ -354,7 +350,6 @@ class AppSettings {
     ThemePreset? themePreset,
     int? accentColor,
     bool clearAccentColor = false,
-    ListTint? listTint,
     CornerSize? corners,
     ListDensity? listDensity,
     bool? highContrast,
@@ -417,7 +412,6 @@ class AppSettings {
       licenseAccepted: licenseAccepted ?? this.licenseAccepted,
       themePreset: themePreset ?? this.themePreset,
       accentColor: clearAccentColor ? null : (accentColor ?? this.accentColor),
-      listTint: listTint ?? this.listTint,
       corners: corners ?? this.corners,
       listDensity: listDensity ?? this.listDensity,
       highContrast: highContrast ?? this.highContrast,
@@ -492,7 +486,6 @@ class _K {
   // «Оформление» (1.9.x): тема — по имени, остальное — номером варианта.
   static const themePreset = 's_theme_preset';
   static const accentColor = 's_accent';
-  static const listTint = 's_list_tint';
   static const corners = 's_corners';
   static const listDensity = 's_density';
   /// Прежняя «Анимация открытия письма» (убрана 07.11.2026) — стирается
@@ -583,8 +576,8 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       themeMode: ThemeMode.values[(_p.getInt(_K.themeMode) ?? 0).clamp(0, 2)],
       amoled: _p.getBool(_K.amoled) ?? false,
       reading: _p.getBool(_K.reading) ?? false,
-      // По умолчанию — «Малахит» (02.01.2027, просьба владельца): цвета от обоев
-      // (Android 12+) его перекрывали. Кто включал их сам — останутся.
+      // Выключены с 02.01.2027: цвета от обоев (Android 12+) перекрывали бы
+      // основную тему. Кто включал их сам — останутся.
       dynamicColor: _p.getBool(_K.dynamicColor) ?? false,
       allowRotation: _p.getBool(_K.allowRotation) ?? false,
       warmPage: _p.getBool(_K.warmPage) ?? false,
@@ -598,9 +591,8 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       uiScale: _p.getDouble(_K.uiScale) ?? 0,
       uiFont: UiFonts.ids.contains(_p.getString(_K.uiFont)) ? _p.getString(_K.uiFont)! : 'roboto',
       licenseAccepted: _p.getBool(_K.licenseAccepted) ?? false,
-      themePreset: ThemePreset.values.asNameMap()[_p.getString(_K.themePreset)] ?? ThemePreset.malachite,
+      themePreset: ThemePreset.values.asNameMap()[_p.getString(_K.themePreset)] ?? ThemePreset.classic,
       accentColor: _p.getInt(_K.accentColor),
-      listTint: ListTint.values[(_p.getInt(_K.listTint) ?? ListTint.none.index).clamp(0, ListTint.values.length - 1)],
       corners: CornerSize.values[(_p.getInt(_K.corners) ?? CornerSize.medium.index).clamp(0, CornerSize.values.length - 1)],
       listDensity:
           ListDensity.values[(_p.getInt(_K.listDensity) ?? ListDensity.normal.index).clamp(0, ListDensity.values.length - 1)],
@@ -791,11 +783,6 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       await _p.setInt(_K.accentColor, v);
     }
     state = state.copyWith(accentColor: v, clearAccentColor: v == null);
-  }
-
-  Future<void> setListTint(ListTint v) async {
-    await _p.setInt(_K.listTint, v.index);
-    state = state.copyWith(listTint: v);
   }
 
   Future<void> setCorners(CornerSize v) async {
@@ -1054,7 +1041,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       // сбросом не затрагивались.
       _K.amoled, _K.reading, _K.dynamicColor, _K.allowRotation, _K.warmPage, _K.mailControl, _K.mailDates, _K.myDay, _K.morningDigest, _K.morningDigestMinutes, _K.backgroundKeepAlive, _K.attachmentsWifiOnly,
       _K.themeMode, _K.locale, _K.fontScale, _K.uiScale, _K.uiFont, _K.highContrast,
-      _K.themePreset, _K.accentColor, _K.listTint, _K.corners, _K.listDensity, _K.openAnimation,
+      _K.themePreset, _K.accentColor, _K.corners, _K.listDensity, _K.openAnimation,
       _K.dyslexiaFont, _K.motionSpeed, _K.reduceMotion, _K.uiAnimations, _K.colorBlindMode, _K.orgIcons,
       _K.notificationsEnabled, _K.notificationSound, _K.notificationVibration,
       _K.notificationMessengerStyle, _K.notificationVipConversations, _K.notificationAllConversations,

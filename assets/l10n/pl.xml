@@ -3795,10 +3795,6 @@
     <string name="apDynamicOverrides">Kolory pochodzą teraz z tapety. Wybierz motyw lub akcent, aby to wyłączyć.</string>
     <string name="apColorsHc">Przy wysokim kontraście motyw kolorów i akcent nie są używane</string>
     <string name="apColorsReading">Motyw Czytanie ma własne kolory: motyw kolorów i akcent nie są używane</string>
-    <string name="apListTint">Tło listy i wątków</string>
-    <string name="apTintNone">Bez odcienia</string>
-    <string name="apTintSubtle">Lekki odcień</string>
-    <string name="apTintSoft">Wyraźny odcień</string>
     <string name="apCorners">Zaokrąglenie rogów</string>
     <string name="apCornersSmall">Małe</string>
     <string name="apCornersMedium">Średnie</string>

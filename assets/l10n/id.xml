@@ -3720,10 +3720,6 @@
     <string name="apDynamicOverrides">Warna saat ini diambil dari wallpaper. Pilih tema atau aksen untuk mematikannya.</string>
     <string name="apColorsHc">Dengan kontras tinggi, tema warna dan aksen tidak dipakai</string>
     <string name="apColorsReading">Tema Membaca punya warna sendiri: tema warna dan aksen tidak dipakai</string>
-    <string name="apListTint">Latar daftar dan percakapan</string>
-    <string name="apTintNone">Tanpa rona</string>
-    <string name="apTintSubtle">Rona tipis</string>
-    <string name="apTintSoft">Rona jelas</string>
     <string name="apCorners">Kelengkungan sudut</string>
     <string name="apCornersSmall">Kecil</string>
     <string name="apCornersMedium">Sedang</string>

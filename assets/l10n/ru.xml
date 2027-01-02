@@ -3795,10 +3795,6 @@
     <string name="apDynamicOverrides">Сейчас цвета — от обоев. Выберите тему или акцент — цвета от обоев выключатся.</string>
     <string name="apColorsHc">При высокой контрастности цветовая тема и акцент не применяются</string>
     <string name="apColorsReading">В теме «Чтение» свои цвета: цветовая тема и акцент не применяются</string>
-    <string name="apListTint">Фон ленты и беседы</string>
-    <string name="apTintNone">Без оттенка</string>
-    <string name="apTintSubtle">Лёгкий оттенок</string>
-    <string name="apTintSoft">Заметный оттенок</string>
     <string name="apCorners">Скругление углов</string>
     <string name="apCornersSmall">Малое</string>
     <string name="apCornersMedium">Среднее</string>

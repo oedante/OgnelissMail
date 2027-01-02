@@ -3720,10 +3720,6 @@
     <string name="apDynamicOverrides">現在は壁紙の色です。テーマかアクセントを選ぶと壁紙の色はオフになります。</string>
     <string name="apColorsHc">ハイコントラストではカラーテーマとアクセントは使われません</string>
     <string name="apColorsReading">「読書」テーマには専用の色があり、カラーテーマとアクセントは使われません</string>
-    <string name="apListTint">一覧と会話の背景</string>
-    <string name="apTintNone">色なし</string>
-    <string name="apTintSubtle">うっすら</string>
-    <string name="apTintSoft">はっきり</string>
     <string name="apCorners">角の丸み</string>
     <string name="apCornersSmall">小</string>
     <string name="apCornersMedium">中</string>

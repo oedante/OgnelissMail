@@ -1,7 +1,7 @@
 // lib/core/theme/appearance.dart
 // «Оформление» (1.9.x, просьба владельца 31.10.2026, «темы как в Telegram»):
-// цветовая тема, акцент, оттенок фона ленты, скругление углов, плотность
-// ленты и анимация открытия письма.
+// цветовая тема, акцент, скругление углов, плотность ленты и анимация
+// открытия письма.
 //
 // Как это складывается в тему (AppTheme):
 //  · «Классика» без своего акцента — прежний вид, цвет в цвет;
@@ -14,7 +14,7 @@
 //  · высокий контраст и «Чтение» — свои палитры: тема и акцент к ним не
 //    применяются; скругление, плотность и анимация — применяются.
 //
-// Виджеты узнают плотность, оттенок ленты и анимацию через
+// Виджеты узнают плотность, фон беседы и анимацию через
 // AppearanceLook.of(context) — из темы: строки ленты и так зависят от неё,
 // поэтому новых подписок и лишних перестроений нет.
 
@@ -25,16 +25,13 @@ import 'color_blind.dart';
 
 /// Цветовые темы. Порядок — порядок плиток на экране; в настройках
 /// хранится имя ([name]), а не номер.
-enum ThemePreset { malachite, classic, sky, ocean, forest, sunset, graphite, midnight }
+enum ThemePreset { classic, malachite, sky, ocean, forest, sunset, graphite, midnight }
 
 /// Плотность ленты: строк на экране больше или меньше.
 enum ListDensity { compact, normal, comfortable }
 
 /// Скругление карточек, шторок и «пузырей» беседы.
 enum CornerSize { small, medium, large }
-
-/// Оттенок фона ленты и беседы цветом акцента.
-enum ListTint { none, subtle, soft }
 
 /// Собственный акцент темы. Фон и поверхности у всех тем одни — нейтральные
 /// (ThemePalette.on, 02.01.2027).
@@ -49,10 +46,11 @@ class PresetSpec {
   const PresetSpec(this.accent, {this.blackDark = false});
 
   static const _specs = <ThemePreset, PresetSpec>{
-    // «Малахит» — основной вид с 02.01.2027 (концепция владельца,
-    // docs/design/MALACHITE.md): цвета точные, ThemePalette._malachite….
-    ThemePreset.malachite: PresetSpec(Color(0xFF075E57)),
+    // «Классика» — по умолчанию (владелец 02.01.2027; полдня им был «Малахит»).
     ThemePreset.classic: PresetSpec(Color(0xFF1D4F91)),
+    // «Малахит» — концепция владельца (docs/design/MALACHITE.md): цвета
+    // точные, ThemePalette._malachite….
+    ThemePreset.malachite: PresetSpec(Color(0xFF075E57)),
     // «Небо» — светлее и голубее.
     ThemePreset.sky: PresetSpec(Color(0xFF1C6FC0)),
     ThemePreset.ocean: PresetSpec(Color(0xFF00737E)),
@@ -91,7 +89,6 @@ class Appearance {
 
   /// Свой акцент (ARGB) или null — акцент цветовой темы.
   final int? accent;
-  final ListTint tint;
   final CornerSize corners;
   final ListDensity density;
 
@@ -106,7 +103,6 @@ class Appearance {
   const Appearance({
     this.preset = ThemePreset.classic,
     this.accent,
-    this.tint = ListTint.none,
     this.corners = CornerSize.medium,
     this.density = ListDensity.normal,
     this.openAnimation = false,
@@ -133,7 +129,6 @@ class Appearance {
     ThemePreset? preset,
     int? accent,
     bool clearAccent = false,
-    ListTint? tint,
     CornerSize? corners,
     ListDensity? density,
     bool? openAnimation,
@@ -141,7 +136,6 @@ class Appearance {
   }) => Appearance(
     preset: preset ?? this.preset,
     accent: clearAccent ? null : (accent ?? this.accent),
-    tint: tint ?? this.tint,
     corners: corners ?? this.corners,
     density: density ?? this.density,
     openAnimation: openAnimation ?? this.openAnimation,
@@ -153,14 +147,13 @@ class Appearance {
       other is Appearance &&
       other.preset == preset &&
       other.accent == accent &&
-      other.tint == tint &&
       other.corners == corners &&
       other.density == density &&
       other.openAnimation == openAnimation &&
       other.colorBlind == colorBlind;
 
   @override
-  int get hashCode => Object.hash(preset, accent, tint, corners, density, openAnimation, colorBlind);
+  int get hashCode => Object.hash(preset, accent, corners, density, openAnimation, colorBlind);
 }
 
 /// Размеры строки письма по плотности (лента, беседа, архив).
@@ -213,14 +206,11 @@ class DensitySpec {
   }
 }
 
-/// Плотность, оттенок ленты и анимация — в теме, чтобы виджеты не
+/// Плотность, фон беседы и анимация — в теме, чтобы виджеты не
 /// подписывались на настройки.
 @immutable
 class AppearanceLook extends ThemeExtension<AppearanceLook> {
   final ListDensity density;
-
-  /// Фон ленты: null — цвет поверхности темы (без оттенка).
-  final Color? listFill;
 
   /// Фон беседы — под карточками писем ([ThreadColors]): null — фон экрана.
   final Color? threadFill;
@@ -230,7 +220,6 @@ class AppearanceLook extends ThemeExtension<AppearanceLook> {
 
   const AppearanceLook({
     this.density = ListDensity.normal,
-    this.listFill,
     this.threadFill,
     this.openAnimation = false,
   });
@@ -242,9 +231,8 @@ class AppearanceLook extends ThemeExtension<AppearanceLook> {
   DensitySpec get spec => DensitySpec.of(density);
 
   @override
-  AppearanceLook copyWith({ListDensity? density, Color? listFill, Color? threadFill, bool? openAnimation}) => AppearanceLook(
+  AppearanceLook copyWith({ListDensity? density, Color? threadFill, bool? openAnimation}) => AppearanceLook(
     density: density ?? this.density,
-    listFill: listFill ?? this.listFill,
     threadFill: threadFill ?? this.threadFill,
     openAnimation: openAnimation ?? this.openAnimation,
   );
@@ -257,23 +245,20 @@ class AppearanceLook extends ThemeExtension<AppearanceLook> {
   bool operator ==(Object other) =>
       other is AppearanceLook &&
       other.density == density &&
-      other.listFill == listFill &&
       other.threadFill == threadFill &&
       other.openAnimation == openAnimation;
 
   @override
-  int get hashCode => Object.hash(density, listFill, threadFill, openAnimation);
+  int get hashCode => Object.hash(density, threadFill, openAnimation);
 
   @override
   AppearanceLook lerp(covariant AppearanceLook? other, double t) {
     if (other == null) return this;
     // Цвет фона — плавно вместе с темой, остальное — переключением.
-    Color? mix(Color? a, Color? b) => (a == null && b == null) ? null : Color.lerp(a, b, t);
     final near = t < 0.5 ? this : other;
     return AppearanceLook(
       density: near.density,
-      listFill: mix(listFill, other.listFill),
-      threadFill: mix(threadFill, other.threadFill),
+      threadFill: Color.lerp(threadFill, other.threadFill, t),
       openAnimation: near.openAnimation,
     );
   }

@@ -6,9 +6,15 @@
 // крупная кнопка в центре панели («Написать» в почте, «Встреча» в
 // календаре и т. д.).
 //
-// Вкладка — пилюля 56×32 со значком, под ней подпись. Высота определяется
-// содержимым (крупный шрифт не обрезается); системный отступ снизу задаёт
-// SafeArea приложения (main.dart).
+// Вкладка — значок и подпись под ним. Высота определяется содержимым
+// (крупный шрифт не обрезается); системный отступ снизу задаёт SafeArea
+// приложения (main.dart).
+//
+// Выбранная вкладка — свет от верхнего края панели (02.01.2027, владелец по
+// ролику с вариантами меню: «Второй вариант вроде неплох»): край над вкладкой
+// светится цветом темы, под значком — мягкое пятно, значок и подпись — цветом
+// темы. При смене раздела свет переезжает к новой вкладке ([_TabGlow]).
+// Раньше под значком была залитая пилюля.
 //
 // «Остров» (13.12.2026, просьба владельца — как в Telegram): панель не от
 // края до края, а скруглённая, с полями по бокам и снизу ([AppBottomBar.island]).
@@ -26,10 +32,9 @@
 // снизу по 12, между значком и подписью 4 (как у Dialer).
 //
 // Отклик нажатия (14.12.2026, замечание владельца: «прямоугольное затемнение,
-// что не подходит закруглённым кнопкам») — по форме пилюли, как у
+// что не подходит закруглённым кнопкам») — по форме пилюли 56×32, как у
 // NavigationBar Material 3 ([_PillInkResponse]): нажимается вся вкладка, а
-// затемнение и волна — только на пилюле. Заливка выбранной пилюли — через
-// Ink: на слое Material, и отклик виден поверх неё.
+// затемнение и волна — только на пилюле вокруг значка.
 //
 // Сам остров — [BarIsland] (2.7.22): тем же островом владелец попросил
 // сделать панель под открытым письмом и действия карточки контакта
@@ -47,7 +52,6 @@ import 'package:flutter/services.dart';
 import '../../core/theme/ogneliss_look.dart';
 import '../../core/theme/tokens.dart';
 import '../common/ui_zoom.dart';
-import '../../features/mail/providers/account_look.dart' show BarLook;
 import '../common/adaptive_layout.dart' show Breakpoints;
 import '../common/glass_surface.dart';
 import '../common/text_scale_cap.dart';
@@ -90,10 +94,6 @@ class AppBottomBar extends StatelessWidget {
   /// меню ящиков и папок).
   final Widget? leading;
 
-  /// Окраска цветом ящика (в почте одного ящика, 1.6.2): фон, полоса,
-  /// градиент или заливка — по стилю из «Цвета аккаунта».
-  final BarLook? look;
-
   /// Панель «островом»: скруглённая, с полями; поля прозрачные — за ними
   /// виден экран. false — панель во всю ширину, как раньше.
   final bool island;
@@ -106,7 +106,6 @@ class AppBottomBar extends StatelessWidget {
     this.center,
     this.onLongPressed,
     this.leading,
-    this.look,
     this.island = false,
   });
 
@@ -164,10 +163,6 @@ class AppBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final look = this.look;
-    final bg = look?.background ?? theme.navigationBarTheme.backgroundColor ?? scheme.surfaceContainer;
-    // Заливка: текст и значки — белые или чёрные по яркости цвета ящика.
-    final fg = look?.foreground;
     final half = (destinations.length / 2).ceil();
     Widget tab(int i) => Expanded(
           child: _Item(
@@ -188,13 +183,14 @@ class AppBottomBar extends StatelessWidget {
         );
     // Подписи вкладок растут с системным шрифтом умеренно: при ×2 пять
     // подписей не помещаются и наезжают на соседние.
-    Widget content = Padding(
+    final side = island ? Space.s : 0.0;
+    final content = Padding(
       // Сверху — место для значка с числом непрочитанных: раньше он
       // выходил за верх панели (замечание 09.10.2026). У острова — поровну
       // сверху и снизу (чуть выше, 13.12.2026) и поле по бокам: подписи
       // крайних вкладок не заходят на скругление.
       padding: island
-          ? const EdgeInsets.symmetric(horizontal: Space.s, vertical: Space.m)
+          ? EdgeInsets.symmetric(horizontal: side, vertical: Space.m)
           : const EdgeInsets.only(top: Space.m, bottom: Space.s - 2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -206,36 +202,129 @@ class AppBottomBar extends StatelessWidget {
         ],
       ),
     );
-    if (fg != null) {
-      content = Theme(
-        data: theme.copyWith(
-          colorScheme: scheme.copyWith(
-            onSurface: fg,
-            onSurfaceVariant: fg.withValues(alpha: 0.8),
-            secondaryContainer: fg.withValues(alpha: 0.18),
-            onSecondaryContainer: fg,
-          ),
-        ),
-        child: content,
-      );
-    }
-    // Градиент — через Ink: рисуется на слое Material, отклик касания
-    // остаётся виден поверх него.
-    if (look?.gradient case final g?) {
-      content = Ink(decoration: BoxDecoration(gradient: g), child: content);
-    }
-    if (island) return TextScaleCap(child: BarIsland(color: bg, child: content));
+    // Место выбранной вкладки в ряду — долей ширины: центральная кнопка
+    // занимает такое же место и в режиме выбора писем исчезает.
+    final places = destinations.length + (center == null ? 0 : 1);
+    final place = selectedIndex + (center != null && selectedIndex >= half ? 1 : 0);
+    final start = side + (leading == null ? 0 : Sizes.bottomLeadingWidth);
     return TextScaleCap(
-      child: Material(
-        color: bg,
-        // Тонкая линия сверху — граница с лентой и в светлой, и в тёмной
-        // теме (1.8.0, «воздушный» вид: 1 dp, панель плоская, без тени);
-        // у стиля «Полоса» — полоса цвета ящика.
-        shape: look?.shape ?? Border(top: BorderSide(color: scheme.outlineVariant, width: 1)),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: (place + 0.5) / places),
+        duration: Motion.ms(context, Motion.expand),
+        curve: Motion.move,
         child: content,
+        builder: (context, at, child) {
+          _TabGlow glow({required bool rim}) => _TabGlow(
+                rim: rim,
+                at: at,
+                places: places,
+                start: start,
+                end: side,
+                color: scheme.primary,
+                radius: island ? Radii.of(Radii.panel) : 0,
+                solid: OgnelissLook.of(context).outlined,
+                direction: Directionality.of(context),
+              );
+          final body = selectedIndex < 0 ? child! : CustomPaint(painter: glow(rim: false), child: child);
+          final rim = selectedIndex < 0 ? null : glow(rim: true);
+          if (island) return BarIsland(rim: rim, child: body);
+          return CustomPaint(
+            foregroundPainter: rim,
+            child: Material(
+              color: BarIsland.background(context),
+              // Тонкая линия сверху — граница с лентой и в светлой, и в
+              // тёмной теме (1.8.0, «воздушный» вид: 1 dp, панель плоская,
+              // без тени).
+              shape: Border(top: BorderSide(color: scheme.outlineVariant, width: 1)),
+              child: body,
+            ),
+          );
+        },
       ),
     );
   }
+}
+
+/// Свет выбранной вкладки: [rim] — светящийся край панели над ней (поверх
+/// линии края, по её скруглению у крайних вкладок), иначе — пятно под
+/// значком (внутри панели, под содержимым). Высокий контраст ([solid]) —
+/// сплошная полоса без пятна и растушёвки.
+class _TabGlow extends CustomPainter {
+  static const _rimWidth = 3.0;
+  static const _spot = 34.0;
+
+  final bool rim;
+
+  /// Середина вкладки — доля ширины ряда из [places] мест; ряд начинается в
+  /// [start] от начала панели и кончается в [end] от её конца.
+  final double at;
+  final int places;
+  final double start;
+  final double end;
+  final Color color;
+  final double radius;
+  final bool solid;
+  final TextDirection direction;
+
+  const _TabGlow({
+    required this.rim,
+    required this.at,
+    required this.places,
+    required this.start,
+    required this.end,
+    required this.color,
+    required this.radius,
+    required this.solid,
+    required this.direction,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final row = size.width - start - end;
+    final fromStart = start + row * at;
+    final x = direction == TextDirection.rtl ? size.width - fromStart : fromStart;
+    if (!rim) {
+      if (solid) return;
+      final c = Offset(x, Space.m + Sizes.panelPillHeight / 2);
+      canvas.drawCircle(
+        c,
+        _spot,
+        Paint()
+          ..shader = RadialGradient(colors: [color.withValues(alpha: 0.20), color.withValues(alpha: 0)])
+              .createShader(Rect.fromCircle(center: c, radius: _spot)),
+      );
+      return;
+    }
+    final width = solid ? Sizes.panelPillWidth : math.min(row / places, 2 * Sizes.panelPillWidth);
+    final zone = Rect.fromLTWH(x - width / 2, -_rimWidth, width, size.height / 2);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _rimWidth
+      ..color = color;
+    if (!solid) {
+      final off = color.withValues(alpha: 0);
+      line.shader = LinearGradient(colors: [off, color, color, off], stops: const [0, 0.3, 0.7, 1]).createShader(zone);
+    }
+    canvas
+      ..save()
+      ..clipRect(zone)
+      ..drawRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)).deflate(_rimWidth / 2),
+        line,
+      )
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_TabGlow old) =>
+      old.at != at ||
+      old.places != places ||
+      old.start != start ||
+      old.end != end ||
+      old.color != color ||
+      old.radius != radius ||
+      old.solid != solid ||
+      old.direction != direction;
 }
 
 /// Остров нижней панели (13.12.2026; отдельным виджетом — 2.7.22): поля
@@ -250,14 +339,14 @@ class AppBottomBar extends StatelessWidget {
 class BarIsland extends StatelessWidget {
   final Widget child;
 
-  /// Подложка; null — цвет нижней панели темы ([background]).
-  final Color? color;
-
   /// Остров над WebView (письмо, редактор): почти плотный
   /// ([AppBottomBar.glassAlphaOverWeb]) — размыть встроенное окно нельзя.
   final bool overWeb;
 
-  const BarIsland({super.key, required this.child, this.color, this.overWeb = false});
+  /// Поверх края острова — свет выбранной вкладки ([_TabGlow]).
+  final CustomPainter? rim;
+
+  const BarIsland({super.key, required this.child, this.overWeb = false, this.rim});
 
   /// Скругление кнопки внутри острова в [gap] точках от его края: дуги
   /// кнопки и острова — с общим центром, зазор вдоль угла одинаковый.
@@ -274,11 +363,14 @@ class BarIsland extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: AppBottomBar.islandMargin,
-        child: GlassSurface(
-          color: color ?? background(context),
-          radius: BorderRadius.circular(Radii.of(Radii.panel)),
-          overWeb: overWeb,
-          child: child,
+        child: CustomPaint(
+          foregroundPainter: rim,
+          child: GlassSurface(
+            color: background(context),
+            radius: BorderRadius.circular(Radii.of(Radii.panel)),
+            overWeb: overWeb,
+            child: child,
+          ),
         ),
       );
 }
@@ -405,7 +497,7 @@ class _Item extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final fg = selected ? scheme.onSecondaryContainer : scheme.onSurfaceVariant;
+    final fg = selected ? scheme.primary : scheme.onSurfaceVariant;
     return Semantics(
       selected: selected,
       button: true,
@@ -427,20 +519,9 @@ class _Item extends StatelessWidget {
           child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Прозрачный цвет — тот же оттенок с нулевой прозрачностью:
-            // переход без серого промежуточного цвета.
-            TweenAnimationBuilder<Color?>(
-              tween: ColorTween(
-                end: selected ? scheme.secondaryContainer : scheme.secondaryContainer.withValues(alpha: 0),
-              ),
-              duration: Motion.ms(context, Motion.swap),
-              curve: Motion.enter,
-              builder: (context, color, child) => Ink(
-                width: Sizes.panelPillWidth,
-                height: Sizes.panelPillHeight,
-                decoration: ShapeDecoration(color: color, shape: Radii.capsuleShape),
-                child: child,
-              ),
+            SizedBox(
+              width: Sizes.panelPillWidth,
+              height: Sizes.panelPillHeight,
               child: Center(
                 child: IconTheme.merge(
                   data: IconThemeData(color: fg, size: Sizes.icon),
@@ -460,7 +541,7 @@ class _Item extends StatelessWidget {
                   maxLines: 1,
                   softWrap: false,
                   style: theme.textTheme.labelMedium?.copyWith(
-                    color: selected ? scheme.onSecondaryContainer : scheme.onSurfaceVariant,
+                    color: fg,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),

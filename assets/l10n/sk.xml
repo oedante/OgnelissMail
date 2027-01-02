@@ -3776,10 +3776,6 @@
     <string name="apDynamicOverrides">Farby sú teraz z tapety. Vyberte motív alebo zvýraznenie a farby z tapety sa vypnú.</string>
     <string name="apColorsHc">Pri vysokom kontraste sa farebný motív a zvýraznenie nepoužijú</string>
     <string name="apColorsReading">Motív Čítanie má vlastné farby: farebný motív a zvýraznenie sa nepoužijú</string>
-    <string name="apListTint">Pozadie zoznamu a konverzácie</string>
-    <string name="apTintNone">Bez tónu</string>
-    <string name="apTintSubtle">Jemný tón</string>
-    <string name="apTintSoft">Výrazný tón</string>
     <string name="apCorners">Zaoblenie rohov</string>
     <string name="apCornersSmall">Malé</string>
     <string name="apCornersMedium">Stredné</string>

@@ -103,7 +103,6 @@ const _entries = <_Entry>[
   _Entry('theme', 'setLook', AppIcons.palette, '/settings/appearance'),
   _Entry('apColorTheme', 'setLook', AppIcons.palette, '/settings/appearance'),
   _Entry('apAccent', 'setLook', AppIcons.colorize, '/settings/appearance'),
-  _Entry('apListTint', 'setLook', AppIcons.format_paint, '/settings/appearance'),
   _Entry('apCorners', 'setLook', AppIcons.rounded_corner, '/settings/appearance'),
   _Entry('dynamicColor', 'setLook', AppIcons.palette, '/settings/appearance'),
   _Entry('language', 'setLook', AppIcons.language, '/settings/appearance'),

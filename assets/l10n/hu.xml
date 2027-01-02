@@ -3739,10 +3739,6 @@
     <string name="apDynamicOverrides">A színek most a háttérképből jönnek. Válasszon sémát vagy kiemelőszínt a kikapcsolásukhoz.</string>
     <string name="apColorsHc">Nagy kontrasztnál a színséma és a kiemelőszín nem érvényes</string>
     <string name="apColorsReading">Az Olvasás témának saját színei vannak: a színséma és a kiemelőszín nem érvényes</string>
-    <string name="apListTint">A lista és a beszélgetés háttere</string>
-    <string name="apTintNone">Árnyalat nélkül</string>
-    <string name="apTintSubtle">Enyhe árnyalat</string>
-    <string name="apTintSoft">Erősebb árnyalat</string>
     <string name="apCorners">Sarkok lekerekítése</string>
     <string name="apCornersSmall">Kicsi</string>
     <string name="apCornersMedium">Közepes</string>

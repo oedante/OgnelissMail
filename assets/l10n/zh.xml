@@ -3720,10 +3720,6 @@
     <string name="apDynamicOverrides">当前使用壁纸取色。选择主题或强调色即可关闭壁纸取色。</string>
     <string name="apColorsHc">高对比度下不使用配色主题和强调色</string>
     <string name="apColorsReading">「阅读」主题有自己的颜色，不使用配色主题和强调色</string>
-    <string name="apListTint">列表和会话背景</string>
-    <string name="apTintNone">无色调</string>
-    <string name="apTintSubtle">淡色调</string>
-    <string name="apTintSoft">明显色调</string>
     <string name="apCorners">圆角大小</string>
     <string name="apCornersSmall">小</string>
     <string name="apCornersMedium">中</string>

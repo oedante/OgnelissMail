@@ -2,6 +2,7 @@
 // повесткой, быстрые фильтры, выбранная строка, свечение «Моего дня».
 
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -9,6 +10,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ogneliss/core/theme/app_icons.dart';
 import 'package:ogneliss/core/theme/app_theme.dart';
 import 'package:ogneliss/core/theme/appearance.dart';
+import 'package:ogneliss/core/utils/clock_format.dart';
+import 'package:ogneliss/data/database/app_database.dart';
+import 'package:ogneliss/features/calendar/widgets/event_tile.dart';
 import 'package:ogneliss/features/calendar/widgets/week_strip.dart';
 import 'package:ogneliss/widgets/common/work_surface.dart';
 import 'package:ogneliss/widgets/ui/filter_pills.dart';
@@ -94,6 +98,53 @@ void main() {
       expect(t.takeException(), isNull);
       h.dispose();
     });
+  });
+
+  testWidgets('повестка: время по телефону 12/24 ч целиком, полосы — друг под другом', (t) async {
+    addTearDown(() => ClockFormat.phone = null);
+    final at = DateTime(2027, 1, 13);
+    CalendarEvent event(int hour) => CalendarEvent(
+          id: '$hour',
+          accountId: 'a',
+          title: 'Встреча',
+          startTime: at.add(Duration(hours: hour)),
+          endTime: at.add(Duration(hours: hour, minutes: 30)),
+          createdAt: at,
+          isAllDay: false,
+          recurrence: 0,
+          priority: 1,
+          showAs: 2,
+          isPrivate: false,
+          isCancelled: false,
+          isLocallyModified: false,
+        );
+    for (final twentyFour in [true, false]) {
+      for (final scale in [1.0, 1.6]) {
+        ClockFormat.phone = twentyFour;
+        await _pump(
+            t,
+            ListView(children: [
+              for (final h in [9, 22])
+                EventTile(event: event(h), day: at, color: Colors.blue, isRussian: true, now: at, onTap: () {}),
+            ]),
+            scale: scale);
+        expect(t.takeException(), isNull);
+        final hm = ClockFormat.time('ru');
+        final bars = <double>{};
+        for (final h in [9, 22]) {
+          final time = find.text(hm.format(at.add(Duration(hours: h))));
+          final bar = find.descendant(
+              of: find.ancestor(of: time, matching: find.byType(EventTile)),
+              matching: find.byWidgetPredicate((w) => w is Container && w.constraints?.maxWidth == 4));
+          final box = t.renderObject<RenderParagraph>(find.descendant(of: time, matching: find.byType(RichText)));
+          expect(box.size.width, greaterThanOrEqualTo(box.getMaxIntrinsicWidth(double.infinity)),
+              reason: '24 ч: $twentyFour, шрифт $scale, $h ч');
+          expect(t.getTopRight(time).dx, lessThan(t.getTopLeft(bar).dx));
+          bars.add(t.getTopLeft(bar).dx);
+        }
+        expect(bars, hasLength(1));
+      }
+    }
   });
 
   testWidgets('быстрые фильтры: выбранный — с галочкой и цвета темы', (t) async {

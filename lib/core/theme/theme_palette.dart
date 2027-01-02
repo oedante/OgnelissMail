@@ -113,6 +113,80 @@ class ThemePalette {
     navBar: const Color(0xFF1C2229),
   );
 
+  // ── «Малахит»: значения концепции владельца (02.01.2027,
+  // docs/design/MALACHITE.md, раздел «Цвета»). Контраст пар «текст — фон» —
+  // theme_presets_test.
+  static const malachite = Color(0xFF075E57);
+  static final ThemePalette _malachiteLightMemo = _malachiteLight();
+  static final ThemePalette _malachiteDarkMemo = _malachiteDark();
+
+  static ThemePalette _malachiteLight() => ThemePalette(
+    scheme: ColorScheme.fromSeed(seedColor: malachite).copyWith(
+      primary: malachite,
+      onPrimary: Colors.white,
+      primaryContainer: const Color(0xFFC9EBDF),
+      onPrimaryContainer: malachite,
+      secondary: const Color(0xFF415958),
+      onSecondary: Colors.white,
+      // Выбранная строка, вкладка, плашка — светлая мята.
+      secondaryContainer: const Color(0xFFD7F0E7),
+      onSecondaryContainer: malachite,
+      // Внешний адресат и предупреждения.
+      tertiary: const Color(0xFF81400A),
+      onTertiary: Colors.white,
+      tertiaryContainer: const Color(0xFFFFF1DC),
+      onTertiaryContainer: const Color(0xFF81400A),
+      surface: Colors.white,
+      onSurface: const Color(0xFF172E31),
+      onSurfaceVariant: const Color(0xFF415958),
+      surfaceContainerLowest: Colors.white,
+      surfaceContainerLow: const Color(0xFFF0F5F3),
+      surfaceContainer: const Color(0xFFEDF3F1),
+      surfaceContainerHigh: const Color(0xFFE6EEEB),
+      surfaceContainerHighest: const Color(0xFFDDE8E4),
+      outline: const Color(0xFF6F8A86),
+      outlineVariant: const Color(0xFFD7E3DE),
+    ),
+    scaffold: const Color(0xFFEDF3F1),
+    card: Colors.white,
+    inputFill: const Color(0xFFE2ECE8),
+    divider: const Color(0xFFE3ECE8),
+    navBar: Colors.white,
+    tab: malachite,
+  );
+
+  static ThemePalette _malachiteDark() => ThemePalette(
+    scheme: ColorScheme.fromSeed(seedColor: malachite, brightness: Brightness.dark).copyWith(
+      primary: const Color(0xFFA2E8C7),
+      onPrimary: const Color(0xFF0D352E),
+      primaryContainer: const Color(0xFF285C57),
+      onPrimaryContainer: const Color(0xFFF6FAF9),
+      secondary: const Color(0xFFC6D9D9),
+      onSecondary: const Color(0xFF152937),
+      secondaryContainer: const Color(0xFF214849),
+      onSecondaryContainer: const Color(0xFFF6FAF9),
+      tertiary: const Color(0xFFF0B866),
+      onTertiary: const Color(0xFF3A2200),
+      tertiaryContainer: const Color(0xFF4A3310),
+      onTertiaryContainer: const Color(0xFFFFDDB0),
+      surface: const Color(0xFF192B39),
+      onSurface: const Color(0xFFF6FAF9),
+      onSurfaceVariant: const Color(0xFFC6D9D9),
+      surfaceContainerLowest: const Color(0xFF0C1724),
+      surfaceContainerLow: const Color(0xFF162634),
+      surfaceContainer: const Color(0xFF233844),
+      surfaceContainerHigh: const Color(0xFF2A414D),
+      surfaceContainerHighest: const Color(0xFF2F4652),
+      outline: const Color(0xFF7F999D),
+      outlineVariant: const Color(0xFF39515B),
+    ),
+    scaffold: const Color(0xFF101D2D),
+    card: const Color(0xFF233844),
+    inputFill: const Color(0xFF2A414D),
+    divider: const Color(0xFF2C434E),
+    navBar: const Color(0xFF192B39),
+  );
+
   /// Светлая палитра для [a].
   static ThemePalette light(Appearance a) => _build(a, Brightness.light);
 
@@ -121,13 +195,21 @@ class ThemePalette {
 
   static ThemePalette _build(Appearance a, Brightness b) {
     final dark = b == Brightness.dark;
-    final classic = dark ? _classicDarkMemo : _classicLightMemo;
-    if (a.classicColors) {
-      final p = AccentFit.keep(classic.scheme.primary, classic.scheme.surfaceContainerHighest,
-          dark: dark, colorBlind: a.colorBlind);
-      if (p == classic.scheme.primary) return classic;
+    // Основа — готовая палитра: «Малахит» или «Классика» (от неё же строятся
+    // остальные темы).
+    final classic = a.preset == ThemePreset.malachite
+        ? (dark ? _malachiteDarkMemo : _malachiteLightMemo)
+        : (dark ? _classicDarkMemo : _classicLightMemo);
+    if (a.classicColors || a.malachiteColors) {
+      final s = classic.scheme;
+      Color fit(Color c, Color bg) => AccentFit.keep(c, bg, dark: dark, colorBlind: a.colorBlind);
+      final p = fit(s.primary, s.surfaceContainerHighest);
+      // Подпись на мятной плашке — тоже с учётом коррекции цвета.
+      final onP = fit(s.onPrimaryContainer, s.primaryContainer);
+      final onS = fit(s.onSecondaryContainer, s.secondaryContainer);
+      if (p == s.primary && onP == s.onPrimaryContainer && onS == s.onSecondaryContainer) return classic;
       return ThemePalette(
-        scheme: classic.scheme.copyWith(primary: p),
+        scheme: s.copyWith(primary: p, onPrimaryContainer: onP, onSecondaryContainer: onS),
         scaffold: classic.scaffold,
         card: classic.card,
         inputFill: classic.inputFill,
@@ -139,7 +221,7 @@ class ThemePalette {
     final spec = PresetSpec.of(a.preset);
     // Серые поверхности — к тону темы (у «Классики» со своим акцентом —
     // прежние сине-серые).
-    final keepNeutrals = a.preset == ThemePreset.classic;
+    final keepNeutrals = a.preset == ThemePreset.classic || a.preset == ThemePreset.malachite;
     Color n(Color c) {
       if (keepNeutrals) return c;
       final h = HSLColor.fromColor(c);

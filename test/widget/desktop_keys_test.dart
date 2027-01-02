@@ -264,7 +264,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
 
-    for (var i = 0; i < _n + 4 && !inDrawer(); i++) {
+    // Перед письмами — поле поиска и быстрые фильтры («Малахит», 02.01.2027).
+    for (var i = 0; i < _n + 14 && !inDrawer(); i++) {
       await tab();
     }
     expect(inDrawer(), isTrue, reason: 'после последнего письма — папки');

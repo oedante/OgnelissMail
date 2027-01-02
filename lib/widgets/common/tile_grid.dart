@@ -173,7 +173,8 @@ class _Tile extends StatelessWidget {
         : t.muted
             ? AppColors.mutedOn(theme)
             : scheme.onSurface.withValues(alpha: 0.85);
-    final bg = t.selected ? scheme.secondaryContainer : scheme.surfaceContainerHigh;
+    // Белые на фоне меню, как карточки экранов (концепция «Малахит»).
+    final bg = t.selected ? scheme.secondaryContainer : AppColors.cardFill(context);
     final n = t.count ?? 0;
     final badge = n <= 0
         ? null

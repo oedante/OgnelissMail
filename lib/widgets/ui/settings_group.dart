@@ -44,13 +44,13 @@ class SettingsSectionTitle extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final theme = Theme.of(context);
-    // «Воздушный» вид (1.8.0, как Ogneliss Dialer): подпись раздела синим,
-    // обычным регистром, без полосы — над карточкой, вровень с текстом
-    // строк. Полоса — только в высококонтрастной теме.
+    // «Воздушный» вид (1.8.0, как Ogneliss Dialer): подпись раздела обычным
+    // регистром, без полосы — над карточкой, вровень с текстом строк. Цвета
+    // текста, а не темы (концепция «Малахит»): цветным — то, что нажимают. Полоса — только в высококонтрастной теме.
     if (!OgnelissLook.of(context).outlined) {
       final style = theme.textTheme.titleSmall?.copyWith(
-        color: theme.colorScheme.primary,
-        fontWeight: FontWeight.w500,
+        color: theme.colorScheme.onSurface,
+        fontWeight: FontWeight.w600,
       );
       final caption = Text(text, style: style);
       return Semantics(

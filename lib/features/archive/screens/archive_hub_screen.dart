@@ -9,6 +9,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/ui/search_decoration.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -108,11 +109,7 @@ class _ArchiveHubScreenState extends ConsumerState<ArchiveHubScreen> {
         child: TextField(
           controller: _search,
           textInputAction: TextInputAction.search,
-          decoration: InputDecoration(
-            prefixIcon: const Icon(AppIcons.search),
-            hintText: l10n.tr('archiveSearchHint'),
-            isDense: true,
-          ),
+          decoration: searchDecoration(context, hint: l10n.tr('archiveSearchHint')),
           onSubmitted: _find,
         ),
       ),

@@ -25,7 +25,7 @@ import 'color_blind.dart';
 
 /// Цветовые темы. Порядок — порядок плиток на экране; в настройках
 /// хранится имя ([name]), а не номер.
-enum ThemePreset { classic, sky, ocean, forest, sunset, graphite, midnight }
+enum ThemePreset { malachite, classic, sky, ocean, forest, sunset, graphite, midnight }
 
 /// Плотность ленты: строк на экране больше или меньше.
 enum ListDensity { compact, normal, comfortable }
@@ -53,6 +53,9 @@ class PresetSpec {
   const PresetSpec(this.neutralHue, this.neutralSat, this.accent, {this.blackDark = false});
 
   static const _specs = <ThemePreset, PresetSpec>{
+    // «Малахит» — основной вид с 02.01.2027 (концепция владельца,
+    // docs/design/MALACHITE.md): цвета точные, ThemePalette._malachite….
+    ThemePreset.malachite: PresetSpec(160, 1.0, Color(0xFF075E57)),
     ThemePreset.classic: PresetSpec(214, 1.0, Color(0xFF1D4F91)),
     // «Небо» — светлее и голубее, как Telegram по умолчанию.
     ThemePreset.sky: PresetSpec(206, 1.35, Color(0xFF1C6FC0)),
@@ -119,6 +122,9 @@ class Appearance {
 
   /// Цвета — прежние (тема «Классика» без своего акцента).
   bool get classicColors => preset == ThemePreset.classic && accent == null;
+
+  /// Цвета «Малахита» из концепции, без своего акцента.
+  bool get malachiteColors => preset == ThemePreset.malachite && accent == null;
 
   /// Множитель скругления: малое — заметно строже, большое — мягче.
   double get radiusScale => switch (corners) {

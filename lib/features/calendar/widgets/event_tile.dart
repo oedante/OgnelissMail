@@ -3,6 +3,10 @@
 // ящика, время, тема, место, отметки (онлайн-встреча, повтор, участники).
 
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/work_surface.dart';
+import '../../../widgets/common/text_scale_cap.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/ogneliss_look.dart';
 import '../../../widgets/common/quick_long_press.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/utils/category_colors.dart';
@@ -101,21 +105,31 @@ class EventTile extends StatelessWidget {
                     ? AppIcons.event_available
                     : null;
 
+    // Начало и конец — столбцом слева: день читается сверху вниз (концепция
+    // «Малахит», 02.01.2027). «Весь день», срок задачи, встреча через полночь
+    // — словами под названием, слева — значок.
+    final hm = ClockFormat.time(l10n.localeCode);
+    final day0 = CalendarViewUtils.dayOf(day);
+    final start = e.startTime.toLocal();
+    final end = e.endTime.toLocal();
+    final clock = !pseudo &&
+        !e.isAllDay &&
+        !start.isBefore(day0) &&
+        !end.isAfter(DateTime(day.year, day.month, day.day + 1));
+    final outlined = OgnelissLook.of(context).outlined;
+    final sideWidth = context.textExtent(46, max: TextScaleLimits.compact);
+
     return Opacity(
       opacity: past ? 0.55 : 1,
       child: Card(
-        margin: const EdgeInsets.symmetric(vertical: 3),
+        margin: const EdgeInsets.symmetric(vertical: Space.xs),
         elevation: 0,
-        // Задачи и письма со сроком — светлее и с контуром, встречи — заливкой.
-        color: color.withValues(
-            alpha: pseudo
-                ? 0.05
-                : (theme.brightness == Brightness.dark ? 0.22 : 0.12)),
+        // Карточка — как у писем и контактов, цвет календаря — полосой; идёт
+        // сейчас — мятой, как всё выбранное.
+        color: ongoing ? theme.colorScheme.secondaryContainer : CanvasCard.fill(context),
         shape: RoundedRectangleBorder(
-          borderRadius: Radii.chipAll,
-          side: ongoing
-              ? BorderSide(color: color, width: 1.5)
-              : (pseudo ? BorderSide(color: color.withValues(alpha: 0.5)) : BorderSide.none),
+          borderRadius: Radii.fieldAll,
+          side: outlined ? BorderSide(color: color) : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,
         child: QuickLongPress(
@@ -130,25 +144,47 @@ class EventTile extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const SizedBox(width: Space.m),
+                SizedBox(
+                  width: sideWidth,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Space.m),
+                    child: clock
+                        ? FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.topStart,
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text(hm.format(start),
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w700, color: ongoing ? ink : null)),
+                              Text(hm.format(end),
+                                  style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),
+                            ]),
+                          )
+                        : Align(
+                            alignment: AlignmentDirectional.topStart,
+                            child: Icon(leadIcon ?? AppIcons.today, size: Sizes.iconRow, color: ink),
+                          ),
+                  ),
+                ),
                 Container(
-                  width: 5,
+                  width: 4,
+                  margin: const EdgeInsets.symmetric(vertical: Space.m),
                   decoration: BoxDecoration(
                     color: tentative ? null : color,
-                    border: tentative ? Border.all(color: color, width: 1.5) : null,
+                    border: tentative ? Border.all(color: color) : null,
+                    borderRadius: Radii.capsuleAll(4),
                   ),
                 ),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(10, Space.s, 10, Space.s),
+                    padding: const EdgeInsets.all(Space.m),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Row(
                           children: [
-                            if (leadIcon != null) ...[
-                              Icon(leadIcon, size: 16, color: color),
-                              const SizedBox(width: Space.xs),
-                            ],
                             Expanded(
                               child: Text(
                                 e.title.isEmpty ? l10n.tr('noSubject') : e.title,
@@ -157,6 +193,11 @@ class EventTile extends StatelessWidget {
                                 style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                               ),
                             ),
+                            if (clock && recurring)
+                              Padding(
+                                padding: const EdgeInsets.only(left: Space.xs),
+                                child: Icon(AppIcons.repeat, size: 14, color: theme.hintColor),
+                              ),
                             if (e.isPrivate)
                               Padding(
                                 padding: const EdgeInsets.only(left: Space.xs),
@@ -164,24 +205,24 @@ class EventTile extends StatelessWidget {
                               ),
                           ],
                         ),
-                        const SizedBox(height: 3),
-                        Row(
+                        if (!clock || ongoing) const SizedBox(height: 2),
+                        if (!clock || ongoing) Row(
                           children: [
-                            Flexible(
-                              child: Text(
-                                _timeLabel(l10n),
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: ongoing ? ink : null,
+                            if (!clock)
+                              Flexible(
+                                child: Text(
+                                  _timeLabel(l10n),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: ongoing ? ink : AppColors.mutedText(context),
+                                  ),
                                 ),
                               ),
-                            ),
                             if (ongoing) ...[
-                              const SizedBox(width: 6),
+                              if (!clock) const SizedBox(width: 6),
                               Text(l10n.tr('calNowSuffix'),
                                   style: theme.textTheme.bodySmall?.copyWith(color: ink, fontWeight: FontWeight.w700)),
                             ],
-                            if (recurring) ...[
+                            if (!clock && recurring) ...[
                               const SizedBox(width: 6),
                               Icon(AppIcons.repeat, size: 13, color: theme.hintColor),
                             ],

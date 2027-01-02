@@ -190,7 +190,9 @@ extension _MyDayBoard on _MyDayScreenState {
         return Container(
           margin: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, 0),
           decoration: BoxDecoration(
-            color: hot ? theme.colorScheme.primary.withValues(alpha: 0.08) : theme.colorScheme.surfaceContainerHigh,
+            // Без подложки: название и карточки — прямо на фоне экрана
+            // (концепция «Малахит»); подложка — пока над колонкой тянут дело.
+            color: hot ? theme.colorScheme.primary.withValues(alpha: 0.08) : Colors.transparent,
             borderRadius: Radii.cardAll,
           ),
           // Рамка — поверх содержимого (1.7.2+106, замечание владельца
@@ -503,7 +505,8 @@ extension _MyDayBoard on _MyDayScreenState {
           decoration: BoxDecoration(
             color: hot
                 ? theme.colorScheme.primary.withValues(alpha: 0.08)
-                : theme.colorScheme.surfaceContainerHigh,
+                : theme.colorScheme.surfaceContainerHigh
+                    .withValues(alpha: theme.brightness == Brightness.dark ? 0.6 : 1),
             borderRadius: Radii.cardAll,
             // Колонка видна на фоне экрана в любой теме (раньше заливка
             // совпадала с фоном светлой темы), карточки дел на ней — светлее.
@@ -668,7 +671,7 @@ extension _MyDayBoard on _MyDayScreenState {
       child: Padding(
       padding: const EdgeInsets.only(bottom: Space.xs),
       child: Material(
-        color: theme.colorScheme.surface,
+        color: AppColors.cardFill(context),
         borderRadius: Radii.cardAll,
         child: InkWell(
           borderRadius: Radii.cardAll,

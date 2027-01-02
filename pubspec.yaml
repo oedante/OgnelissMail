@@ -213,7 +213,7 @@ dev_dependencies:
 
   native_toolchain_rust: any
 # Значки приложения (Android, iOS, сайт, магазины, Windows) лежат в
-# репозитории — их делает tool/branding/make_icon_v5.py. flutter_launcher_icons убран
+# репозитории — их делает tool/branding/make_icon_v7.py. flutter_launcher_icons убран
 # 20.12.2026: все его платформы были выключены, а его cli_util 0.4 не давал
 # поставить flutter_svg 2.6 (HANDOFF 4.51).
 

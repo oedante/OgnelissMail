@@ -116,8 +116,9 @@ void main() {
       home: Scaffold(body: const SizedBox.expand(), bottomNavigationBar: _bar()),
     ));
     final fullHeight = tester.getSize(find.byWidget(_barMaterial(tester))).height;
-    // Поля по 12 сверху и снизу и 4 между значком и подписью — на 8 выше.
-    expect(islandHeight, fullHeight + Space.s);
+    // Поля по 12 сверху и снизу против 12 и 6; высоту содержимого задаёт
+    // круглая кнопка в середине.
+    expect(islandHeight, fullHeight + 6);
   });
 
   // Замечание владельца 14.12.2026: прямоугольное затемнение при нажатии не

@@ -168,6 +168,15 @@ class AppColors {
     return _isDark(c) ? s.surfaceContainer : s.surfaceContainerLowest;
   }
 
+  /// Строки ленты карточкой (день писем на телефоне): светлая тема — заливка
+  /// ленты с оттенком из «Оформления», тёмная — на ступень светлее экрана,
+  /// иначе в AMOLED карточки не видно.
+  static Color rowCard(BuildContext c) {
+    if (!_isDark(c)) return listFill(c);
+    final tinted = AppearanceLook.of(c).listFill != null;
+    return Color.alphaBlend(Theme.of(c).colorScheme.primary.withValues(alpha: tinted ? 0.05 : 0), cardFill(c));
+  }
+
   /// Тонкая граница карточки: там, где подложка почти как фон (AMOLED,
   /// «Чтение»), карточка всё равно видна.
   static Color cardEdge(BuildContext c) => Theme.of(c).colorScheme.outlineVariant;
@@ -287,9 +296,22 @@ class AppTheme {
   /// Шапка одного цвета при прокрутке. scrolledUnderElevation: 0 убирает
   /// тень, но Material 3 (Flutter 3.22+) без явного цвета шапки при прокрутке
   /// берёт surfaceContainer — шапка серела под списком (замечание 11.10.2026).
-  static ThemeData _fixedBar(ThemeData t) => t.appBarTheme.backgroundColor != null
-      ? t
-      : t.copyWith(appBarTheme: t.appBarTheme.copyWith(backgroundColor: t.colorScheme.surface));
+  ///
+  /// С 02.01.2027 (концепция «Малахит») шапка и боковое меню — фона экрана, а
+  /// не белой полосой: поиск и карточки лежат на одном холсте; название
+  /// экрана — жирным.
+  static ThemeData _fixedBar(ThemeData t) => t.copyWith(
+        appBarTheme: t.appBarTheme.copyWith(
+          backgroundColor: t.appBarTheme.backgroundColor ?? t.scaffoldBackgroundColor,
+          titleTextStyle: t.appBarTheme.titleTextStyle ??
+              // Размер — явно: у темы он появляется только вместе с языком, а
+              // шапка берёт стиль как есть (без размера вышло бы 14).
+              t.textTheme.titleLarge?.copyWith(
+                  fontSize: 22, height: 28 / 22, letterSpacing: 0, fontWeight: FontWeight.w700, color: t.colorScheme.onSurface),
+        ),
+        drawerTheme: t.drawerTheme
+            .copyWith(backgroundColor: t.drawerTheme.backgroundColor ?? t.scaffoldBackgroundColor),
+      );
 
   /// Тема с движением скорости [speed]: переходы между экранами и отклик
   /// кнопок (01.01.2027).
@@ -835,16 +857,23 @@ class AppTheme {
   /// палитра); скругление, плотность и анимация из [appearance] — да.
   static ThemeData readingTheme(double fontScale, {bool dyslexiaFont = false, Appearance appearance = Appearance.classic}) =>
       _withAppearance(
-          _readingBase(fontScale, dyslexiaFont: dyslexiaFont, colorBlind: appearance.colorBlind), appearance);
+          _readingBase(fontScale,
+              dyslexiaFont: dyslexiaFont,
+              colorBlind: appearance.colorBlind,
+              malachite: appearance.preset == ThemePreset.malachite),
+          appearance);
 
-  static ThemeData _readingBase(double fontScale, {bool dyslexiaFont = false, int colorBlind = 0}) {
-    final accent = AccentFit.keep(const Color(0xFF3F5D84), const Color(0xFFE1D9CB), dark: false, colorBlind: colorBlind);
+  /// [malachite] — при основной теме «Малахит» кнопки и ссылки тоже зелёные,
+  /// бумажный фон — тот же.
+  static ThemeData _readingBase(double fontScale,
+      {bool dyslexiaFont = false, int colorBlind = 0, bool malachite = false}) {
+    final accent = AccentFit.keep(malachite ? const Color(0xFF2A5F57) : const Color(0xFF3F5D84), const Color(0xFFE1D9CB), dark: false, colorBlind: colorBlind);
     final light = _lightBase(fontScale, dyslexiaFont: dyslexiaFont, palette: ThemePalette.light(Appearance.classic));
     final scheme = light.colorScheme.copyWith(
       primary: accent,
       onPrimary: Colors.white,
       primaryContainer: const Color(0xFFE2E1D8),
-      onPrimaryContainer: const Color(0xFF1E2C40),
+      onPrimaryContainer: malachite ? const Color(0xFF17352F) : const Color(0xFF1E2C40),
       secondary: const Color(0xFF6A5E4C),
       onSecondary: Colors.white,
       secondaryContainer: const Color(0xFFE6DBC6),

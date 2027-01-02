@@ -130,17 +130,11 @@ class AgendaView extends StatelessWidget {
     switch (it.kind) {
       case _Kind.month:
         return Container(
-          margin: const EdgeInsets.fromLTRB(Space.m, Space.m, Space.m, Space.xs),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primaryContainer.withValues(alpha: 0.45),
-            borderRadius: Radii.chipAll,
-          ),
+          padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.xs),
           child: Text(
             capitalize(DateFormat('LLLL yyyy', locale).format(it.date)),
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
-              color: theme.colorScheme.onPrimaryContainer,
             ),
           ),
         );

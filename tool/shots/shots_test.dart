@@ -364,13 +364,17 @@ Future<void> _shellShot(
   // Системная полоса снизу (жестовая, 2.7.19): приложение отступает от неё
   // само и красит её, как main.dart, — видно, сливается ли она с панелью.
   double bottomInset = 0,
+  Size size = _phone,
+  // Крупный шрифт и язык (арабский — справа налево).
+  double text = 1,
+  Locale locale = const Locale('ru'),
 }) async {
   FlutterSecureStorage.setMockInitialValues({});
-  tester.view.physicalSize = _phone * 2;
+  tester.view.physicalSize = size * 2;
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
   // Тест идёт на Linux — без этого оболочка рисует вид компьютера.
-  AppBottomBar.debugIgnoreDesktopPlatform = true;
+  AppBottomBar.debugIgnoreDesktopPlatform = debugDefaultTargetPlatformOverride == null;
   addTearDown(() => AppBottomBar.debugIgnoreDesktopPlatform = false);
   debugDisableShadows = false;
   final router = GoRouter(initialLocation: location, routes: [
@@ -396,7 +400,7 @@ Future<void> _shellShot(
     child: MaterialApp.router(
       debugShowCheckedModeBanner: false,
       theme: theme ?? AppTheme.lightTheme(1.0),
-      locale: const Locale('ru'),
+      locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -406,8 +410,8 @@ Future<void> _shellShot(
       ],
       routerConfig: router,
       builder: (context, child) {
-        final mq = MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling);
-        final zoom = UiZoom.auto(mq.size, 1.0);
+        final mq = MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(text));
+        final zoom = UiZoom.auto(mq.size, text);
         UiZoom.current = zoom;
         Widget app = UiZoomBox(zoom: zoom, child: MediaQuery(data: UiZoom.scaleData(mq, zoom), child: child!));
         if (bottomInset > 0) {
@@ -1599,6 +1603,87 @@ void main() {
             isRead: const Value(true),
           ));
     }
+  }
+
+  // «Малахит» — основной вид (02.01.2027): те же экраны, что в концепции
+  // владельца (docs/design/MALACHITE.md), — сравнивать с её картинками.
+  // Запуск: flutter test tool/shots --plain-name «малахит» --update-goldens
+  for (final (name, location, size, dark) in const [
+    ('01_inbox', '/mail', Size(412, 884), false),
+    ('05_settings', '/settings', Size(412, 884), false),
+    ('06_menu', '/mail', Size(412, 884), false),
+    ('07_schedule', '/calendar', Size(412, 884), false),
+    ('08_people', '/contacts', Size(412, 884), false),
+    ('09_day', '/my-day', Size(412, 884), true),
+    ('11_tablet', '/mail', Size(1024, 840), false),
+    ('12_desktop', '/mail', Size(1440, 940), false),
+    ('13_calendar', '/calendar', Size(1440, 940), false),
+    ('14_contacts', '/contacts', Size(1080, 860), false),
+    ('15_day', '/my-day', Size(1440, 940), true),
+  ]) {
+    testWidgets('малахит — $name', (tester) async {
+      SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 'reading_pane_asked_v1': true});
+      final prefs = await SharedPreferences.getInstance();
+      final db = (await tester.runAsync(() async {
+        final db = await _db();
+        await _letter(db);
+        await _inbox(db);
+        await _demoPim(db);
+        return db;
+      }))!;
+      final desktop = size.width == 1440;
+      if (desktop) debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      try {
+        const look = Appearance(preset: ThemePreset.malachite);
+        await _shellShot(tester, 'mal_$name', location,
+            db: db,
+            prefs: prefs,
+            size: size,
+            theme: dark ? AppTheme.darkTheme(1.0, appearance: look) : AppTheme.lightTheme(1.0, appearance: look),
+            before: switch (name) {
+              '06_menu' => (t) async => t.tap(find.text('Меню').last),
+              '12_desktop' => (t) async => t.tap(find.text('Смета по ремонту насосной станции').first),
+              _ => null,
+            });
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+      await tester.runAsync(db.close);
+    });
+  }
+
+  // «Малахит» в остальных режимах: тёмный, чёрный, «Чтение», высокий
+  // контраст, крупный шрифт, справа налево.
+  // Запуск: flutter test tool/shots --plain-name «малахит-режим» --update-goldens
+  for (final mode in const ['dark', 'amoled', 'reading', 'contrast', 'large', 'rtl']) {
+    testWidgets('малахит-режим — $mode', (tester) async {
+      SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 'reading_pane_asked_v1': true});
+      final prefs = await SharedPreferences.getInstance();
+      const look = Appearance(preset: ThemePreset.malachite);
+      final theme = switch (mode) {
+        'dark' => AppTheme.darkTheme(1.0, appearance: look),
+        'amoled' => AppTheme.amoledTheme(1.0, appearance: look),
+        'reading' => AppTheme.readingTheme(1.0, appearance: look),
+        'contrast' => AppTheme.lightTheme(1.0, highContrast: true, appearance: look),
+        _ => AppTheme.lightTheme(1.0, appearance: look),
+      };
+      for (final (name, location) in const [('inbox', '/mail'), ('schedule', '/calendar'), ('day', '/my-day')]) {
+        final db = (await tester.runAsync(() async {
+          final db = await _db();
+          await _inbox(db);
+          await _demoPim(db);
+          return db;
+        }))!;
+        await _shellShot(tester, 'malm_${mode}_$name', location,
+            db: db,
+            prefs: prefs,
+            size: const Size(412, 884),
+            theme: theme,
+            text: mode == 'large' ? 1.6 : 1,
+            locale: mode == 'rtl' ? const Locale('ar') : const Locale('ru'));
+        await tester.runAsync(db.close);
+      }
+    });
   }
 
   // Замечания владельца 02.01.2027: фон беседы и углы «Отправить» на острове —

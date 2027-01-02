@@ -71,6 +71,8 @@ import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../widgets/common/ui_zoom.dart';
 import '../../../widgets/ui/empty_state.dart';
+import '../../../widgets/ui/filter_pills.dart';
+import '../../../widgets/common/work_surface.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection, RenderMetaData;
 import '../../../widgets/common/chrome_visibility.dart';
 import 'package:flutter/services.dart' hide UndoManager;
@@ -887,6 +889,9 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
           // открывает портрет в нижней панели, под большим пальцем. Планшет и
           // компьютер (нижней панели нет) — портрет остаётся здесь.
           automaticallyImplyLeading: false,
+          // Крупное название папки и строка ящика под ним (концепция
+          // «Малахит»).
+          toolbarHeight: phone ? _phoneBarHeight : null,
           leading: AppBottomBar.inUse(context)
               ? null
               : Builder(
@@ -920,8 +925,20 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(mainAxisSize: MainAxisSize.min, children: [
-                      Flexible(child: Text(title, style: barTheme.textTheme.titleMedium, overflow: TextOverflow.ellipsis)),
+                      Flexible(
+                        child: DefaultTextStyle.merge(
+                          style: phone
+                              ? barTheme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)
+                              : barTheme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                          child: BarTitle(title),
+                        ),
+                      ),
                       const SizedBox(width: Space.s),
+                      _UnreadPill(
+                        folderId: isUnified || allAccounts ? null : _openFolderId(),
+                        accountId: account?.id,
+                        bar: barTheme,
+                      ),
                       SyncStatusDot(onTap: () => showMailCheckSheet(context)),
                     ]),
                     // Сначала — когда почта обновлялась (1.6.47: «Обновлено
@@ -933,11 +950,12 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                         final all = ref.watch(accountsProvider);
                         final shown = all.where((a) => group == null || group.accountIds.contains(a.id)).toList();
                         return MailFreshnessLine(
+                          tailFirst: true,
                           accounts: shown,
                           warnColor: fg ?? AppColors.warningText(context),
                           style: barTheme.textTheme.bodySmall?.copyWith(
                             color: AppColors.mutedOnBar(barTheme),
-                            fontSize: 11,
+                            fontSize: 12,
                           ),
                           tail: [
                             for (final (i, a) in shown.indexed) ...[
@@ -957,17 +975,36 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                       FolderLoadWatch(
                         accountId: account.id,
                         folderId: _openFolderId(),
-                        builder: (_, loading) => MailFreshnessLine(
-                          accounts: [account],
-                          loading: loading,
-                          warnColor: fg ?? AppColors.warningText(context),
-                          style: barTheme.textTheme.bodySmall?.copyWith(
-                            color: AppColors.mutedOnBar(barTheme),
-                            fontSize: 11,
-                          ),
-                          // Название ящика (2.6.1) — вместо адреса.
-                          tail: [TextSpan(text: ref.watch(accountLabelsProvider)[account.id] ?? account.email)],
-                        ),
+                        builder: (_, loading) {
+                          // Ящик: портрет, название (2.6.1), если задано, и
+                          // адрес — из какого ящика эти письма.
+                          final name = ref.watch(accountLabelsProvider)[account.id];
+                          final line = MailFreshnessLine(
+                            accounts: [account],
+                            loading: loading,
+                            tailFirst: true,
+                            warnColor: fg ?? AppColors.warningText(context),
+                            style: barTheme.textTheme.bodySmall?.copyWith(
+                              color: AppColors.mutedOnBar(barTheme),
+                              fontSize: 12,
+                            ),
+                            tail: [
+                              if (name != null)
+                                TextSpan(
+                                  text: name,
+                                  style: TextStyle(color: barTheme.colorScheme.primary, fontWeight: FontWeight.w600),
+                                ),
+                              TextSpan(text: name == null ? account.email : ' · ${account.email}'),
+                            ],
+                          );
+                          if (!phone) return line;
+                          return Row(mainAxisSize: MainAxisSize.min, children: [
+                            AccountAvatar(account: account, radius: 8, ringWidth: 1),
+                            const SizedBox(width: Space.xs + Space.xxs),
+                            Flexible(child: line),
+                            Icon(AppIcons.expand_more, size: 16, color: AppColors.mutedOnBar(barTheme)),
+                          ]);
+                        },
                       ),
                   ],
                 )),
@@ -1013,7 +1050,9 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                   ),
                 ),
               )
-            else
+            // Телефон: поле поиска — первой строкой ленты; значок — когда её
+            // прокрутили.
+            else if (!_searchInFeed(context) || _isSearching || _awayFromTop)
             IconButton(
               tooltip: _isSearching ? l10n.tr('cancel') : l10n.search,
               icon: Icon(_isSearching ? AppIcons.close : AppIcons.search),
@@ -1094,6 +1133,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
               // Ширина панели папок — разделителем (мышью и пальцем),
               // двойное нажатие — как была.
               PaneSplitter(
+                quiet: WorkSurface.on(context),
                 onDrag: (dx) => setState(() => _foldersWidth = (_dockedWidth(box.maxWidth) +
                         (Directionality.of(context) .name == 'rtl' ? -dx : dx))
                     .clamp(foldersMinWidth, foldersMaxWidth)
@@ -1110,8 +1150,9 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
             ],
             Expanded(child: Scaffold(
       key: _scaffoldKey,
-      // Лента — на белом (1.6.25): серый фон под строками делал её тусклой.
-      backgroundColor: AppColors.listFill(context),
+      // Телефон — дни белыми карточками на фоне экрана (концепция «Малахит»);
+      // широкое окно — лента на белом (1.6.25).
+      backgroundColor: CanvasCard.background(context),
       appBar: low ? null : bar,
 
       // Телефон — справа (1.6.40, решение владельца: портрет «Меню» внизу
@@ -1134,7 +1175,9 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
           ? BottomObstacle(child: _selectionBottomBar(l10n, theme))
           : null,
 
-      body: AdaptiveLayout(
+      body: WorkSurface(
+        beside: docked,
+        child: AdaptiveLayout(
         widthKey: 'mail',
         // Низкое окно (06.12.2026): шапка — только над лентой, письмо
         // справа — во всю высоту.
@@ -1166,7 +1209,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
           focusNode: _listFocus,
           child: _withBottomStrips(_withFolderLoadBar(_buildBodyKeepingPrevious(emailState, theme, l10n, settings))),
         ),
-      ),
+      )),
     )),
           ],
         );
@@ -1772,7 +1815,10 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
     }
 
     if (emailState.isLoading) {
-      return _buildSkeletonList(theme);
+      return Column(children: [
+        ?_feedHead(l10n),
+        Expanded(child: _buildSkeletonList(theme)),
+      ]);
     }
 
     if (emailState.error != null) {
@@ -1780,7 +1826,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
     }
 
     // Быстрые фильтры строкой (1.6.45) — не в поиске и не при выборе писем.
-    final quickFilters = ref.watch(quickFiltersProvider) && !_isSearching && !_selectionMode && _selectedIds.isEmpty;
+    final quickFilters = ref.watch(quickFiltersProvider) && !_isSearching;
 
     Future<void> onRefresh() async {
       unawaited(HapticFeedback.mediumImpact());
@@ -1797,8 +1843,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
         if (_isSearching) ArchiveSearchStrip(query: _searchController.text),
         if (_isSearching && emailState.searchLimited)
           FeedStrip(icon: AppIcons.info, text: l10n.tr('searchLimited'), maxLines: 3),
-        if (quickFilters) const _QuickFilterBar(),
         _buildActiveFilterBanner(l10n, quickFilters: quickFilters),
+        ?_feedHead(l10n),
         Expanded(
           child: _PinchFilter(
             onPinchIn: _pinchUnread,
@@ -1825,7 +1871,6 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
         if (_isSearching) ArchiveSearchStrip(query: _searchController.text),
         if (_isSearching && emailState.searchLimited)
           FeedStrip(icon: AppIcons.info, text: l10n.tr('searchLimited'), maxLines: 3),
-        if (quickFilters) const _QuickFilterBar(),
         _buildActiveFilterBanner(l10n, quickFilters: quickFilters),
         Expanded(
           // Сведение двух пальцев — «Непрочитанные», разведение — сброс
@@ -1844,6 +1889,62 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
         ),
       ],
     );
+  }
+
+  /// Высота шапки ленты на телефоне: крупное название и строка ящика.
+  static const _phoneBarHeight = 64.0;
+
+  /// Письма дня — карточкой на фоне экрана (концепция «Малахит», 02.01.2027);
+  /// в широком окне карточка одна на всю рабочую область ([WorkSurface]).
+  bool _inCards(BuildContext context) => CanvasCard.on(context);
+
+  /// Поле поиска — первой строкой ленты (телефон). «Исходящие» — не лента
+  /// папки, поиска по ним нет.
+  bool _searchInFeed(BuildContext context) =>
+      AppBottomBar.inUse(context) && ref.read(selectedFolderIdProvider) != kOutboxFolderId;
+
+  /// Начало ленты: поиск (телефон) и быстрые фильтры. Прокручивается вместе
+  /// с письмами — место на экране занимает только у верха ленты. null — нечего
+  /// показать.
+  Widget? _feedHead(AppLocalizations l10n) {
+    if (_isSearching) return null;
+    final search = _searchInFeed(context);
+    final filters = ref.watch(quickFiltersProvider);
+    if (!search && !filters) return null;
+    final choosing = _selectionMode || _selectedIds.isNotEmpty;
+    return IgnorePointer(
+      // При выборе писем — на месте (лента не сдвигается), но не нажимается.
+      ignoring: choosing,
+      child: Opacity(
+        opacity: choosing ? 0.4 : 1,
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (search)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.m, Space.xs, Space.m, Space.xs),
+              child: _FeedSearchField(onTap: () => setState(() => _isSearching = true)),
+            ),
+          if (filters) _QuickFilterBar(edge: _inCards(context) ? Space.m : Space.l),
+        ]),
+      ),
+    );
+  }
+
+  /// Строка ленты в карточке своего дня: первая и последняя — со скруглением.
+  Widget _inDayCard(BuildContext context, int index, Widget row) {
+    if (!_inCards(context)) return row;
+    final grouped = _cachedGrouped ?? const <dynamic>[];
+    if (index >= grouped.length || grouped[index] is String) return row;
+    return CanvasCard(
+      top: index == 0 || grouped[index - 1] is String,
+      bottom: _lastOfDay(index),
+      child: row,
+    );
+  }
+
+  /// Последнее письмо своего дня (дальше — подпись дня или конец ленты).
+  bool _lastOfDay(int index) {
+    final grouped = _cachedGrouped ?? const <dynamic>[];
+    return index + 1 >= grouped.length || grouped[index + 1] is String;
   }
 
   void _pinchUnread() {
@@ -1974,6 +2075,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
     // «↑ N новых» — только в ленте по дате (новые сверху).
     _trackNewAbove(emails, enabled: sort == MailSort.dateNewest && !laterView && !_isSearching && !_selectionMode);
 
+    final head = _feedHead(l10n);
+    final above = head == null ? 0 : 1;
     final list = ListView.builder(
       controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
@@ -1982,8 +2085,13 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
       // Под островом — не меньше его высоты (13.12.2026).
       padding: EdgeInsets.only(bottom: AppBottomBar.scrollEnd(context, 96)),
       // +1 для индикатора подгрузки снизу (или строки «дальше — поиском»)
-      itemCount: grouped.length + (emailState.hasMore || emailState.limitReached ? 1 : 0),
-      itemBuilder: (context, index) => _RowMark(index: index, marks: _rowMarks, child: _itemAt(context, index)),
+      itemCount: above + grouped.length + (emailState.hasMore || emailState.limitReached ? 1 : 0),
+      itemBuilder: (context, i) {
+        if (i < above) return head;
+        final index = i - above;
+        return _RowMark(
+            index: index, marks: _rowMarks, child: _inDayCard(context, index, _itemAt(context, index)));
+      },
     );
     return Stack(children: [
       // Открытой остаётся только одна строка (панель из двух кнопок): свайп
@@ -2086,7 +2194,11 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
 
         // Заголовок группы
         // (СЕГОДНЯ / ВЧЕРА / дни) — серой полосой, как разделы бокового меню.
-        if (item is String) return SectionBand.light(title: item);
+        if (item is String) {
+          return SectionBand.light(title: item, background: _inCards(context) ? Colors.transparent : null);
+        }
+        final inCard = _inCards(context);
+        final divider = inCard && !_lastOfDay(index);
 
         // Дата — в заголовке дня, у письма — только время (26.12.2026,
         // решение владельца). У закреплённых и при сортировке не по дате
@@ -2132,6 +2244,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                 onCancel: cancel,
                 child: EmailListTile(
                   email: item,
+                  inCard: inCard,
+                  divider: divider,
                   timeOnly: underDay,
                   showConversationIndicator: settings.groupByConversation,
                   // Метка папки нужна там, где письма из разных папок: сводные
@@ -2226,6 +2340,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                 ],
                 child: Builder(builder: (rowCtx) => EmailListTile(
               email: item,
+              inCard: inCard,
+              divider: divider,
               timeOnly: underDay,
               spokenActions: _selectionMode
                   ? const {}
@@ -4330,9 +4446,9 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
     final today = DateTime(now.year, now.month, now.day);
     final emailDate = DateTime(date.year, date.month, date.day);
 
-    if (emailDate == today) return l10n.tr('today').toUpperCase();
+    if (emailDate == today) return l10n.tr('today');
     if (emailDate == today.subtract(const Duration(days: 1))) {
-      return l10n.tr('yesterday').toUpperCase();
+      return l10n.tr('yesterday');
     }
 
     final locale = l10n.localeCode;
@@ -4340,7 +4456,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
     // Прошлый (или будущий) год — вместо дня недели год: «1 января 2017»;
     // день недели давний — бесполезен, а год без него не узнать (09.10.2026).
     if (date.year != now.year) return '$dateStr ${date.year}';
-    final dayName = DateFormat('EEEE', locale).format(date).toUpperCase();
+    final dayName = DateFormat('EEEE', locale).format(date);
     return '$dateStr · $dayName';
   }
 
@@ -4524,47 +4640,131 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
 /// фильтр, второе — сброс. Тот же [mailFilterProvider], что у шторки
 /// фильтров и сведения пальцев.
 class _QuickFilterBar extends ConsumerWidget {
-  const _QuickFilterBar();
+  /// Поля строки — как у писем под ней.
+  final double edge;
+  const _QuickFilterBar({required this.edge});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final current = ref.watch(mailFilterProvider);
     final control = ref.watch(settingsProvider.select((s) => s.mailControl));
-    final items = <(MailFilter, IconData, String)>[
-      (MailFilter.unread, AppIcons.mark_email_unread, l10n.tr('unread')),
-      (MailFilter.toMe, AppIcons.person, l10n.tr('filterToMe')),
-      (MailFilter.mentions, AppIcons.alternate_email, l10n.tr('mentionsFilter')),
-      (MailFilter.today, AppIcons.today, l10n.tr('today')),
-      (MailFilter.flagged, AppIcons.flag, l10n.tr('flagged')),
-      (MailFilter.attachments, AppIcons.attach_file, l10n.tr('withAttachments')),
-      (MailFilter.vip, AppIcons.star, 'VIP'),
-      if (control) (MailFilter.control, AppIcons.task_alt, l10n.tr('controlFilter')),
-      (MailFilter.later, AppIcons.watch_later, l10n.tr('laterFilter')),
+    final items = <FilterPillItem<MailFilter>>[
+      (value: MailFilter.none, label: l10n.tr('all')),
+      (value: MailFilter.unread, label: l10n.tr('unread')),
+      (value: MailFilter.attachments, label: l10n.tr('withAttachments')),
+      (value: MailFilter.toMe, label: l10n.tr('filterToMe')),
+      (value: MailFilter.flagged, label: l10n.tr('flagged')),
+      (value: MailFilter.today, label: l10n.tr('today')),
+      (value: MailFilter.mentions, label: l10n.tr('mentionsFilter')),
+      (value: MailFilter.vip, label: 'VIP'),
+      if (control) (value: MailFilter.control, label: l10n.tr('controlFilter')),
+      (value: MailFilter.later, label: l10n.tr('laterFilter')),
     ];
-    return SizedBox(
-      height: UiZoom.tap(context),
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        // Без полей сверху и снизу: чип рисуется как был, а нажать можно по всей
-        // высоте полосы (48).
-        padding: const EdgeInsets.symmetric(horizontal: Space.l),
-        children: [
-          for (final (f, icon, label) in items)
-            Padding(
-              padding: const EdgeInsets.only(right: Space.s),
-              child: FilterChip(
-                avatar: Icon(icon, size: 16),
-                label: Text(label),
-                selected: current == f,
-                showCheckmark: false,
-                onSelected: (_) {
-                  HapticFeedback.selectionClick();
-                  ref.read(mailFilterProvider.notifier).state = current == f ? MailFilter.none : f;
-                },
-              ),
+    // Выбранный из меню фильтр, который не виден без прокрутки, — сразу за
+    // «Все»: иначе непонятно, почему писем меньше.
+    final at = items.indexWhere((i) => i.value == current);
+    if (at > 2) items.insert(1, items.removeAt(at));
+    return FilterPills<MailFilter>(
+      items: items,
+      selected: current,
+      edge: edge,
+      // Второе нажатие на выбранный — снова все письма.
+      onSelected: (f) => ref.read(mailFilterProvider.notifier).state = f == current ? MailFilter.none : f,
+    );
+  }
+}
+
+/// Поле поиска первой строкой ленты (телефон): нажатие открывает поиск. В
+/// подписи — где искать: «В ящике Работа», «Во всех ящиках».
+class _FeedSearchField extends ConsumerWidget {
+  final VoidCallback onTap;
+  const _FeedSearchField({required this.onTap});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final many = ref.watch(accountsProvider.select((l) => l.length > 1));
+    final hint = l10n.tr('searchLetters');
+    final label = many ? '$hint · ${mailScopeLabel(ref, l10n, ref.watch(mailViewScopeProvider))}' : hint;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: theme.inputDecorationTheme.fillColor ?? theme.colorScheme.surfaceContainerHigh,
+        // Высокий контраст: край поля виден, как у других полей.
+        shape: OgnelissLook.of(context).outlined
+            ? Radii.capsuleShape.copyWith(side: BorderSide(color: theme.colorScheme.outline))
+            : Radii.capsuleShape,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: const ValueKey('mail_search_field'),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: UiZoom.tap(context)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.l),
+              child: Row(children: [
+                Icon(AppIcons.search, size: 20, color: muted),
+                const SizedBox(width: Space.m),
+                Expanded(
+                  child: Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyLarge?.copyWith(color: muted)),
+                ),
+              ]),
             ),
-        ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Непрочитанные в открытой папке — у её названия (концепция «Малахит»:
+/// «Входящие · 5»). «Вся почта» — по ящику или ящикам на экране. Ноль — без
+/// плашки.
+class _UnreadPill extends ConsumerWidget {
+  /// Открытая папка; null — «Вся почта».
+  final String? folderId;
+  final String? accountId;
+  final ThemeData bar;
+  const _UnreadPill({required this.folderId, required this.accountId, required this.bar});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final int n;
+    if (folderId != null && accountId != null) {
+      n = ref.watch(folderUnreadProvider(accountId!).select((v) => v.value?[folderId] ?? 0));
+    } else {
+      final scope = ref.watch(mailViewScopeProvider);
+      final key = [
+        for (final a in accountsOfScope(scope, ref.watch(accountsProvider), ref.watch(accountGroupsProvider)))
+          if (a.isActive || scope.accountId != null) a.id,
+      ].join(',');
+      n = ref.watch(unifiedUnreadByKeyProvider(key)).value ?? 0;
+    }
+    if (n <= 0) return const SizedBox.shrink();
+    final scheme = bar.colorScheme;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: Space.s),
+      child: Semantics(
+        label: AppLocalizations.of(context).tr('unreadCountA11y').replaceAll('{n}', '$n'),
+        excludeSemantics: true,
+        child: Container(
+          key: const ValueKey('mail_title_unread'),
+          constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+          padding: const EdgeInsets.symmetric(horizontal: Space.s),
+          alignment: Alignment.center,
+          decoration: ShapeDecoration(color: scheme.primaryContainer, shape: Radii.capsuleShape),
+          child: Text(n > 999 ? '999+' : '$n',
+              style: bar.textTheme.labelMedium?.copyWith(color: scheme.onPrimaryContainer, fontWeight: FontWeight.w700)),
+        ),
       ),
     );
   }
@@ -4733,7 +4933,7 @@ class _DetailPlaceholder extends ConsumerWidget {
     ];
     final keyStyle = theme.textTheme.labelMedium?.copyWith(color: muted, fontFeatures: const [FontFeature.tabularFigures()]);
     return ColoredBox(
-      color: theme.scaffoldBackgroundColor,
+      color: WorkSurface.on(context) ? AppColors.listFill(context) : theme.scaffoldBackgroundColor,
       child: Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(AppIcons.mail, size: 48, color: muted.withValues(alpha: 0.5)),

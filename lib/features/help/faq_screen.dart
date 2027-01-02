@@ -8,6 +8,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/ui/search_decoration.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
@@ -75,21 +76,15 @@ class _FaqScreenState extends State<FaqScreen> {
           TextField(
             controller: _search,
             textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: l10n.tr('faqSearchHint'),
-              prefixIcon: const Icon(AppIcons.search),
-              suffixIcon: _q.isEmpty
+            decoration: searchDecoration(
+              context,
+              hint: l10n.tr('faqSearchHint'),
+              onClear: _q.isEmpty
                   ? null
-                  : IconButton(
-                      tooltip: l10n.tr('clear'),
-                      icon: const Icon(AppIcons.clear),
-                      onPressed: () => setState(() {
+                  : () => setState(() {
                         _search.clear();
                         _q = '';
                       }),
-                    ),
-              filled: true,
-              border: OutlineInputBorder(borderRadius: Radii.cardAll, borderSide: BorderSide.none),
             ),
             onChanged: (v) => setState(() => _q = v.trim().toLowerCase()),
           ),

@@ -27,6 +27,7 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' hide Column;
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/common/work_surface.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -331,7 +332,7 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
     final data = ref.watch(_myDayProvider);
     final now = DateTime.now();
     final title = DateFormat('EEEE, d MMMM', l10n.localeCode).format(now);
-    return Scaffold(
+    return DayGlow(child: Scaffold(
       // Ящики кружками у нижней панели (2.7.4): новые письма — числом.
       bottomNavigationBar: const BottomObstacle(child: AccountsStrip()),
       appBar: TextScaleCapBar(child: AppBar(
@@ -374,7 +375,7 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
           data: (d) => _timeline ? _timelineBody(context, d, now, l10n) : _boardBody(context, d, now, l10n),
         ),
       ),
-    );
+    ));
   }
 
   // ── «Сейчас» ──
@@ -408,7 +409,9 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
       margin: const EdgeInsets.only(top: Space.s, bottom: Space.xs),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: theme.colorScheme.primary.withValues(alpha: 0.07),
+        color: theme.brightness == Brightness.dark
+            ? AppColors.cardFill(context).withValues(alpha: 0.6)
+            : AppColors.cardFill(context),
         borderRadius: Radii.cardAll,
       ),
       // Рисунок погоды фоном (2.7.5): солнце, облака, туман, капли, снег.

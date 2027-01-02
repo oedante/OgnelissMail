@@ -251,7 +251,7 @@ void main() {
       final db = (await tester.runAsync(_db))!;
       await _pumpList(tester, db, await _prefs());
       // Нажатие на полосу даты (не письмо) — фокус ленте.
-      await tester.tap(find.text('СЕГОДНЯ'), kind: PointerDeviceKind.mouse);
+      await tester.tap(find.text('Сегодня'), kind: PointerDeviceKind.mouse);
       await tester.pump();
       await _keys(tester, LogicalKeyboardKey.keyA, control: true);
       expect(_checked(tester), hasLength(_n));

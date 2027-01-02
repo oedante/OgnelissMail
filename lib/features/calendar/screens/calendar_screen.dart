@@ -20,6 +20,7 @@ import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/work_surface.dart';
 import '../../../widgets/navigation/app_bottom_bar.dart';
 import '../../../services/accounts/account_labels.dart' show AccountLabels;
 import '../../../services/mail/account_services.dart';
@@ -57,6 +58,7 @@ import '../widgets/agenda_view.dart';
 import '../widgets/event_tile.dart';
 import '../widgets/month_grid_view.dart';
 import '../widgets/time_grid_view.dart';
+import '../widgets/week_strip.dart';
 import '../widgets/today_pill.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/calendar_day_icon.dart';
@@ -373,7 +375,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       )),
       // Сетка дня/недели/месяца — ячейки фиксированного размера: при крупном
       // системном шрифте подписи в них растут умеренно (повестка — полностью).
-      body: LayoutBuilder(builder: (context, c) {
+      body: WorkSurface(beside: true, child: LayoutBuilder(builder: (context, c) {
         _bodyWidth = c.maxWidth;
         final inner = view == CalendarDefaultView.agenda
             ? _body(view, mod, ru, now, l10n)
@@ -395,6 +397,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           _AccountChips(l10n: l10n),
           // Приглашения без ответа — на любой день (1.6.33).
           _PendingInvitesBar(l10n: l10n),
+          // Телефон: неделя над повесткой (концепция «Малахит», 02.01.2027).
+          if (view == CalendarDefaultView.agenda && AppBottomBar.inUse(context)) _weekStrip(mod, now, l10n),
           Expanded(
             child: Stack(children: [
               Positioned.fill(child: inner),
@@ -420,14 +424,14 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         if (pane == null && c.maxWidth >= _upcomingMin) {
           return Row(children: [
             Expanded(child: grid),
-            VerticalDivider(width: 1, thickness: 1, color: theme.dividerColor),
+            VerticalDivider(width: 1, thickness: 1, color: theme.colorScheme.outlineVariant),
             SizedBox(width: 300, child: _upcoming(ru, now, l10n)),
           ]);
         }
         if (pane == null || c.maxWidth < Breakpoints.tablet) return grid;
         return Row(children: [
           Expanded(child: grid),
-          VerticalDivider(width: 1, thickness: 1, color: theme.dividerColor),
+          VerticalDivider(width: 1, thickness: 1, color: theme.colorScheme.outlineVariant),
           SizedBox(
             width: (c.maxWidth * 0.4).clamp(340.0, 460.0),
             child: EventDetailsScreen(
@@ -438,7 +442,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             ),
           ),
         ]);
-      }),
+      })),
       // На телефоне «Создать встречу» — в центре нижней панели.
       floatingActionButton: AppBottomBar.inUse(context) ? null : AppFab(
         tooltip: l10n.tr('createMeeting'),
@@ -488,6 +492,29 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         );
     }
   }
+
+  /// Неделя над «Расписанием»: нажатие — повестка с этого дня.
+  Widget _weekStrip(ModuleSettings mod, DateTime now, AppLocalizations l10n) => WeekStrip(
+        selected: _selectedDay ?? _agendaFrom,
+        now: now,
+        weekStartDay: mod.weekStartDay,
+        locale: l10n.localeCode,
+        onPick: (d) {
+          _jumpTo(d);
+          if (_agendaScroll.hasClients) _agendaScroll.jumpTo(0);
+        },
+        withBusyDays: (start, build) => Consumer(builder: (context, ref, _) {
+          final to = DateTime(start.year, start.month, start.day + 7);
+          final events =
+              ref.watch(calendarEventsProvider((from: start, to: to))).value ?? const <CalendarEvent>[];
+          return build({
+            for (var i = 0; i < 7; i++)
+              if (DateTime(start.year, start.month, start.day + i) case final d
+                  when CalendarViewUtils.eventCountForDay(events, d) > 0)
+                d.day,
+          });
+        }),
+      );
 
   // ── Расписание ──
   Widget _agenda(bool ru, DateTime now) {
@@ -731,7 +758,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               ? l10n.tr('tomorrow')
               : capitalize(DateFormat('EEEE, d MMMM', locale).format(d));
       children.add(Padding(
-        padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.xs),
+        padding: const EdgeInsets.fromLTRB(Space.s, Space.m, Space.s, Space.xs),
         child: Text(label,
             style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
       ));
@@ -749,7 +776,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     }
     return ListView(
       key: const ValueKey('calendar_upcoming'),
-      padding: const EdgeInsets.only(bottom: 96),
+      padding: const EdgeInsets.fromLTRB(Space.s, 0, Space.s, 96),
       children: children,
     );
   }

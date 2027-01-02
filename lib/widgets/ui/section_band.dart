@@ -43,9 +43,11 @@ class SectionBand extends StatelessWidget {
     // «Воздушный» вид (1.8.0, как Ogneliss Dialer): подпись раздела синим,
     // обычным регистром, без полосы. Полосы — только в высоком контрасте.
     if (!OgnelissLook.of(context).outlined) {
-      final style = theme.textTheme.titleSmall?.copyWith(
-        color: color ?? theme.colorScheme.primary,
-        fontWeight: FontWeight.w500,
+      // Подпись дня — спокойная, приглушённая; раздела — цвета текста, крупнее
+      // и жирнее (концепция «Малахит»: цвет темы — у выбранного и у действий).
+      final style = (light ? theme.textTheme.labelLarge : theme.textTheme.titleSmall)?.copyWith(
+        color: color ?? (light ? theme.colorScheme.onSurfaceVariant : theme.colorScheme.onSurface),
+        fontWeight: FontWeight.w600,
       );
       final caption = Semantics(
         header: true,
@@ -62,7 +64,8 @@ class SectionBand extends StatelessWidget {
         ),
       );
       // На ленте подпись лежит на её фоне (при закреплении поверх строк).
-      return ColoredBox(color: light ? AppColors.listFill(context) : (background ?? Colors.transparent), child: caption);
+      return ColoredBox(
+          color: background ?? (light ? AppColors.listFill(context) : Colors.transparent), child: caption);
     }
     if (light) {
       final style = theme.textTheme.labelSmall?.copyWith(

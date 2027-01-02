@@ -15,6 +15,8 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import '../../../core/utils/category_colors.dart';
+import '../../../core/theme/ogneliss_look.dart';
 import '../../../widgets/common/quick_long_press.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
@@ -306,12 +308,26 @@ class _TimeGridViewState extends State<TimeGridView> {
     );
   }
 
+  /// Заливка и текст события: светлая пастель цвета календаря и тёмный текст
+  /// (концепция «Малахит», 02.01.2027: насыщенные плашки спорили с выбранным
+  /// днём и кнопками). Высокий контраст — сам цвет.
+  ({Color fill, Color text}) _tone(ThemeData theme, Color c, {bool outlined = false, bool past = false}) {
+    final scheme = theme.colorScheme;
+    if (OgnelissLook.of(context).outlined && !outlined) return (fill: c, text: onColor(c));
+    final dark = theme.brightness == Brightness.dark;
+    final a = outlined ? 0.06 : (dark ? 0.34 : 0.2);
+    final fill = Color.alphaBlend(c.withValues(alpha: past ? a * 0.5 : a), scheme.surface);
+    final ink = Color.lerp(CategoryColors.ink(c, dark: dark), scheme.onSurface, 0.6)!;
+    return (fill: fill, text: past ? scheme.onSurfaceVariant : ink);
+  }
+
   Widget _allDayChip(ThemeData theme, CalendarEvent e) {
     final c = eventColor(e, widget.accountColors);
+    final tone = _tone(theme, c);
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Material(
-        color: c,
+        color: tone.fill,
         borderRadius: Radii.tinyAll,
         child: QuickLongPress(
           onLongPress: widget.onEventLongPress == null ? null : () => widget.onEventLongPress!(e),
@@ -325,7 +341,7 @@ class _TimeGridViewState extends State<TimeGridView> {
               e.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, color: onColor(c), fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: 11, color: tone.text, fontWeight: FontWeight.w600),
             ),
           ),
         )),
@@ -383,8 +399,8 @@ class _TimeGridViewState extends State<TimeGridView> {
                   painter: _GridPainter(
                     scale: scale,
                     fold: theme.dividerColor.withValues(alpha: 0.06),
-                    line: theme.dividerColor.withValues(alpha: 0.35),
-                    halfLine: theme.dividerColor.withValues(alpha: 0.15),
+                    line: theme.colorScheme.outlineVariant,
+                    halfLine: theme.colorScheme.outlineVariant.withValues(alpha: 0.45),
                     shade: weekend || isToday
                         ? theme.colorScheme.primary.withValues(alpha: isToday ? 0.04 : 0.02)
                         : null,
@@ -413,10 +429,9 @@ class _TimeGridViewState extends State<TimeGridView> {
     // Задачи и письма со сроком — контуром, встречи — заливкой: с первого
     // взгляда видно, где встреча, а где дело (замечание 10.10.2026).
     final outlined = isTodoItem(e) || isInviteItem(e);
-    final bg = outlined
-        ? Color.alphaBlend(c.withValues(alpha: past ? 0.08 : 0.16), theme.colorScheme.surface)
-        : (past ? Color.alphaBlend(theme.colorScheme.surface.withValues(alpha: 0.45), c) : c);
-    final fg = outlined ? theme.colorScheme.onSurface : onColor(bg);
+    final tone = _tone(theme, c, outlined: outlined, past: past);
+    final bg = tone.fill;
+    final fg = tone.text;
     final tentative = e.showAs == 1;
     final time = ClockFormat.time(AppDateFormat.localeOf(context)).format(e.startTime.toLocal());
     final icon = isTaskItem(e)
@@ -437,8 +452,8 @@ class _TimeGridViewState extends State<TimeGridView> {
       child: Material(
         color: bg,
         shape: RoundedRectangleBorder(
-          borderRadius: Radii.tinyAll,
-          side: outlined ? BorderSide(color: c, width: 1.2) : BorderSide.none,
+          borderRadius: Radii.smallAll,
+          side: outlined || tentative ? BorderSide(color: c, width: 1.2) : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,
         child: QuickLongPress(
@@ -447,11 +462,10 @@ class _TimeGridViewState extends State<TimeGridView> {
           child: InkWell(
           onTap: () => widget.onEventTap(e),
           child: Container(
-            decoration: tentative
-                ? BoxDecoration(
-                    border: Border(left: BorderSide(color: fg.withValues(alpha: 0.7), width: 3)),
-                  )
-                : null,
+            // Полоса цвета календаря; под вопросом — только контур.
+            decoration: outlined || tentative
+                ? null
+                : BoxDecoration(border: Border(left: BorderSide(color: past ? c.withValues(alpha: 0.5) : c, width: 3))),
             padding: const EdgeInsets.fromLTRB(5, 2, Space.xs, 2),
             child: LayoutBuilder(builder: (context, b) {
               // Со шрифтом телефона: при крупном две строки не влезали.

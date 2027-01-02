@@ -10,6 +10,7 @@ import '../../../core/theme/app_icons.dart';
 
 import 'package:drift/drift.dart' show Variable;
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/ui/search_decoration.dart';
 import '../../../widgets/common/app_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -342,9 +343,7 @@ class _PeoplePickerState extends ConsumerState<_PeoplePicker> {
               keyboardType: TextInputType.emailAddress,
               autocorrect: false,
               enableSuggestions: false,
-              decoration: InputDecoration(
-                prefixIcon: const Icon(AppIcons.search),
-                hintText: l10n.tr('attendeeEmailHint'),
+              decoration: searchDecoration(context, hint: l10n.tr('attendeeEmailHint')).copyWith(
                 suffixIcon: _searching
                     ? const Padding(
                         padding: EdgeInsets.all(Space.m),

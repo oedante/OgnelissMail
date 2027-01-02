@@ -52,6 +52,7 @@ const kSettingsKeywords = <String, String>{
   'mailListSettings': 'лента, входящие, письма, вид списка, inbox, message list, feed',
   'startScreen': 'главная, при запуске, первая страница, мой день, home, startup, first page',
   'startupFolder': 'при запуске, входящие, папка, вся почта, startup, inbox, default folder',
+  'feedSearch': 'строка поиска, найти письмо, лупа, search bar, find',
   'quickFilters': 'непрочитанные, с флагом, сегодня, фильтр, unread, flagged, today',
   'threading': 'цепочки, беседы, переписка, объединять, сгруппировать, conversations, threads, group',
   'feedFolderNames': 'папка в списке, подпись папки, folder label',

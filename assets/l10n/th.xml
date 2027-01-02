@@ -4795,4 +4795,6 @@
     <string name="myDayLetters">อีเมลและงานมอบหมาย</string>
     <string name="myDayPrevDay">วันก่อนหน้า</string>
     <string name="myDayNextDay">วันถัดไป</string>
+    <string name="feedSearch">การค้นหาเหนือรายการ</string>
+    <string name="feedSearchDesc">บนโทรศัพท์เป็นช่องในแถวแรก หากปิดไว้ การค้นหาจะอยู่ในเมนู ⋮</string>
 </resources>

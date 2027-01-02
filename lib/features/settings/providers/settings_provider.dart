@@ -243,7 +243,7 @@ class AppSettings {
     this.themeMode = ThemeMode.system,
     this.amoled = false,
     this.reading = false,
-    this.dynamicColor = true,
+    this.dynamicColor = false,
     this.allowRotation = false,
     this.warmPage = false,
     this.mailControl = true,
@@ -583,7 +583,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       themeMode: ThemeMode.values[(_p.getInt(_K.themeMode) ?? 0).clamp(0, 2)],
       amoled: _p.getBool(_K.amoled) ?? false,
       reading: _p.getBool(_K.reading) ?? false,
-      dynamicColor: _p.getBool(_K.dynamicColor) ?? true,
+      // По умолчанию — «Малахит» (03.01.2027, просьба владельца): цвета от обоев
+      // (Android 12+) его перекрывали. Кто включал их сам — останутся.
+      dynamicColor: _p.getBool(_K.dynamicColor) ?? false,
       allowRotation: _p.getBool(_K.allowRotation) ?? false,
       warmPage: _p.getBool(_K.warmPage) ?? false,
       mailControl: _p.getBool(_K.mailControl) ?? true,

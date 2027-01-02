@@ -4822,4 +4822,6 @@
     <string name="myDayLetters">Mail and assignments</string>
     <string name="myDayPrevDay">Previous day</string>
     <string name="myDayNextDay">Next day</string>
+    <string name="feedSearch">Search above the list</string>
+    <string name="feedSearchDesc">On a phone, a field in the first row. Without it, search is in the ⋮ menu</string>
 </resources>

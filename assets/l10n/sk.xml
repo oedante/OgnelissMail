@@ -4855,4 +4855,6 @@
     <string name="myDayLetters">E-maily a úlohy</string>
     <string name="myDayPrevDay">Predchádzajúci deň</string>
     <string name="myDayNextDay">Nasledujúci deň</string>
+    <string name="feedSearch">Vyhľadávanie nad zoznamom</string>
+    <string name="feedSearchDesc">V telefóne pole v prvom riadku. Bez neho je vyhľadávanie v ponuke ⋮</string>
 </resources>

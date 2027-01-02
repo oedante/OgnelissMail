@@ -436,15 +436,16 @@ final phoneBarProvider = NotifierProvider<PhoneBarNotifier, List<BarItem>>(Phone
 
 /// Быстрые фильтры строкой над лентой (1.6.45, из плана интерфейса 05.10:
 /// «фильтры — чипами над списком»): «Непрочитанные», «Мне лично», «Сегодня»…
-/// одним нажатием, без шторки фильтров. Включаются в «Настройки → Почта»;
-/// по умолчанию выключены — лента остаётся спокойной.
+/// одним нажатием, без шторки фильтров. Включаются в «Настройки → Список
+/// писем»; по умолчанию выключены — лента остаётся спокойной, фильтр есть в
+/// меню «⋮» (телефон) и в шапке (широкое окно).
 class QuickFiltersNotifier extends Notifier<bool> {
   static const _k = 'mail_quick_filters';
 
   @override
-  // Включены по умолчанию с концепции «Малахит» (02.01.2027); кто выключал —
-  // так и останется.
-  bool build() => ref.read(sharedPrefsProvider).getBool(_k) ?? true;
+  // Снова выключены по умолчанию (03.01.2027, просьба владельца: «не хочется,
+  // чтобы они всё время занимали место в ленте»); кто включал сам — останутся.
+  bool build() => ref.read(sharedPrefsProvider).getBool(_k) ?? false;
 
   Future<void> set(bool on) async {
     state = on;
@@ -453,6 +454,23 @@ class QuickFiltersNotifier extends Notifier<bool> {
 }
 
 final quickFiltersProvider = NotifierProvider<QuickFiltersNotifier, bool>(QuickFiltersNotifier.new);
+
+/// Поле поиска первой строкой ленты на телефоне (03.01.2027, просьба
+/// владельца — настраиваемое, как быстрые фильтры). По умолчанию выключено:
+/// поиск — в меню «⋮». В широком окне поле поиска стоит в шапке всегда.
+class FeedSearchNotifier extends Notifier<bool> {
+  static const _k = 'mail_feed_search';
+
+  @override
+  bool build() => ref.read(sharedPrefsProvider).getBool(_k) ?? false;
+
+  Future<void> set(bool on) async {
+    state = on;
+    await ref.read(sharedPrefsProvider).setBool(_k, on);
+  }
+}
+
+final feedSearchProvider = NotifierProvider<FeedSearchNotifier, bool>(FeedSearchNotifier.new);
 
 /// Строка «Ответить…» внизу письма (1.6.49, как поле ввода в Telegram) —
 /// по умолчанию включена.

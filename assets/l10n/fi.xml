@@ -4822,4 +4822,6 @@
     <string name="myDayLetters">Viestit ja toimeksiannot</string>
     <string name="myDayPrevDay">Edellinen päivä</string>
     <string name="myDayNextDay">Seuraava päivä</string>
+    <string name="feedSearch">Haku luettelon yläpuolella</string>
+    <string name="feedSearchDesc">Puhelimessa kenttä ensimmäisellä rivillä. Ilman sitä haku on ⋮-valikossa</string>
 </resources>

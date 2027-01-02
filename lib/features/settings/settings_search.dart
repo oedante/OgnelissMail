@@ -101,6 +101,7 @@ const _entries = <_Entry>[
   _Entry('mailListSettings', 'sectionMail', AppIcons.view_agenda, '/settings/mail'),
   _Entry('startScreen', 'mailListSettings', AppIcons.home, '/settings/mail'),
   _Entry('startupFolder', 'mailListSettings', AppIcons.start, '/settings/mail'),
+  _Entry('feedSearch', 'mailListSettings', AppIcons.search, '/settings/mail', mobileOnly: true),
   _Entry('quickFilters', 'mailListSettings', AppIcons.filter_list, '/settings/mail'),
   _Entry('threading', 'mailListSettings', AppIcons.forum, '/settings/mail'),
   _Entry('previewLinesList', 'mailListSettings', AppIcons.notes, '/settings/mail'),

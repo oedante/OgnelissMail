@@ -4795,4 +4795,6 @@
     <string name="myDayLetters">Thư và việc giao</string>
     <string name="myDayPrevDay">Ngày trước</string>
     <string name="myDayNextDay">Ngày sau</string>
+    <string name="feedSearch">Tìm kiếm phía trên danh sách</string>
+    <string name="feedSearchDesc">Trên điện thoại là ô ở dòng đầu tiên. Khi tắt, tìm kiếm nằm trong menu ⋮</string>
 </resources>

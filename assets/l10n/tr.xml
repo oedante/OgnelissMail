@@ -4816,4 +4816,6 @@
     <string name="myDayLetters">E-postalar ve görevlendirmeler</string>
     <string name="myDayPrevDay">Önceki gün</string>
     <string name="myDayNextDay">Sonraki gün</string>
+    <string name="feedSearch">Liste üstünde arama</string>
+    <string name="feedSearchDesc">Telefonda ilk satırda bir alan. Kapalıyken arama ⋮ menüsündedir</string>
 </resources>

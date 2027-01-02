@@ -4795,4 +4795,6 @@
     <string name="myDayLetters">Email dan penugasan</string>
     <string name="myDayPrevDay">Hari sebelumnya</string>
     <string name="myDayNextDay">Hari berikutnya</string>
+    <string name="feedSearch">Pencarian di atas daftar</string>
+    <string name="feedSearchDesc">Di ponsel berupa kolom di baris pertama. Tanpanya, pencarian ada di menu ⋮</string>
 </resources>

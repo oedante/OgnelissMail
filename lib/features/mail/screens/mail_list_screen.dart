@@ -12,7 +12,8 @@ import '../widgets/background_hint_strip.dart';
 import '../widgets/sender_actions_sheet.dart';
 import '../widgets/first_load_strip.dart';
 import '../../../core/utils/text_safe.dart';
-import '../providers/drawer_prefs.dart' show drawerPinnedProvider, menuOnRightProvider, quickFiltersProvider, mailSwipePagerProvider;
+import '../providers/drawer_prefs.dart'
+    show drawerPinnedProvider, feedSearchProvider, menuOnRightProvider, quickFiltersProvider, mailSwipePagerProvider;
 import '../providers/peek_buttons.dart';
 import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
 import '../providers/startup_folder.dart';
@@ -1051,9 +1052,10 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                   ),
                 ),
               )
-            // Телефон: поле поиска — первой строкой ленты; значок — когда её
-            // прокрутили.
-            else if (!_searchInFeed(context) || _isSearching || _awayFromTop)
+            // Телефон (03.01.2027, просьба владельца): поиск и фильтр — в меню
+            // «⋮», места в ленте и шапке не занимают. Поле над лентой включено
+            // в настройках — значок появляется, когда его прокрутили.
+            else if (!phone || _isSearching || (_searchInFeed(context) && _awayFromTop))
             IconButton(
               tooltip: _isSearching ? l10n.tr('cancel') : l10n.search,
               icon: Icon(_isSearching ? AppIcons.close : AppIcons.search),
@@ -1069,15 +1071,31 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                 });
               },
             ),
-            Builder(
-              builder: (button) => IconButton(
-                tooltip: l10n.tr('filter'),
-                icon: const Icon(AppIcons.filter_list),
-                onPressed: () => unawaited(_showFilterMenu(button, l10n)),
+            if (!phone)
+              Builder(
+                builder: (button) => IconButton(
+                  tooltip: l10n.tr('filter'),
+                  icon: const Icon(AppIcons.filter_list),
+                  onPressed: () => unawaited(_showFilterMenu(button, l10n)),
+                ),
               ),
-            ),
-            AppMenuButton<String>(
+            Builder(
+              builder: (button) => AppMenuButton<String>(
               itemBuilder: (ctx) => [
+                // «Исходящие» — не лента папки: искать и отбирать в них нечего.
+                if (phone && ref.read(selectedFolderIdProvider) != kOutboxFolderId) ...[
+                  if (!_isSearching) AppMenuEntry(value: 'search', icon: AppIcons.search, label: l10n.search),
+                  AppMenuEntry(
+                    value: 'filter',
+                    icon: AppIcons.filter_list,
+                    label: l10n.tr('filter'),
+                    // Что включено сейчас.
+                    subtitle: switch (_filterParts(l10n, ref.read(mailFilterProvider), ref.read(tagFilterProvider))) {
+                      [] => null,
+                      final parts => parts.join(', '),
+                    },
+                  ),
+                ],
                 AppMenuEntry(value: 'sort', icon: AppIcons.sort, label: l10n.tr('sortBy')),
                 AppMenuEntry(value: 'select_all', icon: AppIcons.select_all, label: l10n.tr('selectAll')),
                 // «Область чтения» (1.12.x) — на планшете и компьютере, как
@@ -1118,7 +1136,11 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                 AppMenuEntry(value: 'refresh', icon: AppIcons.sync, label: l10n.tr('sync')),
                 AppMenuEntry(value: 'mail_check', icon: AppIcons.history, label: l10n.tr('mailCheckTitle')),
               ],
-              onSelected: (value) => _handleMenuAction(value, l10n),
+              // Карточка фильтра — от той же кнопки «⋮».
+              onSelected: (value) => value == 'filter' && button.mounted
+                  ? unawaited(_showFilterMenu(button, l10n))
+                  : _handleMenuAction(value, l10n),
+              ),
             ),
           ],
         ));
@@ -1899,10 +1921,12 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
   /// в широком окне карточка одна на всю рабочую область ([WorkSurface]).
   bool _inCards(BuildContext context) => CanvasCard.on(context);
 
-  /// Поле поиска — первой строкой ленты (телефон). «Исходящие» — не лента
-  /// папки, поиска по ним нет.
+  /// Поле поиска — первой строкой ленты: телефон, включено в «Настройки →
+  /// Список писем». «Исходящие» — не лента папки, поиска по ним нет.
   bool _searchInFeed(BuildContext context) =>
-      AppBottomBar.inUse(context) && ref.read(selectedFolderIdProvider) != kOutboxFolderId;
+      ref.watch(feedSearchProvider) &&
+      AppBottomBar.inUse(context) &&
+      ref.read(selectedFolderIdProvider) != kOutboxFolderId;
 
   /// Начало ленты: поиск (телефон) и быстрые фильтры. Прокручивается вместе
   /// с письмами — место на экране занимает только у верха ленты. null — нечего
@@ -4205,6 +4229,9 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
 
   void _handleMenuAction(String action, AppLocalizations l10n) {
     switch (action) {
+      case 'search':
+        setState(() => _isSearching = true);
+        break;
       case 'smart_folder':
         unawaited(_smartFolderFromView(l10n));
         break;

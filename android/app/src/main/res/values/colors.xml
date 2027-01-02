@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Фон адаптивной иконки (как adaptive_icon_background в pubspec.yaml). -->
-    <color name="ic_launcher_background">#085C54</color>
+    <color name="ic_launcher_background">#114843</color>
     <!-- Фон заставки запуска (знак с лисой). -->
     <color name="splash_background">#FFFFFF</color>
     <!-- Выделение текста: спокойный синий (как AppTheme.selectionBlueLight). -->
     <color name="selection_accent">#2F6DB5</color>
     <color name="selection_highlight">#472F6DB5</color>
     <!-- Быстрые действия значка: цвет знака приложения (малахит) и белый значок. -->
-    <color name="shortcut_background">#085C54</color>
+    <color name="shortcut_background">#114843</color>
     <color name="shortcut_glyph">#FFFFFF</color>
     <!-- Виджеты на рабочем столе: фон и карточки — нейтральные, как в
          приложении (02.01.2027). Чисто белый фон выделялся на рабочем столе

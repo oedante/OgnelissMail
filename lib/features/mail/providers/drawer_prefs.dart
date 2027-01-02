@@ -443,7 +443,7 @@ class QuickFiltersNotifier extends Notifier<bool> {
   static const _k = 'mail_quick_filters';
 
   @override
-  // Снова выключены по умолчанию (03.01.2027, просьба владельца: «не хочется,
+  // Снова выключены по умолчанию (02.01.2027, просьба владельца: «не хочется,
   // чтобы они всё время занимали место в ленте»); кто включал сам — останутся.
   bool build() => ref.read(sharedPrefsProvider).getBool(_k) ?? false;
 
@@ -455,7 +455,7 @@ class QuickFiltersNotifier extends Notifier<bool> {
 
 final quickFiltersProvider = NotifierProvider<QuickFiltersNotifier, bool>(QuickFiltersNotifier.new);
 
-/// Поле поиска первой строкой ленты на телефоне (03.01.2027, просьба
+/// Поле поиска первой строкой ленты на телефоне (02.01.2027, просьба
 /// владельца — настраиваемое, как быстрые фильтры). По умолчанию выключено:
 /// поиск — в меню «⋮». В широком окне поле поиска стоит в шапке всегда.
 class FeedSearchNotifier extends Notifier<bool> {

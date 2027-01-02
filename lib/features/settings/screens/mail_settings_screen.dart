@@ -250,7 +250,7 @@ class MailSettingsScreen extends ConsumerWidget {
               subtitle: _startupLabel(ref.watch(startupFolderProvider), l10n),
               onTap: () => _pickStartup(context, ref, l10n),
             ),
-            // Поле поиска над лентой (03.01.2027) — на телефоне; на
+            // Поле поиска над лентой (02.01.2027) — на телефоне; на
             // компьютере оно в шапке всегда.
             if (!AppBottomBar.desktopPlatform)
               SettingsSwitchItem(

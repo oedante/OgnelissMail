@@ -17,7 +17,7 @@ void main() {
     final s = (await _notifier()).state;
     expect(s.themePreset, ThemePreset.malachite);
     expect(s.accentColor, isNull);
-    // Цвета от обоев (Android 12+) не перекрывают «Малахит» (03.01.2027);
+    // Цвета от обоев (Android 12+) не перекрывают «Малахит» (02.01.2027);
     // включённые человеком остаются.
     expect(s.dynamicColor, isFalse);
     expect((await _notifier({'s_dynamic_color': true})).state.dynamicColor, isTrue);

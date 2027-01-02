@@ -103,7 +103,7 @@ void main() {
     final prefs = await prefsOf();
     final db = (await t.runAsync(() => seed(accounts: 3, unread: const [2, 1, 1])))!;
     await pumpShell(t, db: db, prefs: prefs, size: const Size(390, 844));
-    // Поиск — в меню «⋮» (03.01.2027).
+    // Поиск — в меню «⋮» (02.01.2027).
     await t.tap(find.byIcon(AppIcons.more_vert).hitTestable().first);
     await settle(t);
     await t.tap(find.text('Поиск').hitTestable());

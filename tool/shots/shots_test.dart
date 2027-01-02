@@ -1831,7 +1831,7 @@ void main() {
           db: db, prefs: prefs, size: const Size(412, 884), theme: theme);
       await tester.runAsync(db.close);
       db = await data();
-      // Меню ленты: поиск и фильтр — в нём (03.01.2027).
+      // Меню ленты: поиск и фильтр — в нём (02.01.2027).
       await _shellShot(tester, 'mal_${t}_menu', '/mail',
           db: db, prefs: prefs, size: const Size(412, 884), theme: theme, before: (t) async {
         await t.tap(find.byIcon(AppIcons.more_vert).first);

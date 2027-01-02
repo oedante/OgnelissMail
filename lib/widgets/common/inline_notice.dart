@@ -105,7 +105,8 @@ void showInlineNotice(String text, {String? log, String? actionLabel, VoidCallba
 void copyText(String text, String notice) {
   Clipboard.setData(ClipboardData(text: text)).ignore();
   HapticFeedback.selectionClick().ignore();
-  showInlineNotice(notice, duration: const Duration(seconds: 2));
+  // В журнал — без самого текста: в нём бывает путь с именем пользователя.
+  showInlineNotice(notice, log: 'скопировано', duration: const Duration(seconds: 2));
 }
 
 void hideInlineError() {

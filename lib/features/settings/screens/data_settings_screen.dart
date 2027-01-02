@@ -10,9 +10,12 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../services/security/remote_wipe_service.dart';
 import '../../../widgets/common/readable_width.dart';
 import '../../../widgets/common/text_scale_cap.dart';
+import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../widgets/ui/settings_group.dart';
+import '../providers/settings_provider.dart';
 
 class DataSettingsScreen extends ConsumerWidget {
   const DataSettingsScreen({super.key});
@@ -21,7 +24,7 @@ class DataSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('sectionStorageData')))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('setData')))),
       body: ReadableWidth(
         maxWidth: 720,
         child: ListView(
@@ -53,9 +56,32 @@ class DataSettingsScreen extends ConsumerWidget {
                 onTap: () => context.push('/settings/storage'),
               ),
             ]),
+            // Необратимое — красным и отдельно (с подтверждением); было в «Для
+            // опытных».
+            const SizedBox(height: Space.l),
+            SettingsGroup(children: [
+              SettingsItem(
+                key: const ValueKey('data_reset'),
+                icon: AppIcons.delete_forever,
+                title: l10n.tr('resetApp'),
+                color: Theme.of(context).colorScheme.error,
+                onTap: () => _reset(context, ref, l10n),
+              ),
+            ]),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _reset(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+    final ok = await confirmDestructive(context,
+        title: l10n.tr('resetApp'), message: l10n.tr('wipeWarning'), action: l10n.tr('resetApp'));
+    if (!ok || !context.mounted) return;
+    // Полная очистка всех данных (как remote wipe) + сброс настроек
+    final settings = ref.read(settingsProvider.notifier);
+    await ref.read(remoteWipeProvider).wipeAll();
+    await settings.resetAll();
+    if (context.mounted) context.go('/login');
   }
 }

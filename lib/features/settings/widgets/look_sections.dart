@@ -9,9 +9,12 @@ import 'dart:async' show unawaited;
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/appearance.dart' show ListDensity;
+import '../../../l10n/languages.g.dart' show kAppLanguages;
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart' show AppColors;
 import '../../../core/theme/tokens.dart';
@@ -23,16 +26,112 @@ import '../../../widgets/common/ui_zoom.dart';
 import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
 import '../../../widgets/ui/app_radio_tile.dart';
 import '../../../widgets/ui/settings_group.dart';
-import '../../mail/providers/drawer_prefs.dart' show boxesOnTopProvider, DrawerSection, hiddenDrawerSectionsProvider, menuOnRightProvider;
+import '../../mail/providers/drawer_prefs.dart' show DrawerSection, hiddenDrawerSectionsProvider, menuOnRightProvider;
 import '../../mail/providers/start_screen.dart';
 import '../providers/settings_provider.dart';
 import '../providers/widget_prefs.dart';
 import 'phone_bar_section.dart';
 import 'settings_split.dart' show SettingsInSplit;
 import '../../../services/mail/compose_style_service.dart';
+import '../../../widgets/ui/action_sheet.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import 'own_font_pick.dart';
 import '../../../widgets/common/adaptive_layout.dart' show AdaptiveLayout;
+
+/// Язык приложения: все языки (kAppLanguages, 27) — строкой с выбором в
+/// шторке, у каждого — название на нём самом и по-английски.
+class LanguageSection extends ConsumerWidget {
+  const LanguageSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final current = ref.watch(settingsProvider.select((s) => s.locale.languageCode));
+    final lang = AppLocalizations.languageOf(current);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SettingsSectionTitle(l10n.tr('language')),
+      SettingsGroup(children: [
+        SettingsItem(
+          icon: AppIcons.language,
+          title: lang?.name ?? current,
+          subtitle: lang?.english,
+          onTap: () async {
+            final set = ref.read(settingsProvider.notifier).setLocale;
+            final picked = await showChoiceSheet<String>(
+              context,
+              title: l10n.tr('language'),
+              selected: current,
+              entries: [
+                for (final lang in kAppLanguages)
+                  AppMenuEntry(
+                      value: lang.code, label: lang.name, subtitle: lang.name == lang.english ? null : lang.english),
+              ],
+            );
+            if (picked != null && picked != current) await set(Locale(picked));
+          },
+        ),
+      ]),
+    ]);
+  }
+}
+
+/// «Плотность ленты» — одна настройка: в «Оформлении и тексте» и строкой в
+/// «Списке и чтении».
+String listDensityLabel(ListDensity v, AppLocalizations l10n) => l10n.tr(switch (v) {
+      ListDensity.compact => 'apDensityCompact',
+      ListDensity.normal => 'apDensityNormal',
+      ListDensity.comfortable => 'apDensityComfortable',
+    });
+
+class ListDensityItem extends ConsumerWidget {
+  const ListDensityItem({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final current = ref.watch(settingsProvider.select((s) => s.listDensity));
+    return SettingsItem(
+      key: const ValueKey('list_density'),
+      icon: AppIcons.density_medium,
+      title: l10n.tr('apDensity'),
+      value: listDensityLabel(current, l10n),
+      onTap: () async {
+        final set = ref.read(settingsProvider.notifier).setListDensity;
+        final picked = await showChoiceSheet<ListDensity>(
+          context,
+          title: l10n.tr('apDensity'),
+          selected: current,
+          entries: [for (final v in ListDensity.values) AppMenuEntry(value: v, label: listDensityLabel(v, l10n))],
+        );
+        if (picked != null) await set(picked);
+      },
+    );
+  }
+}
+
+/// Поворот экрана (телефон и планшет).
+class RotationSection extends ConsumerWidget {
+  const RotationSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SettingsSectionTitle(l10n.tr('sectionScreen')),
+      SettingsGroup(children: [
+        SettingsSwitchItem(
+          icon: AppIcons.screen_rotation,
+          title: l10n.tr('allowRotation'),
+          subtitle: l10n.tr('allowRotationShort'),
+          hint: l10n.tr('allowRotationDesc'),
+          value: ref.watch(settingsProvider.select((s) => s.allowRotation)),
+          onChanged: ref.read(settingsProvider.notifier).setAllowRotation,
+        ),
+      ]),
+    ]);
+  }
+}
 
 /// Тёплый фон страницы (в теме «Чтение» он и так везде).
 class WarmPageSection extends ConsumerWidget {
@@ -288,15 +387,14 @@ class PhoneLayoutSections extends ConsumerWidget {
             value: !hidden.contains(section),
             onChanged: (v) => ref.read(hiddenDrawerSectionsProvider.notifier).setVisible(section, v),
           ),
-        // Планшет и компьютер: ряд ящиков над папками или под ними.
+        // Планшет и компьютер: ящики, разделы, папки и избранное — по порядку.
         if (AppBottomBar.desktopPlatform || AdaptiveLayout.isTablet(context))
-          SettingsSwitchItem(
-            key: const ValueKey('drawerBoxesOnTop'),
-            icon: AppIcons.account_circle,
-            title: l10n.tr('boxesOnTop'),
-            subtitle: l10n.tr('boxesOnTopHint'),
-            value: ref.watch(boxesOnTopProvider) ?? !AppBottomBar.desktopPlatform,
-            onChanged: ref.read(boxesOnTopProvider.notifier).set,
+          SettingsItem(
+            key: const ValueKey('drawer_order'),
+            icon: AppIcons.swap_vert,
+            title: l10n.tr('orderTitle'),
+            subtitle: l10n.tr('orderRowHint'),
+            onTap: () => context.push('/settings/menu-order'),
           ),
       ]),
       // ── Меню ящиков и папок (телефон, 1.6.40) ──

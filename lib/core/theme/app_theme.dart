@@ -168,11 +168,11 @@ class AppColors {
     return _isDark(c) ? s.surfaceContainer : s.surfaceContainerLowest;
   }
 
-  /// Строки ленты карточкой (день писем на телефоне): светлая тема — заливка
-  /// ленты с оттенком из «Оформления», тёмная — на ступень светлее экрана,
-  /// иначе в AMOLED карточки не видно.
+  /// Группа строк карточкой на холсте (телефон): светлая тема — белая (с
+  /// оттенком ленты она совпала бы со светлым холстом), тёмная — на ступень
+  /// светлее экрана, иначе в AMOLED карточки не видно.
   static Color rowCard(BuildContext c) {
-    if (!_isDark(c)) return listFill(c);
+    if (!_isDark(c)) return cardFill(c);
     final tinted = AppearanceLook.of(c).listFill != null;
     return Color.alphaBlend(Theme.of(c).colorScheme.primary.withValues(alpha: tinted ? 0.05 : 0), cardFill(c));
   }

@@ -51,7 +51,6 @@ import '../../../services/mail/engine/mail_engine_service.dart';
 import '../../../services/mail/signature_service.dart';
 import '../../../services/mail/compose_style_service.dart';
 import '../../../widgets/common/app_sheet.dart';
-import '../../../widgets/common/account_avatar.dart' show AccountAvatar;
 import '../../../services/security/eas_policy_store.dart';
 import '../../../services/security/device_security_service.dart';
 import '../../../services/security/managed_config.dart' show ManagedPolicy;
@@ -64,11 +63,12 @@ import '../widgets/account_label_dialog.dart';
 import '../../compose/screens/image_edit_screen.dart' show ImageEditScreen;
 import '../../../services/mail/dav/dav_pim_service.dart';
 import '../../../services/contacts/google_people_photos.dart' show GooglePeoplePhotos;
-import '../../../widgets/common/hero_email_transition.dart';
 import '../../mail/providers/mail_providers.dart';
 import '../../mail/widgets/account_auth_banner.dart' show reauthenticateFlow;
 import '../providers/settings_provider.dart';
 import 'accounts_settings_screen.dart';
+import '../widgets/box_gate.dart' show BoxHeader;
+import '../widgets/box_notify.dart';
 import '../widgets/box_services.dart';
 import '../widgets/dav_pim_item.dart';
 import '../widgets/own_dav_items.dart';
@@ -86,16 +86,11 @@ import '../../../core/theme/app_theme.dart' show AppColors;
 import '../../../services/mail/letter_fonts.dart';
 import '../../../core/theme/ui_font_loader.dart' show UiFontLoader;
 import '../widgets/own_font_pick.dart';
-import '../../../widgets/common/ui_zoom.dart';
 import '../../../widgets/ui/app_dialog.dart';
 
 /// Пересинхронизация запущена — строка у пункта вместо всплывающего
 /// уведомления (всплывающих сообщений в приложении нет).
 final _resyncStartedProvider = StateProvider.family<bool, String>((ref, id) => false);
-
-/// Режим уведомлений ящика (1.6.45) — из prefs, меняется в [_pickNotifyMode].
-final _notifyModeProvider = StateProvider.family<AccountNotifyMode, String>(
-    (ref, id) => AccountNotify.of(ref.read(sharedPrefsProvider), id));
 
 /// Чего Google не дал ящику (2.6.8, случай пользователя 21.11.2026): на
 /// странице входа Google галочки календаря и контактов можно не отметить —
@@ -153,48 +148,107 @@ class AccountScreen extends ConsumerWidget {
       default:
     }
     final path = '/settings/account/${Uri.encodeComponent(account.id)}';
-    final all = ref.watch(signaturesProvider);
-    final signature =
-        SignatureChoicesNotifier.resolve(all, ref.watch(signatureChoicesProvider), account.id, reply: false)?.name;
+    final q = '?accountId=${Uri.encodeQueryComponent(account.id)}';
+    final type = accountTypeLabel(account.type, l10n);
+    final archive = account.isOnlineArchive;
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(account.displayName.isNotEmpty ? account.displayName : account.email))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('boxSettings')))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [
-          // Несколько ящиков — переключение прямо здесь (16.11.2026).
-          _AccountSwitcher(current: account),
-          _Header(account: account, typeLabel: accountTypeLabel(account.type, l10n), isPrimary: isPrimary),
-          const SizedBox(height: Space.l),
+          // Чей экран — портретом, именем и полным адресом; нажатие меняет
+          // ящик (02.01.2027, «Малахит»; раньше — ряд портретов).
+          BoxHeader(account: account, note: isPrimary ? '$type · ${l10n.tr('primaryBox')}' : type),
 
-          // Получение и отправка — отдельными экранами (решение владельца
-          // 26.12.2026): 16–19 строк подряд было трудно просмотреть. Подписи
-          // показывают, что выбрано сейчас.
+          // ── Почта этого ящика ── то, что меняют чаще всего, — сразу, с
+          // тем, что выбрано; редкое — ниже.
+          SettingsSectionTitle(l10n.tr('boxMailSection')),
           SettingsGroup(children: [
+            // У архива Exchange отправки нет (см. выше).
+            if (!archive) ...[
+              Builder(builder: (context) {
+                // Какие подписи вставляются: для новых писем и для ответов.
+                final all = ref.watch(signaturesProvider);
+                final ch = ref.watch(signatureChoicesProvider);
+                String name(bool reply) =>
+                    SignatureChoicesNotifier.resolve(all, ch, account.id, reply: reply)?.name ??
+                    l10n.tr('noSignature');
+                return SettingsItem(
+                  key: const ValueKey('account_signatures'),
+                  icon: AppIcons.draw,
+                  title: l10n.tr('signatures'),
+                  // Одна подпись на всё — один раз; разные — где какая.
+                  value: name(false) == name(true)
+                      ? name(false)
+                      : l10n.tr('sigInReplies').replaceAll('{a}', name(false)).replaceAll('{b}', name(true)),
+                  onTap: () => context.push('/settings/signatures$q'),
+                );
+              }),
+              // Автоответ — у всех ящиков: Exchange — на сервере, остальные —
+              // телефоном и ссылкой на настройки сайта.
+              SettingsItem(
+                key: const ValueKey('account_auto_reply'),
+                icon: AppIcons.beach_access,
+                title: l10n.tr('autoReply'),
+                value: _autoReplyText(ref, account, l10n),
+                onTap: () => context.push('/settings/auto-reply$q'),
+              ),
+            ],
+            SettingsItem(
+              key: const ValueKey('account_notify'),
+              icon: AppIcons.notifications,
+              title: l10n.tr('accNotify'),
+              value: l10n.tr(AccountNotify.labelKey(ref.watch(notifyModeProvider(account.id)))),
+              onTap: () => unawaited(pickNotifyMode(context, account)),
+            ),
             SettingsItem(
               key: const ValueKey('account_receiving'),
               icon: AppIcons.inbox,
-              title: l10n.tr('accSectionSync'),
-              subtitle: '${intervalLabel(account.syncInterval, l10n)} · ${_periodLabel(account.syncDays, l10n)}',
+              title: l10n.tr('boxReceive'),
+              value: '${intervalLabel(account.syncInterval, l10n)} · ${_periodLabel(account.syncDays, l10n)}',
               onTap: () => context.push('$path/receiving'),
             ),
-            if (!account.isOnlineArchive)
+            if (!archive)
               SettingsItem(
                 key: const ValueKey('account_sending'),
                 icon: AppIcons.send,
-                title: l10n.tr('accSending'),
-                // Включённый автоответ важнее имени и подписи.
-                subtitle: _autoReplyText(ref, account, l10n) ??
-                    [
-                      if (account.displayName.trim().isNotEmpty) account.displayName.trim(),
-                      signature ?? l10n.tr('noSignature'),
-                    ].join(' · '),
+                title: l10n.tr('boxSender'),
+                subtitle: account.displayName.trim().isEmpty ? null : account.displayName.trim(),
                 onTap: () => context.push('$path/sending'),
               ),
           ]),
 
-          // ── Вид ящика ──
-          SettingsSectionTitle(l10n.tr('accSectionLook')),
+          // ── Подключение ──
+          SettingsSectionTitle(l10n.tr('accSectionConnection')),
+          SettingsGroup(children: [
+            SettingsItem(
+              icon: AppIcons.checklist,
+              title: l10n.tr('svcTitle'),
+              subtitle: l10n.tr('svcSub'),
+              onTap: () => unawaited(showBoxServices(context, account)),
+            ),
+            if (kRulesAndCategoriesEnabled)
+              SettingsItem(
+                icon: AppIcons.rule,
+                title: l10n.tr('rules'),
+                onTap: () => context.push('/settings/rules$q'),
+              ),
+            // Фильтры на сервере — у каждого ящика свои (1.7.3): Sieve у
+            // IMAP, правила Exchange через EWS, у служб без фильтров по
+            // протоколу — где их настроить.
+            ...serverFilterItems(context, ref, account),
+            SettingsItem(
+              key: const ValueKey('account_server'),
+              icon: AppIcons.dns,
+              title: l10n.tr('boxServer'),
+              subtitle: l10n.tr('accAdvancedDesc'),
+              onTap: () => context.push('$path/advanced'),
+            ),
+          ]),
+
+          // ── Управление ── название, цвет, фото, основной, удаление.
+          SettingsSectionTitle(l10n.tr('boxesManage')),
           SettingsGroup(children: [
             // Название ящика (2.6.1): вместо логина в уведомлениях и под
             // заголовком почты.
@@ -247,16 +301,6 @@ class AccountScreen extends ConsumerWidget {
           ]),
 
           const SizedBox(height: Space.l),
-          SettingsGroup(children: [
-            SettingsItem(
-              icon: AppIcons.tune,
-              title: l10n.tr('advancedSettings'),
-              subtitle: l10n.tr('accAdvancedDesc'),
-              onTap: () => context.push('$path/advanced'),
-            ),
-          ]),
-          const SizedBox(height: Space.l),
-
           // Ящик организации закреплён (MDM account_locked, 2.2.0) — не
           // удалить: вместо кнопки — пояснение.
           if (ManagedPolicy.current.lockedAccount(account.email))
@@ -291,18 +335,6 @@ class AccountScreen extends ConsumerWidget {
     );
   }
 
-  /// Шапка вложенного экрана: раздел и чей ящик.
-  static PreferredSizeWidget _subBar(AccountModel account, String title, ThemeData theme) => TextScaleCapBar(
-          child: AppBar(
-        title: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          BarTitle(title),
-          Text(account.email,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        ]),
-      ));
-
   /// «Автоответ включён до 12 янв.» — или null, когда он не работает.
   static String? _autoReplyText(WidgetRef ref, AccountModel account, AppLocalizations l10n) {
     final on = activeAutoReplies(ref).where((r) => r.$1.id == account.id).firstOrNull?.$2;
@@ -317,23 +349,12 @@ class AccountScreen extends ConsumerWidget {
   Widget _receiving(BuildContext context, WidgetRef ref, AccountModel account, AppLocalizations l10n, ThemeData theme) {
     final q = '?accountId=${Uri.encodeQueryComponent(account.id)}';
     final dav = DavPimService.providerOf(account);
-    final filters = [
-            if (kRulesAndCategoriesEnabled)
-            SettingsItem(
-              icon: AppIcons.rule,
-              title: l10n.tr('rules'),
-              onTap: () => context.push('/settings/rules$q'),
-            ),
-            // Фильтры на сервере — у каждого ящика свои (1.7.3): Sieve у
-            // IMAP, правила Exchange через EWS, у служб без фильтров по
-            // протоколу — где их настроить.
-            ...serverFilterItems(context, ref, account),
-    ];
     return Scaffold(
-      appBar: _subBar(account, l10n.tr('accSectionSync'), theme),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('boxReceive')))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [
+          BoxHeader(account: account),
           SettingsGroup(children: [
             SettingsItem(
               icon: AppIcons.schedule,
@@ -343,16 +364,6 @@ class AccountScreen extends ConsumerWidget {
                   : intervalLabel(account.syncInterval, l10n),
               onTap: () => pickInterval(context, account),
             ),
-            // Уведомления этого ящика (1.6.45): все, без звука, только VIP.
-            Builder(builder: (context) {
-              final mode = ref.watch(_notifyModeProvider(account.id));
-              return SettingsItem(
-                icon: AppIcons.notifications,
-                title: l10n.tr('accNotify'),
-                subtitle: l10n.tr(AccountNotify.labelKey(mode)),
-                onTap: () => _pickNotifyMode(context, ref, account, mode),
-              );
-            }),
             SettingsSwitchItem(
               icon: AppIcons.wifi,
               title: l10n.tr('wifiOnlyAcc'),
@@ -381,16 +392,13 @@ class AccountScreen extends ConsumerWidget {
             // Яндекс).
             if (dav != null && dav != 'google') DavPimItem(account: account),
           ]),
-          if (!account.isOnlineArchive || filters.isNotEmpty) ...[
+          // Куда «В архив» и «В спам» (1.7.2+106): Exchange не помечает эти
+          // папки — узнаём по названию, можно выбрать вручную.
+          if (!account.isOnlineArchive) ...[
             const SizedBox(height: Space.l),
             SettingsGroup(children: [
-            // Куда «В архив» и «В спам» (1.7.2+106): Exchange не помечает эти
-            // папки — узнаём по названию, можно выбрать вручную.
-            if (!account.isOnlineArchive) ...[
               SpecialFolderItem(account: account, kind: SpecialKind.archive),
               SpecialFolderItem(account: account, kind: SpecialKind.junk),
-            ],
-              ...filters,
             ]),
           ],
         ],
@@ -400,12 +408,12 @@ class AccountScreen extends ConsumerWidget {
 
   /// «Отправка»: от кого, с какой подписью и шрифтом, автоответ.
   Widget _sending(BuildContext context, WidgetRef ref, AccountModel account, AppLocalizations l10n, ThemeData theme) {
-    final q = '?accountId=${Uri.encodeQueryComponent(account.id)}';
     return Scaffold(
-      appBar: _subBar(account, l10n.tr('accSending'), theme),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('boxSender')))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [
+          BoxHeader(account: account, where: (a) => !a.isOnlineArchive),
           SettingsGroup(children: [
             // Имя отправителя: в поле «От» и в подписи ({name}). У Gmail и
             // Яндекса адресной книги организации нет — имя задаётся здесь.
@@ -432,23 +440,6 @@ class AccountScreen extends ConsumerWidget {
           const SizedBox(height: Space.l),
           SettingsGroup(children: [
             Builder(builder: (context) {
-              // Какие подписи вставляются: для новых писем и для ответов.
-              final all = ref.watch(signaturesProvider);
-              final ch = ref.watch(signatureChoicesProvider);
-              String name(bool reply) =>
-                  SignatureChoicesNotifier.resolve(all, ch, account.id, reply: reply)?.name ??
-                  l10n.tr('noSignature');
-              return SettingsItem(
-                icon: AppIcons.draw,
-                title: l10n.tr('signatures'),
-                // Одна подпись на всё — один раз; разные — где какая.
-                subtitle: name(false) == name(true)
-                    ? name(false)
-                    : l10n.tr('sigInReplies').replaceAll('{a}', name(false)).replaceAll('{b}', name(true)),
-                onTap: () => context.push('/settings/signatures$q'),
-              );
-            }),
-            Builder(builder: (context) {
               final style = ComposeStylesNotifier.styleFor(ref.watch(composeStylesProvider), account.id);
               return SettingsItem(
                 icon: AppIcons.text_fields,
@@ -457,17 +448,6 @@ class AccountScreen extends ConsumerWidget {
                 onTap: () => _pickComposeStyle(context, ref, account.id),
               );
             }),
-          ]),
-          const SizedBox(height: Space.l),
-          SettingsGroup(children: [
-            // Автоответ — у всех ящиков: Exchange — на сервере, остальные —
-            // телефоном и ссылкой на настройки сайта.
-            SettingsItem(
-              icon: AppIcons.beach_access,
-              title: l10n.tr('autoReply'),
-              subtitle: _autoReplyText(ref, account, l10n),
-              onTap: () => context.push('/settings/auto-reply$q'),
-            ),
           ]),
         ],
       ),
@@ -481,10 +461,11 @@ class AccountScreen extends ConsumerWidget {
         ? EasPolicyStore(ref.watch(sharedPrefsProvider)).effective([account.id])
         : null;
     return Scaffold(
-      appBar: _subBar(account, l10n.tr('advancedSettings'), theme),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('boxServer')))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [
+          BoxHeader(account: account),
           // ── Подключение ──
           SettingsSectionTitle(l10n.tr('accSectionConnection')),
           SettingsGroup(children: [
@@ -502,12 +483,6 @@ class AccountScreen extends ConsumerWidget {
               title: l10n.tr('signInAgain'),
               subtitle: account.usesOAuthTokens ? null : l10n.tr('signInAgainDesc'),
               onTap: () => reauthenticateFlow(context, ref, account),
-            ),
-            SettingsItem(
-              icon: AppIcons.checklist,
-              title: l10n.tr('svcTitle'),
-              subtitle: l10n.tr('svcSub'),
-              onTap: () => unawaited(showBoxServices(context, account)),
             ),
             // Gmail (2.6.7): почта — по паролю приложения; календарь, контакты
             // и фото собеседников — через вход Google, здесь (или сразу при
@@ -701,33 +676,6 @@ class AccountScreen extends ConsumerWidget {
       .replaceAll('{window}', SyncSchedule.windowLabel(l10n.localeCode))
       .replaceAll('{days}', scheduleDaysLabel(SyncSchedule.days, l10n))
       .replaceAll('{n}', '${SyncSchedule.offMinutes}');
-
-  Future<void> _pickNotifyMode(
-      BuildContext context, WidgetRef ref, AccountModel account, AccountNotifyMode current) async {
-    final l10n = AppLocalizations.of(context);
-    // Контейнер — до ожиданий: после выбора экран мог перестроиться, и ref
-    // строки уже нельзя использовать (журнал 02.11.2026: «Using ref when a
-    // widget is unmounted»).
-    final container = ProviderScope.containerOf(context, listen: false);
-    // Карточкой (1.8.8), как меню «⋮»; текущий — с галочкой.
-    final picked = await showChoiceSheet<AccountNotifyMode>(
-      context,
-      title: l10n.tr('accNotify'),
-      headerTrailing: HelpButton(text: l10n.tr('accNotifyHint'), title: l10n.tr('accNotify')),
-      selected: current,
-      entries: [
-        for (final m in AccountNotifyMode.values)
-          AppMenuEntry(
-            value: m,
-            label: l10n.tr(AccountNotify.labelKey(m)),
-            subtitle: l10n.tr('${AccountNotify.labelKey(m)}Desc'),
-          ),
-      ],
-    );
-    if (picked == null || picked == current) return;
-    await AccountNotify.set(container.read(sharedPrefsProvider), account.id, picked);
-    container.read(_notifyModeProvider(account.id).notifier).state = picked;
-  }
 
   /// Выбор «Проверки почты» ящика — и здесь, и в «Синхронизации и фоне»
   /// (06.12.2026: общего выключателя больше нет, режимы — у ящиков).
@@ -1419,120 +1367,6 @@ class _ServerCertItemState extends ConsumerState<_ServerCertItem> {
   }
 }
 
-
-/// Ящики — портретами в ряд (как у почтовых служб): нажатие открывает
-/// настройки другого ящика на месте этого экрана. Один ящик — ничего.
-class _AccountSwitcher extends ConsumerWidget {
-  final AccountModel current;
-  const _AccountSwitcher({required this.current});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final accounts = ref.watch(accountsProvider);
-    if (accounts.length < 2) return const SizedBox.shrink();
-    final labels = ref.watch(accountLabelsProvider);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Space.m),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(children: [
-          for (final a in accounts)
-            Padding(
-              padding: const EdgeInsets.only(right: Space.xs),
-              child: Semantics(
-                selected: a.id == current.id,
-                button: true,
-                child: InkWell(
-                  key: ValueKey('account_switch_${a.id}'),
-                  borderRadius: Radii.chipAll,
-                  onTap: a.id == current.id
-                      ? null
-                      : () => context.replace('/settings/account/${Uri.encodeComponent(a.id)}',
-                          // Широкое окно: без лишней стрелки «Назад».
-                          extra: GoRouterState.of(context).extra),
-                  child: Container(
-                    constraints: BoxConstraints(minHeight: UiZoom.tap(context)),
-                    padding: const EdgeInsets.fromLTRB(Space.s, Space.xs, Space.m, Space.xs),
-                    decoration: BoxDecoration(
-                      color: a.id == current.id ? scheme.secondaryContainer : null,
-                      borderRadius: Radii.chipAll,
-                      border: Border.all(color: a.id == current.id ? scheme.secondaryContainer : scheme.outlineVariant),
-                    ),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      AccountAvatar(account: a, radius: 12),
-                      const SizedBox(width: Space.s),
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 180),
-                        child: Text(
-                          _shortName(a, labels[a.id]),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelLarge?.copyWith(
-                              fontWeight: a.id == current.id ? FontWeight.w700 : FontWeight.w500,
-                              color: a.id == current.id ? scheme.onSecondaryContainer : null),
-                        ),
-                      ),
-                    ]),
-                  ),
-                ),
-              ),
-            ),
-        ]),
-      ),
-    );
-  }
-
-  /// Название ящика (если задано) или имя, иначе адрес.
-  static String _shortName(AccountModel a, String? name) {
-    final label = (name ?? '').trim();
-    if (label.isNotEmpty) return label;
-    final n = a.displayName.trim();
-    return n.isNotEmpty && n.toLowerCase() != a.email.toLowerCase() ? n : a.email;
-  }
-}
-
-class _Header extends StatelessWidget {
-  final AccountModel account;
-  final String typeLabel;
-  final bool isPrimary;
-  const _Header({required this.account, required this.typeLabel, required this.isPrimary});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final name = account.displayName.isNotEmpty ? account.displayName : account.email;
-    return Row(
-      children: [
-        HeroEmailAvatar(
-          emailId: 'account/${account.id}',
-          initial: initialOf(name),
-          color: Color(account.colorValue),
-          radius: Sizes.avatarLarge / 2,
-          hero: false,
-          email: account.email,
-          photo: account.avatarUrl,
-        ),
-        const SizedBox(width: Space.l),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(account.email, style: theme.textTheme.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
-              const SizedBox(height: 2),
-              Text(
-                isPrimary ? '$typeLabel · ${AppLocalizations.of(context).tr('primaryChip')}' : typeLabel,
-                style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
 
 /// Стиль текста писем аккаунта: шрифт и размер, с образцом.
 void _pickComposeStyle(BuildContext context, WidgetRef ref, String accountId) {

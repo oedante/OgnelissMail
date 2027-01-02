@@ -19,6 +19,8 @@ import 'package:go_router/go_router.dart';
 import '../../../widgets/common/adaptive_layout.dart' show Breakpoints;
 import '../../../widgets/common/wide_frame.dart';
 import '../screens/settings_screen.dart';
+import '../settings_sections.dart';
+import 'settings_spot.dart';
 
 /// Отметка (extra) страницы, открытой из списка разделов.
 const kSettingsSectionRoot = 'settings-section';
@@ -61,13 +63,15 @@ String currentSettingsSection(GoRouter router) {
   return settings.first;
 }
 
-/// Раздел [location] выбран при открытом [selected]. «Оформление» — справа на
-/// главном экране настроек (первая строка «Основного», с 05.12.2026; раньше —
-/// «Общие»).
+/// Раздел [location] выбран при открытом [selected]: сам раздел или страница
+/// внутри него (поиск открывает её сразу). «Оформление» — справа на главном
+/// экране настроек.
 bool settingsSectionSelected(String location, String selected) {
-  final a = _norm(location), b = _norm(selected);
-  if (a == b) return true;
-  return a == '/settings/appearance' && Uri.parse(b).path == '/settings';
+  if (_norm(location) == _norm(selected)) return true;
+  final box = settingsBoxOf(selected);
+  return box == null
+      ? settingsSectionOf(selected).route == location
+      : settingsBoxOf(location) == box;
 }
 
 /// Открыть раздел из списка настроек: на узком окне — поверх списка; в две
@@ -82,7 +86,7 @@ void openSettingsSectionWith(GoRouter router, NavigatorState nav, String locatio
   // «Оформление» — правая колонка главного экрана настроек.
   if (location == '/settings/appearance') location = '/settings';
   final selected = currentSettingsSection(router);
-  if (settingsSectionSelected(location, selected) && location != '/settings') {
+  if (_norm(location) == _norm(selected) && location != '/settings') {
     // Тот же раздел — вернуться к нему из глубины.
     nav.popUntil((r) {
       final s = r.settings;
@@ -133,7 +137,13 @@ Page<void> settingsRoutePage(GoRouterState state, Widget child,
       location: state.uri.toString(),
       base: state.uri.path == '/settings',
       sectionRoot: state.extra == kSettingsSectionRoot,
-      child: SettingsSplitFrame(split: split, maxWidth: maxWidth, splitChild: splitChild, child: child),
+      child: SettingsSplitFrame(
+        split: split,
+        maxWidth: maxWidth,
+        // Страница умеет показать свою строку (поиск по настройкам).
+        splitChild: splitChild == null ? null : SettingsSpotScope(path: '/settings/appearance', child: splitChild),
+        child: SettingsSpotScope(path: state.uri.path, child: child),
+      ),
     );
 
 /// Экран показан справа от списка настроек: окно широкое, хотя колонка узкая

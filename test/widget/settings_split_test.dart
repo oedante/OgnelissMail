@@ -5,6 +5,7 @@
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
@@ -127,8 +128,8 @@ void main() {
   testWidgets('компьютер: список слева, раздел справа без «Назад», вглубь — с «Назад»', (tester) async {
     final (router, db) = await _pump(tester, const Size(1280, 800));
     final l10n = AppLocalizations.of(tester.element(find.byType(SettingsScreen).first));
-    final mail = l10n.tr('mailListSettings');
-    final general = l10n.tr('appearanceTitle');
+    final mail = l10n.tr('setList');
+    final general = l10n.tr('setLook');
     final notifications = l10n.tr('notifications');
 
     expect(find.byKey(const ValueKey('settings_split_list')), findsOneWidget);
@@ -168,13 +169,43 @@ void main() {
     await _done(tester, db);
   });
 
+  testWidgets('две колонки: поиск слева, Ctrl+K, страница внутри раздела выделяет раздел, Esc', (tester) async {
+    final (_, db) = await _pump(tester, const Size(1280, 800));
+    final l10n = AppLocalizations.of(tester.element(find.byType(SettingsScreen).first));
+    final field = _inList(find.byKey(const ValueKey('settings_search_field')));
+    await tester.tap(find.byType(AppBar).last);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    expect(tester.widget<TextField>(field).focusNode!.hasFocus, isTrue);
+
+    await tester.enterText(field, 'свайп');
+    await _settle(tester);
+    await tester.tap(_inList(find.byKey(const ValueKey('found_swipeSettings_setList'))));
+    await _settle(tester);
+    expect(_inDetail(find.text('СВАЙПЫ')), findsOneWidget);
+    expect(_inList(find.byKey(const ValueKey('settings_found'))), findsOneWidget, reason: 'найденное остаётся слева');
+    expect(tester.widget<TextField>(field).controller!.text, 'свайп');
+
+    await tester.tap(field);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await _settle(tester);
+    expect(_inList(find.byKey(const ValueKey('settings_found'))), findsNothing);
+    expect(_selectedRows(tester), [l10n.tr('setList')], reason: 'свайпы — внутри «Списка и чтения»');
+    // Нажатие на выделенный раздел — сам раздел.
+    await _tapInList(tester, l10n.tr('setList'));
+    expect(_inDetail(find.text('ПОЧТА')), findsOneWidget);
+    await _done(tester, db);
+  });
+
   testWidgets('телефон: список, раздел поверх с «Назад»', (tester) async {
     final (_, db) = await _pump(tester, const Size(400, 800));
     final l10n = AppLocalizations.of(tester.element(find.byType(SettingsScreen).first));
     expect(find.byKey(const ValueKey('settings_split_list')), findsNothing);
     expect(find.text('ОФОРМЛЕНИЕ'), findsNothing);
-    final mail = find.text(l10n.tr('mailListSettings'));
-    await tester.scrollUntilVisible(mail, 200, scrollable: find.byType(Scrollable).first);
+    final mail = find.text(l10n.tr('setList'));
+    await tester.ensureVisible(mail);
     await tester.tap(mail);
     await _settle(tester);
     expect(find.text('ПОЧТА'), findsOneWidget);

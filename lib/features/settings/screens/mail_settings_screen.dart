@@ -13,6 +13,7 @@
 
 import 'dart:async';
 
+import '../../../core/constants/app_constants.dart' show kRulesAndCategoriesEnabled;
 import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
 import '../../../widgets/ui/action_sheet.dart';
 import '../../../widgets/ui/app_radio_tile.dart';
@@ -28,7 +29,8 @@ import '../providers/feature_flags_provider.dart';
 import '../widgets/doc_preview_settings_section.dart';
 import '../widgets/feature_settings_sections.dart';
 import '../../compose/compose_window.dart' show ComposeWindow;
-import '../widgets/look_sections.dart' show StartScreenSection;
+import '../widgets/look_sections.dart' show ListDensityItem, StartScreenSection, WarmPageSection;
+import '../widgets/settings_spot.dart' show openSettingsAt;
 import '../../../services/translation/translator.dart' show translationPlatformSupported;
 import '../widgets/offline_store_section.dart';
 import '../widgets/translation_settings_section.dart';
@@ -72,9 +74,9 @@ class MailSettingsScreen extends ConsumerWidget {
   const MailSettingsScreen({super.key, this.part = MailSettingsPart.reading});
 
   static String titleKey(MailSettingsPart p) => switch (p) {
-        MailSettingsPart.reading => 'mailListSettings',
+        MailSettingsPart.reading => 'setList',
         MailSettingsPart.open => 'mailOpenSettings',
-        MailSettingsPart.compose => 'composeSignatures',
+        MailSettingsPart.compose => 'setCompose',
         MailSettingsPart.files => 'mailFilesSettings',
         MailSettingsPart.translate => 'translateSection',
         MailSettingsPart.safety => 'mailProtection',
@@ -239,17 +241,9 @@ class MailSettingsScreen extends ConsumerWidget {
           // ── «Список писем» (05.12.2026: «Лента и письма» — двумя экранами;
           // разбор настроек, согласовано владельцем) ──
           if (part == MailSettingsPart.reading) ...[
-          // Начальный экран — здесь, рядом с папкой при запуске (раньше —
-          // в «Оформлении»).
-          const StartScreenSection(),
           SettingsSectionTitle(l10n.tr('mailListFeedSection')),
           SettingsGroup(children: [
-            SettingsItem(
-              icon: AppIcons.start,
-              title: l10n.tr('startupFolder'),
-              subtitle: _startupLabel(ref.watch(startupFolderProvider), l10n),
-              onTap: () => _pickStartup(context, ref, l10n),
-            ),
+            const ListDensityItem(),
             // Поле поиска над лентой (02.01.2027) — на телефоне; на
             // компьютере оно в шапке всегда.
             if (!AppBottomBar.desktopPlatform)
@@ -336,6 +330,66 @@ class MailSettingsScreen extends ConsumerWidget {
           ]),
           // «Область чтения» (планшет и компьютер) — из «Оформления».
           const _ReadingPaneSection(),
+          // Письмо, вложения, перевод, VIP — строками (02.01.2027; раньше —
+          // на главном экране настроек).
+          const SizedBox(height: Space.l),
+          SettingsGroup(children: [
+            SettingsItem(
+              key: const ValueKey('settings_mail_open'),
+              icon: AppIcons.mark_email_read,
+              title: l10n.tr('mailOpenSettings'),
+              subtitle: l10n.tr('mailOpenSettingsDesc'),
+              onTap: () => context.push('/settings/mail/open'),
+            ),
+            SettingsItem(
+              key: const ValueKey('settings_mail_files'),
+              icon: AppIcons.download,
+              title: l10n.tr('mailFilesSettings'),
+              subtitle: l10n.tr('mailFilesSettingsDesc'),
+              onTap: () => context.push('/settings/mail/files'),
+            ),
+            // Перевод писем на устройстве — только Android и iPhone/iPad.
+            if (translationPlatformSupported)
+              SettingsItem(
+                key: const ValueKey('mail_open_translate'),
+                icon: AppIcons.translate,
+                title: l10n.tr('translateSection'),
+                subtitle: l10n.tr('mailTranslateSettingsDesc'),
+                onTap: () => context.push('/settings/mail/translate'),
+              ),
+            SettingsItem(
+              key: const ValueKey('settings_vip'),
+              icon: AppIcons.rule,
+              title: l10n.tr('vipRulesTitle'),
+              subtitle: l10n.tr('vipRulesDesc'),
+              onTap: () => context.push('/vip-settings'),
+            ),
+            if (kRulesAndCategoriesEnabled) ...[
+              SettingsItem(
+                icon: AppIcons.label,
+                title: l10n.tr('categories'),
+                subtitle: l10n.tr('categoriesDesc'),
+                onTap: () => context.push('/settings/categories'),
+              ),
+              SettingsItem(
+                icon: AppIcons.rule,
+                title: l10n.tr('automation'),
+                subtitle: l10n.tr('automationDesc'),
+                onTap: () => context.push('/settings/automation'),
+              ),
+            ],
+          ]),
+          // Начальный экран и папка при запуске.
+          const StartScreenSection(),
+          const SizedBox(height: Space.s),
+          SettingsGroup(children: [
+            SettingsItem(
+              icon: AppIcons.start,
+              title: l10n.tr('startupFolder'),
+              subtitle: _startupLabel(ref.watch(startupFolderProvider), l10n),
+              onTap: () => _pickStartup(context, ref, l10n),
+            ),
+          ]),
           ],
           // ── «Открытое письмо» ──
           if (part == MailSettingsPart.open) ...[
@@ -418,26 +472,59 @@ class MailSettingsScreen extends ConsumerWidget {
               onChanged: (v) => notifier.setMailDates(v),
             ),
           ]),
-          // Перевод писем на устройстве (только Android и iPhone/iPad) —
-          // строкой (раньше — на главном экране настроек).
-          if (translationPlatformSupported) ...[
-            const SizedBox(height: Space.s),
-            SettingsGroup(children: [
-              SettingsItem(
-                key: const ValueKey('mail_open_translate'),
-                icon: AppIcons.translate,
-                title: l10n.tr('translateSection'),
-                subtitle: l10n.tr('mailTranslateSettingsDesc'),
-                onTap: () => context.push('/settings/mail/translate'),
-              ),
-            ]),
-          ],
-          // Картинки из интернета (замечание владельца 18.11.2026: «разрешение
-          // отображения картинок не там, где пользователь ожидает»).
-          const _MailImagesSection(),
+          // Тёплый фон страницы — вид письма (раньше — в «Оформлении»).
+          const WarmPageSection(),
+          // Картинки из интернета — в «Безопасности»; сюда — строка
+          // (замечание владельца 18.11.2026: «разрешение отображения картинок
+          // не там, где пользователь ожидает»).
+          const SizedBox(height: Space.s),
+          SettingsGroup(children: [
+            SettingsItem(
+              key: const ValueKey('mail_open_images'),
+              icon: AppIcons.image,
+              title: l10n.tr('setExtImages'),
+              value: l10n.tr(ref.watch(trackerBlockerProvider).blockExternalImages ? 'valueOff' : 'valueOn'),
+              onTap: () => openSettingsAt(context, '/settings/mail/safety', 'loadRemoteImages'),
+            ),
+          ]),
+          // Скорость открытия (раньше — «Для опытных»).
+          const MailOpeningSection(),
           ],
           // Бывшие «Возможности» (1.6.1): работа с письмами и их открытие.
-          if (part == MailSettingsPart.compose) const MailWorkSection(),
+          if (part == MailSettingsPart.compose) ...[
+          // Подписи и адреса — у каждого ящика свои: строка ведёт к ящику
+          // (несколько — сначала выбор).
+          SettingsGroup(children: [
+            SettingsItem(
+              key: const ValueKey('compose_signatures'),
+              icon: AppIcons.draw,
+              title: l10n.tr('signatures'),
+              subtitle: l10n.tr('ntfByBox'),
+              onTap: () => context.push('/settings/signatures'),
+            ),
+            SettingsSwitchItem(
+              icon: AppIcons.edit,
+              title: l10n.tr('autoSignature'),
+              subtitle: l10n.tr('boxAllSection'),
+              value: settings.autoInsertSignature,
+              onChanged: notifier.setAutoInsertSignature,
+            ),
+            SettingsItem(
+              key: const ValueKey('compose_sender'),
+              icon: AppIcons.alternate_email,
+              title: l10n.tr('boxSender'),
+              subtitle: l10n.tr('ntfByBox'),
+              onTap: () => context.push('/settings/sender'),
+            ),
+            SettingsItem(
+              key: const ValueKey('compose_templates'),
+              icon: AppIcons.article,
+              title: l10n.tr('templatesSignature'),
+              subtitle: l10n.tr('templatesSignatureDesc'),
+              onTap: () => context.push('/settings/templates'),
+            ),
+          ]),
+          ],
           // «Отправка» и «Антифишинг» — здесь, в почте (раньше лежали в
           // «Возможностях» среди разделов приложения).
           if (part == MailSettingsPart.compose) ...[
@@ -489,6 +576,18 @@ class MailSettingsScreen extends ConsumerWidget {
               value: f.planOffers,
               onChanged: fn.setPlanOffers,
             ),
+            // Фото во вложениях (1.7.2+109): спрашивать при отправке или
+            // сразу как есть / 75% / 50% / 25%.
+            SettingsItem(
+              key: const ValueKey('compose_photo_size'),
+              icon: AppIcons.photo_size_select_large,
+              title: l10n.tr('photoSendSize'),
+              subtitle: f.photoSize == 0
+                  ? l10n.tr('photoSizeAskDesc')
+                  : l10n.tr('photoSizeFixedDesc').replaceAll('{size}', photoSizeLabel(l10n, f.photoSize)),
+              hint: l10n.tr('imageSizeHelp'),
+              onTap: () => unawaited(_pickPhotoSize(context, ref, l10n)),
+            ),
             // Согласие отправлять звук диктовки (27.12.2026); сама диктовка —
             // кнопка с микрофоном в письме.
             if (Dictation.supported)
@@ -512,17 +611,7 @@ class MailSettingsScreen extends ConsumerWidget {
                       on ? [for (final a in ref.read(accountsProvider)) a.id] : const []),
                 ),
           ]),
-          // Шаблоны и подписи — строкой (раньше — на главном экране).
-          const SizedBox(height: Space.s),
-          SettingsGroup(children: [
-            SettingsItem(
-              key: const ValueKey('compose_templates'),
-              icon: AppIcons.article,
-              title: l10n.tr('templatesSignature'),
-              subtitle: l10n.tr('templatesSignatureDesc'),
-              onTap: () => context.push('/settings/templates'),
-            ),
-          ]),
+          const MailWorkSection(),
           // Новое письмо отдельным окном — компьютер (Android — в «Открытом
           // письме»).
           const ComposeWindowSection(),
@@ -582,23 +671,6 @@ class MailSettingsScreen extends ConsumerWidget {
           // «Иконки организаций» — в «Чтении», у ленты (18.11.2026).
           ],
           if (part == MailSettingsPart.files) ...[
-          // Размер фото при отправке — у вложений (2.7.2, замечание владельца
-          // 23.11.2026: лежал в «Написании и отправке»).
-          SettingsGroup(children: [
-            // Фото во вложениях (1.7.2+109): спрашивать при отправке или
-            // сразу как есть / 75% / 50% / 25%.
-            SettingsItem(
-              key: const ValueKey('files_photo_size'),
-              icon: AppIcons.photo_size_select_large,
-              title: l10n.tr('photoSendSize'),
-              subtitle: f.photoSize == 0
-                  ? l10n.tr('photoSizeAskDesc')
-                  : l10n.tr('photoSizeFixedDesc').replaceAll('{size}', photoSizeLabel(l10n, f.photoSize)),
-              hint: l10n.tr('imageSizeHelp'),
-              onTap: () => unawaited(_pickPhotoSize(context, ref, l10n)),
-            ),
-          ]),
-          const SizedBox(height: Space.s),
           // Просмотр документов во вложениях (1.11.x, просьба владельца
           // 04.11.2026): выключатель и виды документов.
           const DocPreviewSettingsSection(),

@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../services/security/tracker_blocker.dart' show trackerBlockerProvider;
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
@@ -21,6 +22,8 @@ import '../../../services/security/pin_lock_service.dart';
 import '../../../widgets/common/readable_width.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
+import '../widgets/managed_policy_section.dart';
+import '../widgets/settings_spot.dart' show openSettingsAt;
 import '../providers/widget_prefs.dart' show widgetTitlesWithPinProvider;
 import '../../../widgets/ui/app_dialog.dart';
 
@@ -79,7 +82,37 @@ class PrivacySettingsScreen extends ConsumerWidget {
                 subtitle: l10n.tr('mailProtectionDesc'),
                 onTap: () => context.push('/settings/mail/safety'),
               ),
+              // Картинки из интернета — внутри «Защиты писем», рядом с
+              // трекерами; здесь видно, загружаются ли.
+              SettingsItem(
+                key: const ValueKey('privacy_images'),
+                icon: AppIcons.image,
+                title: l10n.tr('setExtImages'),
+                value: l10n.tr(ref.watch(trackerBlockerProvider).blockExternalImages ? 'valueOff' : 'valueOn'),
+                onTap: () => openSettingsAt(context, '/settings/mail/safety', 'loadRemoteImages'),
+              ),
             ]),
+            // Сертификаты серверов и защита данных — их настраивает
+            // организация или администратор (было в «Для опытных»).
+            const SizedBox(height: Space.l),
+            SettingsGroup(children: [
+              SettingsItem(
+                key: const ValueKey('adv_conn_security'),
+                icon: AppIcons.verified_user,
+                title: l10n.tr('connectionSecurity'),
+                subtitle: l10n.tr('connectionSecurityDesc'),
+                onTap: () => context.push('/settings/security'),
+              ),
+              SettingsItem(
+                key: const ValueKey('adv_dlp'),
+                icon: AppIcons.shield,
+                title: l10n.tr('dlpTitle'),
+                subtitle: l10n.tr('dlpSettingsDesc'),
+                onTap: () => context.push('/settings/dlp'),
+              ),
+            ]),
+            // Что задано организацией (MDM) — только если задано.
+            const ManagedPolicySection(),
           ],
         ),
       ),

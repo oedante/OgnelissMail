@@ -16,7 +16,9 @@ import '../providers/settings_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../compose/widgets/mail_editor.dart';
 import '../../../services/mail/signature_import_service.dart';
-import '../../mail/providers/mail_providers.dart' show accountOrActiveProvider;
+import '../../mail/providers/mail_providers.dart' show accountsProvider, settingsBoxProvider;
+import '../../../services/accounts/account_labels.dart';
+import '../widgets/box_gate.dart' show BoxHeader, boxTitle;
 import '../../../widgets/common/app_sheet.dart';
 import '../../../services/mail/greeting_mode.dart';
 import '../../../core/utils/greeting_helper.dart';
@@ -45,7 +47,7 @@ class SignaturesSettingsScreen extends ConsumerWidget {
     final all = ref.watch(signaturesProvider);
     final choices = ref.watch(signatureChoicesProvider);
     final settings = ref.watch(settingsProvider);
-    final account = ref.watch(accountOrActiveProvider(accountId));
+    final account = ref.watch(settingsBoxProvider(accountId));
     // Подписи аккаунта: общие и его собственные (раньше — все подряд).
     final signatures = account == null
         ? all
@@ -57,58 +59,69 @@ class SignaturesSettingsScreen extends ConsumerWidget {
       return s?.name ?? l10n.tr('noSignature');
     }
 
+    final greeting = account == null
+        ? GreetingMode.off
+        : ref.watch(greetingModeProvider)[account.id] ?? GreetingMode.helloName;
+
     // Звёздочка — у подписи, которая вставится в новое письмо.
     final inUse = account == null
         ? signatures.where((s) => s.isDefault).firstOrNull?.id
         : SignatureChoicesNotifier.resolve(all, choices, account.id, reply: false)?.id;
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(
-        title: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          BarTitle(l10n.tr('signatures')),
-          if (account != null)
-            Text(account.email,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-        ]),
-      )),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('signatures')))),
       floatingActionButton: AppFab(
-        tooltip: l10n.tr('add'),
+        tooltip: l10n.tr('sigCreate'),
         onPressed: () => _editSignature(context, ref, null),
         icon: const Icon(AppIcons.add),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, 88),
         children: [
-          SettingsGroup(children: [
-          SettingsSwitchItem(
-            icon: AppIcons.draw,
-            title: l10n.tr('autoSignature'),
-            subtitle: l10n.tr('autoInsertSignatureDesc'),
-            value: settings.autoInsertSignature,
-            onChanged: (v) => ref.read(settingsProvider.notifier).setAutoInsertSignature(v),
-          ),
           if (account != null) ...[
-            ListTile(
-              enabled: settings.autoInsertSignature,
-              leading: const Icon(AppIcons.edit),
-              title: Text(l10n.tr('signatureForNew')),
-              subtitle: Text(choiceLabel(false)),
-              onTap: () => _pickChoice(context, ref, account.id, signatures, reply: false),
-            ),
-            ListTile(
-              enabled: settings.autoInsertSignature,
-              leading: const Icon(AppIcons.reply),
-              title: Text(l10n.tr('signatureForReplies')),
-              subtitle: Text(choiceLabel(true)),
-              onTap: () => _pickChoice(context, ref, account.id, signatures, reply: true),
+            BoxHeader(account: account, where: (a) => !a.isOnlineArchive),
+            // Чей выбор меняется — написано прямо над ним (02.01.2027):
+            // «Вставлять подпись» действует на все ящики и стоит отдельно.
+            SettingsSectionTitle(l10n.tr('boxOwnSection')),
+            SettingsGroup(children: [
+              SettingsItem(
+                key: const ValueKey('sig_for_new'),
+                icon: AppIcons.edit,
+                title: l10n.tr('signatureForNew'),
+                value: choiceLabel(false),
+                onTap: () => _pickChoice(context, ref, account.id, signatures, reply: false),
+              ),
+              SettingsItem(
+                key: const ValueKey('sig_for_reply'),
+                icon: AppIcons.reply,
+                title: l10n.tr('signatureForReplies'),
+                value: choiceLabel(true),
+                onTap: () => _pickChoice(context, ref, account.id, signatures, reply: true),
+              ),
+              // Приветствие в начале письма — своё для ящика.
+              SettingsItem(
+                key: const ValueKey('sig_greeting'),
+                icon: AppIcons.waving_hand,
+                title: l10n.tr('greetingSetting'),
+                subtitle: _greetingLabel(l10n, greeting,
+                    custom: ref.watch(customGreetingsProvider).forAccount(account.id), account: account),
+                onTap: () => _pickGreeting(context, ref, account),
+              ),
+            ]),
+            _MailSample(
+              from: account.email,
+              greeting: greeting == GreetingMode.off
+                  ? ''
+                  : _greetingLabel(l10n, greeting,
+                      custom: ref.watch(customGreetingsProvider).forAccount(account.id), account: account),
+              signature: (reply) => !settings.autoInsertSignature
+                  ? ''
+                  : _sampleGreeting(
+                      l10n,
+                      SignatureChoicesNotifier.resolve(all, choices, account.id, reply: reply)?.plainContent ?? '',
+                      account),
             ),
           ],
-          ]),
           SettingsSectionTitle(l10n.tr('signatures')),
           if (signatures.isEmpty)
             EmptyState(icon: AppIcons.draw, title: l10n.tr('noSignatures'))
@@ -120,7 +133,7 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                 title: Text(sig.name),
                 subtitle: Text(_sampleGreeting(l10n, sig.plainContent, account),
                     maxLines: 2, overflow: TextOverflow.ellipsis),
-                onTap: () => _editSignature(context, ref, sig),
+                onTap: () => unawaited(_openSignature(context, ref, sig)),
                 trailing: AppMenuButton<String>(
                   onSelected: (action) {
                     if (action == 'default') {
@@ -144,16 +157,8 @@ class SignaturesSettingsScreen extends ConsumerWidget {
               )),
             ]),
           if (account != null) ...[
-            SettingsSectionTitle(l10n.tr('greetingSetting')),
+            SettingsSectionTitle(l10n.tr('customGreeting')),
             SettingsGroup(children: [
-            // Приветствие в начале письма — своё для ящика.
-            ListTile(
-              leading: const Icon(AppIcons.waving_hand),
-              title: Text(l10n.tr('greetingSetting')),
-              subtitle: Text(_greetingLabel(l10n, ref.watch(greetingModeProvider)[account.id] ?? GreetingMode.helloName,
-                  custom: ref.watch(customGreetingsProvider).forAccount(account.id), account: account)),
-              onTap: () => _pickGreeting(context, ref, account),
-            ),
             // Свои приветствия с полями {…} (18.11.2026) — общие для ящиков.
             for (final g in ref.watch(customGreetingsProvider).items)
               ListTile(
@@ -197,6 +202,17 @@ class SignaturesSettingsScreen extends ConsumerWidget {
             ),
             ]),
           ],
+          SettingsSectionTitle(l10n.tr('boxAllSection')),
+          SettingsGroup(children: [
+            SettingsSwitchItem(
+              key: const ValueKey('sig_auto'),
+              icon: AppIcons.draw,
+              title: l10n.tr('autoSignature'),
+              subtitle: l10n.tr('sigAutoHint'),
+              value: settings.autoInsertSignature,
+              onChanged: (v) => ref.read(settingsProvider.notifier).setAutoInsertSignature(v),
+            ),
+          ]),
         ],
       ),
     );
@@ -394,7 +410,41 @@ class SignaturesSettingsScreen extends ConsumerWidget {
     }));
   }
 
-  void _editSignature(BuildContext context, WidgetRef ref, SignatureModel? existing) {
+  /// Ящики, в письма которых сейчас вставляется [sig].
+  List<AccountModel> _usedBy(WidgetRef ref, SignatureModel sig) {
+    final all = ref.read(signaturesProvider), choices = ref.read(signatureChoicesProvider);
+    bool uses(AccountModel a, bool reply) =>
+        SignatureChoicesNotifier.resolve(all, choices, a.id, reply: reply)?.id == sig.id;
+    return [
+      for (final a in ref.read(accountsProvider))
+        if (uses(a, false) || uses(a, true)) a,
+    ];
+  }
+
+  /// Подпись вставляют и другие ящики — до правки сказать какие и
+  /// предложить копию: иначе меняли подпись «рабочего», а менялась и у
+  /// «личного».
+  Future<void> _openSignature(BuildContext context, WidgetRef ref, SignatureModel sig) async {
+    final boxes = _usedBy(ref, sig);
+    final id = ref.read(settingsBoxProvider(accountId))?.id;
+    if (id == null || !boxes.any((a) => a.id != id)) return _editSignature(context, ref, sig);
+    final l10n = AppLocalizations.of(context);
+    final labels = ref.read(accountLabelsProvider);
+    final copy = await showActionSheet<bool>(
+      context,
+      title: l10n.tr('sigSharedTitle'),
+      subtitle: '${l10n.tr('sigSharedBody')}\n${boxes.map((a) => '${boxTitle(a, labels)} · ${a.email}').join('\n')}',
+      items: [
+        ActionSheetItem(icon: AppIcons.content_copy, label: l10n.tr('sigSharedCopy'), value: true),
+        ActionSheetItem(icon: AppIcons.edit, label: l10n.tr('sigSharedEdit'), value: false),
+      ],
+    );
+    if (copy != null && context.mounted) _editSignature(context, ref, sig, copy: copy);
+  }
+
+  /// [copy] — сохранить новой подписью этого ящика: там, где вставлялась
+  /// [existing], теперь копия.
+  void _editSignature(BuildContext context, WidgetRef ref, SignatureModel? existing, {bool copy = false}) {
     final l10n = AppLocalizations.of(context);
     final nameController = TextEditingController(text: existing?.name ?? '');
     final plainController = TextEditingController(text: existing?.plainContent ?? '');
@@ -414,7 +464,7 @@ class SignaturesSettingsScreen extends ConsumerWidget {
     var editorFocused = false;
     final emptyText = ValueNotifier(false);
     final bodyStyle = ComposeStylesNotifier.styleFor(
-            ref.read(composeStylesProvider), ref.read(accountOrActiveProvider(accountId))?.id)
+            ref.read(composeStylesProvider), ref.read(settingsBoxProvider(accountId))?.id)
         .css;
 
     unawaited(showAppSheet<void>(
@@ -510,7 +560,7 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                   icon: const Icon(AppIcons.cloud_download, size: 18),
                   label: Text(l10n.tr('importFromMailbox')),
                   onPressed: () async {
-                    final account = ref.read(accountOrActiveProvider(accountId));
+                    final account = ref.read(settingsBoxProvider(accountId));
                     if (account == null) return;
                     // Текст уже есть — импорт его заменит: спрашиваем.
                     final has = useHtml && !editorFailed
@@ -582,15 +632,27 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                           name = first.length > 40 ? '${cutSafe(first, 40)}…' : first;
                         }
                         final notifier = ref.read(signaturesProvider.notifier);
-                        if (existing == null) {
+                        if (existing == null || copy) {
                           // Создана на экране аккаунта — подпись этого аккаунта.
+                          final id = 'sig_${DateTime.now().millisecondsSinceEpoch}';
+                          final box = accountId;
+                          final choices = ref.read(signatureChoicesProvider.notifier);
+                          final all = ref.read(signaturesProvider), chosen = ref.read(signatureChoicesProvider);
+                          final replaced = [
+                            if (copy && box != null)
+                              for (final reply in const [false, true])
+                                if (SignatureChoicesNotifier.resolve(all, chosen, box, reply: reply)?.id == existing!.id) reply,
+                          ];
                           unawaited(notifier.addSignature(SignatureModel(
-                            id: 'sig_${DateTime.now().millisecondsSinceEpoch}',
+                            id: id,
                             name: name,
                             htmlContent: html,
                             plainContent: plain,
-                            accountId: accountId,
+                            accountId: box,
                           )));
+                          for (final reply in replaced) {
+                            await choices.set(box!, reply: reply, signatureId: id);
+                          }
                         } else {
                           unawaited(notifier.updateSignature(existing.copyWith(
                             name: name,
@@ -612,5 +674,61 @@ class SignaturesSettingsScreen extends ConsumerWidget {
       ),
       ),
     ));
+  }
+}
+
+/// «Пример письма»: от кого, приветствие, текст и подпись — для нового
+/// письма или ответа. Только показ: ничего не отправляется.
+class _MailSample extends StatefulWidget {
+  const _MailSample({required this.from, required this.greeting, required this.signature});
+
+  final String from;
+  final String greeting;
+  final String Function(bool reply) signature;
+
+  @override
+  State<_MailSample> createState() => _MailSampleState();
+}
+
+class _MailSampleState extends State<_MailSample> {
+  bool _reply = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodyMedium?.copyWith(color: AppColors.mutedText(context));
+    final sign = widget.signature(_reply).trim();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SettingsSectionTitle(l10n.tr('sigSample')),
+      SettingsGroup(children: [
+        Padding(
+          padding: const EdgeInsets.all(Space.l),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Wrap(spacing: Space.s, runSpacing: Space.xs, children: [
+              for (final reply in const [false, true])
+                ChoiceChip(
+                  key: ValueKey('sig_sample_${reply ? 'reply' : 'new'}'),
+                  label: Text(l10n.tr(reply ? 'sigSampleReply' : 'sigSampleNew')),
+                  selected: _reply == reply,
+                  onSelected: (_) => setState(() => _reply = reply),
+                ),
+            ]),
+            const SizedBox(height: Space.m),
+            Text(widget.from, style: muted),
+            const Divider(height: Space.xl),
+            if (widget.greeting.isNotEmpty) ...[
+              Text(widget.greeting, style: theme.textTheme.bodyLarge),
+              const SizedBox(height: Space.s),
+            ],
+            Text(l10n.tr('sigSampleText'), style: theme.textTheme.bodyLarge),
+            if (sign.isNotEmpty) ...[
+              const SizedBox(height: Space.l),
+              Text(sign, key: const ValueKey('sig_sample_text'), style: muted),
+            ],
+          ]),
+        ),
+      ]),
+    ]);
   }
 }

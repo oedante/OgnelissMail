@@ -41,7 +41,6 @@ import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/archive/screens/archive_screen.dart';
 import 'package:ogneliss/features/auth/screens/login_screen.dart';
-import 'package:ogneliss/features/settings/screens/general_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/appearance_screen.dart';
 import 'package:ogneliss/features/settings/screens/notifications_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/mail_settings_screen.dart';
@@ -1618,7 +1617,7 @@ void main() {
   // Platform — Linux, как у компьютера.
   // Запуск: flutter test tool/shots --plain-name «настройки компьютера» --update-goldens
   for (final (name, screen) in <(String, Widget)>[
-    ('general', const GeneralSettingsScreen()),
+    ('general', const AppearanceScreen()),
     ('appearance', const AppearanceScreen()),
     ('notifications', const NotificationsSettingsScreen()),
     ('mail_reading', const MailSettingsScreen()),
@@ -2282,7 +2281,7 @@ void main() {
       final db = (await tester.runAsync(_db))!;
       AppTheme.fontFamily = AppTheme.familyFor(font);
       addTearDown(() => AppTheme.fontFamily = AppTheme.robotoFamily);
-      await _shot(tester, 'general_$font', const GeneralSettingsScreen(), theme: AppTheme.lightTheme(1.0), db: db, prefs: prefs,
+      await _shot(tester, 'general_$font', const AppearanceScreen(), theme: AppTheme.lightTheme(1.0), db: db, prefs: prefs,
           before: (tester) async {
         await tester.drag(find.byType(ListView), const Offset(0, -500));
       });
@@ -2298,7 +2297,7 @@ void main() {
     ('main', const SettingsScreen()),
     ('accounts', const AccountsSettingsScreen()),
     ('appearance', const AppearanceScreen()),
-    ('general', const GeneralSettingsScreen()),
+    ('general', const AppearanceScreen()),
     ('notifications', const NotificationsSettingsScreen()),
     ('widgets', const WidgetsSettingsScreen()),
     ('accessibility', const AccessibilityScreen()),
@@ -2430,7 +2429,7 @@ void main() {
       await UiFontLoader.selectOwn(prefs, f!);
     });
     AppTheme.fontFamily = AppTheme.familyFor('custom');
-    await _shot(tester, 'forum_font_settings', const GeneralSettingsScreen(),
+    await _shot(tester, 'forum_font_settings', const AppearanceScreen(),
         theme: AppTheme.lightTheme(1.0), db: db, prefs: prefs, size: const Size(393, 3200), dpr: 1, textScale: 1.0);
     await _shellShot(tester, 'forum_font_list', '/mail', db: db, prefs: prefs, theme: AppTheme.lightTheme(1.0));
     await tester.runAsync(db.close);
@@ -2453,7 +2452,7 @@ void main() {
         await UiFontLoader.addOwn(prefs, '$f.otf', await File('assets/fonts/OpenDyslexic-$f.otf').readAsBytes());
       }
     });
-    await _shot(tester, 'fonts_ui', const GeneralSettingsScreen(),
+    await _shot(tester, 'fonts_ui', const AppearanceScreen(),
         theme: _themes['light']!(), db: db, prefs: prefs, size: const Size(393, 3400), dpr: 1);
     await _shot(tester, 'fonts_letter', const AccountScreen(accountId: 'a1', page: AccountPage.sending),
         theme: _themes['light']!(), db: db, prefs: prefs, before: (t) async {

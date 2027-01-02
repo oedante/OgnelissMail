@@ -54,7 +54,7 @@ import 'package:ogneliss/features/settings/screens/contacts_settings_screen.dart
 import 'package:ogneliss/features/settings/screens/data_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/delivery_schedule_screen.dart';
 import 'package:ogneliss/features/settings/screens/folder_sync_settings_screen.dart';
-import 'package:ogneliss/features/settings/screens/general_settings_screen.dart';
+import 'package:ogneliss/features/settings/screens/help_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/mail_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/notifications_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/peek_buttons_screen.dart';
@@ -236,7 +236,7 @@ void main() {
     ('ящик', const AccountScreen(accountId: 'a1')),
     ('ящики', const AccountsSettingsScreen()),
     ('оформление', const AppearanceScreen()),
-    ('общие', const GeneralSettingsScreen()),
+    ('общие', const HelpSettingsScreen()),
     ('почта', const MailSettingsScreen()),
     ('подписи', const SignaturesSettingsScreen()),
     ('уведомления', const NotificationsSettingsScreen()),

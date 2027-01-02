@@ -21,11 +21,12 @@ import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/background/foreground_sync_controller.dart';
 import '../../../services/sync/sync_schedule.dart';
-import '../../../widgets/common/account_avatar.dart' show AccountAvatar;
 import '../../../widgets/common/readable_width.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../mail/providers/mail_providers.dart' show accountsProvider;
+import '../widgets/box_gate.dart' show BoxItem;
+import '../widgets/feature_settings_sections.dart' show EasSessionSwitch;
 import 'account_screen.dart' show AccountScreen;
 import 'delivery_schedule_screen.dart' show scheduleDaysLabel, deliveryScheduleRevisionProvider;
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
@@ -42,7 +43,7 @@ class SyncSettingsScreen extends ConsumerWidget {
     final accounts = ref.watch(accountsProvider);
     ref.watch(deliveryScheduleRevisionProvider); // подписи «По расписанию»
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('syncBgTitle')))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('setSync')))),
       body: ReadableWidth(
         maxWidth: 720,
         child: ListView(
@@ -52,11 +53,10 @@ class SyncSettingsScreen extends ConsumerWidget {
             SettingsSectionTitle(l10n.tr('checkMail'), help: l10n.tr('checkMailHint')),
             SettingsGroup(children: [
               for (final a in accounts)
-                SettingsItem(
+                BoxItem(
                   key: ValueKey('sync_mode_${a.id}'),
-                  leading: AccountAvatar(account: a, radius: 14),
-                  title: a.email,
-                  subtitle: AccountScreen.intervalLabel(a.syncInterval, l10n),
+                  account: a,
+                  value: AccountScreen.intervalLabel(a.syncInterval, l10n),
                   onTap: () => AccountScreen.pickInterval(context, a),
                 ),
               // «По расписанию»: рабочие часы — мгновенно, остальное — по интервалу.
@@ -95,6 +95,17 @@ class SyncSettingsScreen extends ConsumerWidget {
               ),
             ]),
             ],
+            const SizedBox(height: Space.l),
+            SettingsGroup(children: [
+              // Сеанс Exchange между проверками (было в «Для опытных»).
+              if (accounts.any((a) => a.isMsExchange)) const EasSessionSwitch(),
+              SettingsItem(
+                key: const ValueKey('sync_why'),
+                icon: AppIcons.help,
+                title: l10n.tr('ntfWhy'),
+                onTap: () => context.push('/settings/notify-check'),
+              ),
+            ]),
           ],
         ),
       ),

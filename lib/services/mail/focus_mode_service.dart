@@ -55,6 +55,16 @@ class FocusModeState {
   }
 }
 
+extension FocusNextDelivery on FocusModeState {
+  /// Ближайшее время доставки («14:00»); сегодня всё прошло — первое завтра.
+  String nextDelivery([DateTime? at]) {
+    final now = at ?? DateTime.now();
+    final cur = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+    final times = [...deliveryTimes]..sort();
+    return times.firstWhere((t) => t.compareTo(cur) > 0, orElse: () => times.isEmpty ? cur : times.first);
+  }
+}
+
 class FocusModeNotifier extends StateNotifier<FocusModeState> {
   final SharedPreferences _prefs;
   static const _key = 'focus_mode';
@@ -161,6 +171,15 @@ class FocusModeNotifier extends StateNotifier<FocusModeState> {
 
     // Проверяем, наступило ли время доставки
     return _isDeliveryTime();
+  }
+
+  /// Режим молчит прямо сейчас (обычное письмо ждёт окна доставки) — то же
+  /// условие, что в [shouldNotify].
+  bool silentNow() {
+    if (!state.isEnabled) return false;
+    final day = DateTime.now().weekday;
+    if (state.disableOnWeekends && (day == DateTime.saturday || day == DateTime.sunday)) return false;
+    return !_isDeliveryTime();
   }
 
   /// Сейчас окно доставки (±15 минут от выбранного времени).

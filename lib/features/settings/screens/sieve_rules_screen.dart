@@ -27,13 +27,14 @@ import '../../../services/mail/sieve/managesieve_client.dart' show SieveExceptio
 import '../../../services/mail/sieve/sieve_rules.dart';
 import '../../../services/mail/sieve/sieve_service.dart';
 import '../../../services/mail/server_filters.dart';
+import '../widgets/box_gate.dart' show BoxHeader;
 import '../../../widgets/common/changed_on_server.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/action_sheet.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../widgets/filter_rule_editor.dart';
-import '../../mail/providers/mail_providers.dart' show accountsProvider, activeAccountProvider;
+import '../../mail/providers/mail_providers.dart' show accountsProvider;
 import '../../../widgets/ui/unsaved_guard.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/common/glass_surface.dart';
@@ -71,6 +72,10 @@ String _sieveError(Object e, AppLocalizations l10n, String server) {
   return shownErrorText(e, l10n);
 }
 
+/// Ящик с ManageSieve: IMAP с паролем, не у служб без фильтров по протоколу
+/// (iCloud, Gmail…; 1.7.3 — у них порт 4190 молчал).
+bool sieveAccount(AccountModel a) => SieveService.supports(a) && ServerFilters.kindOf(a) == ServerFilterKind.sieve;
+
 class SieveRulesScreen extends ConsumerStatefulWidget {
   final String? accountId;
   const SieveRulesScreen({super.key, this.accountId});
@@ -87,18 +92,11 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
   bool _saving = false;
   String? _error;
 
-  /// Ящики с ManageSieve: IMAP с паролем, не у служб без фильтров по
-  /// протоколу (iCloud, Gmail…; 1.7.3 — у них порт 4190 молчал).
-  List<AccountModel> get _accounts =>
-      [for (final a in ref.read(accountsProvider)) if (SieveService.supports(a) && ServerFilters.kindOf(a) == ServerFilterKind.sieve) a];
-
   @override
   void initState() {
     super.initState();
-    final list = _accounts;
-    _account = list.where((a) => a.id == widget.accountId).firstOrNull ??
-        list.where((a) => a.id == ref.read(activeAccountProvider)?.id).firstOrNull ??
-        list.firstOrNull;
+    // Только названный ящик: чужой вместо него — правка не тех фильтров.
+    _account = ref.read(accountsProvider).where((a) => a.id == widget.accountId && sieveAccount(a)).firstOrNull;
     // После первого кадра: текст ошибки берёт язык из context.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_load());
@@ -296,7 +294,6 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
     final theme = Theme.of(context);
     final acc = _account;
     final st = _state;
-    final accounts = _accounts;
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
         title: BarTitle(l10n.tr('sieveTitle')),
@@ -324,30 +321,7 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, 96),
                 children: [
-                  // Открыт из настроек ящика — только этот ящик.
-                  if (widget.accountId == null && accounts.length > 1)
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.only(top: Space.s),
-                      child: Row(children: [
-                        for (final a in accounts)
-                          Padding(
-                            padding: const EdgeInsets.only(right: Space.s),
-                            child: ChoiceChip(
-                              label: Text(a.displayName.trim().isNotEmpty ? a.displayName.trim() : a.email),
-                              selected: a.id == acc.id,
-                              onSelected: (_) {
-                                setState(() {
-                                  _account = a;
-                                  _state = null;
-                                  _rules = const [];
-                                });
-                                unawaited(_load());
-                              },
-                            ),
-                          ),
-                      ]),
-                    ),
+                  BoxHeader(account: acc, where: sieveAccount),
                   SettingsIntro(l10n.tr('sieveIntro'), more: l10n.tr('sieveMore'), moreTitle: l10n.tr('sieveTitle')),
                   if (_error != null) _notice(context, _error!),
                   // Не подключились — что можно сделать.

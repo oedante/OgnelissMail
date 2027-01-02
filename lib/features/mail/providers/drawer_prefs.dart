@@ -69,6 +69,8 @@ class HiddenQuickItemsNotifier extends Notifier<Set<DrawerQuickItem>> {
     final prefs = ref.read(sharedPrefsProvider);
     if (prefs.getStringList(_kHiddenQuick) != null) return;
     await prefs.setBool(newUserKey, true);
+    // И меню компьютера — сразу в новом порядке, с ящиками сверху.
+    await ref.read(drawerOrderProvider(true).notifier).set(DrawerOrderNotifier.standard);
     state = {...state, DrawerQuickItem.assignments};
   }
 
@@ -238,22 +240,58 @@ class HiddenDrawerSectionsNotifier extends Notifier<Set<DrawerSection>> {
 final hiddenDrawerSectionsProvider =
     NotifierProvider<HiddenDrawerSectionsNotifier, Set<DrawerSection>>(HiddenDrawerSectionsNotifier.new);
 
-/// Ряд ящиков над папками (планшет и компьютер, ревью 01.01.2027, UI-06).
-/// null — как было: на планшете сверху, на компьютере внизу. На телефоне —
-/// всегда внизу, под большим пальцем.
-class BoxesOnTopNotifier extends Notifier<bool?> {
-  static const _k = 'drawer_boxes_on_top';
+/// Части бокового меню планшета и компьютера (02.01.2027). Имена хранятся в
+/// настройках — не менять.
+enum DrawerBlock { boxes, sections, folders, favorites }
+
+/// Порядок частей бокового меню — отдельно для планшета и для компьютера. На
+/// телефоне порядок один: ящики внизу, под большим пальцем.
+///
+/// Кто ничего не менял, у того всё на прежних местах: на планшете ящики
+/// сверху, на компьютере — внизу (или как выбрано прежним «Ящики сверху»).
+/// Поставивший приложение впервые видит ящики сверху везде ([standard]).
+class DrawerOrderNotifier extends Notifier<List<DrawerBlock>> {
+  DrawerOrderNotifier(this.desktop);
+  final bool desktop;
+
+  static const standard = DrawerBlock.values;
+  static const _before = [DrawerBlock.sections, DrawerBlock.folders, DrawerBlock.favorites, DrawerBlock.boxes];
+
+  /// Прежний выключатель «Ящики сверху» (ревью 01.01.2027, UI-06).
+  static const _kBoxesOnTop = 'drawer_boxes_on_top';
+  String get _key => 'drawer_blocks_${desktop ? 'desktop' : 'tablet'}';
 
   @override
-  bool? build() => ref.read(sharedPrefsProvider).getBool(_k);
+  List<DrawerBlock> build() {
+    final prefs = ref.read(sharedPrefsProvider);
+    final saved = prefs.getStringList(_key);
+    if (saved != null) return repair(saved);
+    return (prefs.getBool(_kBoxesOnTop) ?? !desktop) ? standard : _before;
+  }
 
-  Future<void> set(bool top) async {
-    state = top;
-    await ref.read(sharedPrefsProvider).setBool(_k, top);
+  /// Повторы и неизвестные имена — убрать, недостающие части — один раз, на
+  /// своём обычном месте (перед той, что стоит за ними в [standard]).
+  static List<DrawerBlock> repair(List<String> names) {
+    final out = <DrawerBlock>{
+      for (final n in names) ?DrawerBlock.values.asNameMap()[n],
+    }.toList();
+    for (final b in standard.reversed) {
+      if (out.contains(b)) continue;
+      final next = b.index + 1 < standard.length ? out.indexOf(standard[b.index + 1]) : -1;
+      next < 0 ? out.add(b) : out.insert(next, b);
+    }
+    return out;
+  }
+
+  Future<void> set(List<DrawerBlock> order) async {
+    state = repair([for (final b in order) b.name]);
+    await ref.read(sharedPrefsProvider).setStringList(_key, [for (final b in state) b.name]);
   }
 }
 
-final boxesOnTopProvider = NotifierProvider<BoxesOnTopNotifier, bool?>(BoxesOnTopNotifier.new);
+/// Ключ — компьютер (true) или планшет (false).
+final drawerOrderProvider =
+    NotifierProvider.family<DrawerOrderNotifier, List<DrawerBlock>, bool>(DrawerOrderNotifier.new);
 
 /// Меню папок закреплено постоянной панелью (планшет и компьютер, 1.6.40,
 /// просьба владельца — «значок фиксации панели»). null — как раньше: на

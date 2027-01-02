@@ -11,7 +11,7 @@
 // были в «Общих» — теперь здесь. С 05.12.2026 (разбор настроек) — только
 // тема и цвета: шрифт и масштаб — «Текст и экран», виджеты — «Виджеты».
 
-import '../widgets/look_sections.dart' show WarmPageSection;
+import '../widgets/look_sections.dart' show LanguageSection, TextLookSections;
 import 'dart:io' show Platform;
 import 'dart:math' as math;
 
@@ -44,6 +44,15 @@ String presetLabel(AppLocalizations l10n, ThemePreset p) => l10n.tr(switch (p) {
   ThemePreset.sunset => 'apPresetSunset',
   ThemePreset.graphite => 'apPresetGraphite',
   ThemePreset.midnight => 'apPresetMidnight',
+});
+
+/// Тема: светлая, тёмная, как в системе…
+String themeChoiceLabel(AppThemeChoice t, AppLocalizations l10n) => l10n.tr(switch (t) {
+  AppThemeChoice.system => 'systemTheme',
+  AppThemeChoice.light => 'lightTheme',
+  AppThemeChoice.dark => 'darkTheme',
+  AppThemeChoice.amoled => 'amoledTheme',
+  AppThemeChoice.reading => 'readingTheme',
 });
 
 class AppearanceScreen extends ConsumerWidget {
@@ -82,7 +91,7 @@ class AppearanceScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('appearanceTitle')))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('setLook')))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [
@@ -92,17 +101,15 @@ class AppearanceScreen extends ConsumerWidget {
           SettingsSectionTitle(l10n.tr('theme')),
           SettingsGroup(
             children: [
-              for (final t in [
-                (AppThemeChoice.system, l10n.tr('systemTheme'), null),
-                (AppThemeChoice.light, l10n.tr('lightTheme'), null),
-                (AppThemeChoice.dark, l10n.tr('darkTheme'), null),
-                (AppThemeChoice.amoled, l10n.tr('amoledTheme'), l10n.tr('amoledThemeHint')),
-                (AppThemeChoice.reading, l10n.tr('readingTheme'), l10n.tr('readingThemeHint')),
-              ])
+              for (final t in AppThemeChoice.values)
                 AppRadioTile<AppThemeChoice>(
-                  title: Text(t.$2),
-                  subtitle: t.$3 == null ? null : Text(t.$3!),
-                  value: t.$1,
+                  title: Text(themeChoiceLabel(t, l10n)),
+                  subtitle: switch (t) {
+                    AppThemeChoice.amoled => Text(l10n.tr('amoledThemeHint')),
+                    AppThemeChoice.reading => Text(l10n.tr('readingThemeHint')),
+                    _ => null,
+                  },
+                  value: t,
                   groupValue: settings.themeChoice,
                   onChanged: (v) => notifier.setThemeChoice(v!),
                 ),
@@ -168,9 +175,6 @@ class AppearanceScreen extends ConsumerWidget {
             ],
           ),
 
-          // Тёплый фон страницы (из «Общих», 12.11.2026).
-          const WarmPageSection(),
-
           // ── Скругление углов ──
           SettingsSectionTitle(l10n.tr('apCorners')),
           SettingsGroup(
@@ -206,9 +210,10 @@ class AppearanceScreen extends ConsumerWidget {
             ],
           ),
 
-          // «Область чтения» — в «Почта → Список писем» (18.11.2026).
-          // Шрифт, размер и масштаб, панели телефона — «Текст и экран»;
-          // вид виджетов — «Виджеты» (05.12.2026, разбор настроек).
+          // ── Язык, шрифт, размер и масштаб ── до 02.01.2027 — отдельным
+          // экраном «Текст и экран» (/settings/general ведёт сюда же).
+          const LanguageSection(),
+          const TextLookSections(),
         ],
       ),
     );

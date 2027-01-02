@@ -25,6 +25,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../widgets/common/ui_zoom.dart';
 import '../../../widgets/common/account_avatar.dart' show distinctAccountInitials;
 import '../../../widgets/common/hero_email_transition.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -228,9 +229,11 @@ class MailDrawer extends ConsumerWidget {
       // чего, а настройки доступны через «Ещё».
       // Планшет — наоборот, сверху (отзыв с форума 28.12.2026: «переключаться
       // внизу на планшете очень неудобно»): его держат двумя руками за края.
-      // С 01.01.2027 и на компьютере — по выбору («Ящики сверху»).
-      final tablet = !AppBottomBar.desktopPlatform && AdaptiveLayout.isTablet(context);
-      final boxesOnTop = wide && (tablet || AppBottomBar.desktopPlatform) && (ref.watch(boxesOnTopProvider) ?? tablet);
+      // Планшет и компьютер — в выбранном порядке («Порядок блоков»).
+      final desktop = AppBottomBar.desktopPlatform;
+      final order = wide && (desktop || AdaptiveLayout.isTablet(context))
+          ? ref.watch(drawerOrderProvider(desktop))
+          : const [DrawerBlock.sections, DrawerBlock.folders, DrawerBlock.favorites, DrawerBlock.boxes];
       void openBox(String id) {
         HapticFeedback.selectionClick();
         // Выбрали конкретный ящик — выходим из группы: иначе действовали бы
@@ -254,7 +257,7 @@ class MailDrawer extends ConsumerWidget {
 
       final mailboxes = <Widget>[
             if (accounts.length > 1) ...[
-              _DrawerBand(shadowUp: !boxesOnTop, title: l10n.tr('accounts')),
+              _DrawerBand(shadowUp: order.last == DrawerBlock.boxes, title: l10n.tr('accounts')),
               // ── Имя + email ──
               if (activeAccount != null && !isAllAccounts)
                 Padding(
@@ -396,53 +399,94 @@ class MailDrawer extends ConsumerWidget {
               ),
             ],
       ];
+      // Разделы меню — «Папки», «Избранное», «Аккаунты» — с полосой-
+      // заголовком на более тёмной подложке: раньше всё сливалось в
+      // один список (замечание 09.10.2026).
+      final foldersBand = foldersShown
+          ? _DrawerBand(
+              title: l10n.tr('folders'),
+              // Раздел сворачивается (29.11.2026, просьба владельца: свернуть
+              // папки и пользоваться только умными папками).
+              collapsed: foldersCollapsed,
+              onToggle: () => unawaited(ref.read(drawerCollapsedSectionsProvider.notifier).toggle(DrawerSectionsNotifier.folders)),
+              onHide: () => hide(DrawerSection.folders),
+              trailing: newFolder == null
+                  ? pin
+                  : Row(mainAxisSize: MainAxisSize.min, children: [newFolder, ?pin]),
+            )
+          // «Папки» убраны — значок закрепления остаётся на своём месте.
+          : pin == null
+              ? null
+              : Align(alignment: AlignmentDirectional.centerEnd, heightFactor: 1, child: pin);
+      // Ящики и разделы — своей высоты; между ними папки и «Избранное».
+      List<Widget> solid(DrawerBlock b) => switch (b) {
+            DrawerBlock.boxes => mailboxes,
+            DrawerBlock.sections when wide => [
+                low ? SectionNav(onNavigate: docked ? null : () => Navigator.of(context).pop()) : top(box.maxHeight * 0.55),
+              ],
+            _ => const [],
+          };
+      bool flexible(DrawerBlock b) => b == DrawerBlock.folders || b == DrawerBlock.favorites;
+      final from = order.indexWhere(flexible), to = order.lastIndexWhere(flexible) + 1;
       final parts = <Widget>[
-            if (boxesOnTop) ...mailboxes,
-            if (wide) low ? SectionNav(onNavigate: docked ? null : () => Navigator.of(context).pop()) : top(box.maxHeight * 0.55),
-            // Папки — сверху и прокручиваются; «Избранное» — внизу, над
-            // ящиками, под большим пальцем: частые разделы не нужно искать
-            // вверху экрана (09.10.2026).
-            // Разделы меню — «Папки», «Избранное», «Аккаунты» — с полосой-
-            // заголовком на более тёмной подложке: раньше всё сливалось в
-            // один список (замечание 09.10.2026).
-            // «Избранное» — внизу и на планшете с компьютером (2.6.4).
-            if (foldersShown)
-              _DrawerBand(
-                title: l10n.tr('folders'),
-                // Раздел сворачивается (29.11.2026, просьба владельца: свернуть
-                // папки и пользоваться только умными папками).
-                collapsed: foldersCollapsed,
-                onToggle: () => unawaited(ref.read(drawerCollapsedSectionsProvider.notifier).toggle(DrawerSectionsNotifier.folders)),
-                onHide: () => hide(DrawerSection.folders),
-                trailing: newFolder == null
-                    ? pin
-                    : Row(mainAxisSize: MainAxisSize.min, children: [newFolder, ?pin]),
-              )
-            // «Папки» убраны — значок закрепления остаётся на своём месте.
-            else if (pin != null)
-              Align(alignment: AlignmentDirectional.centerEnd, child: pin),
-            // Папки и «Избранное» делят место до ряда ящиков: папкам — не
-            // меньше четырёх строк, «Избранному» — своей высоты, дальше
-            // прокрутка ([_MiddleLayout]). Папки свёрнуты — «Избранному» всё
-            // место. Места совсем мало — всё в одной прокрутке.
+            for (final b in order.take(from)) ...solid(b),
+            // Папки и «Избранное» делят место между остальными частями:
+            // папкам — не меньше четырёх строк, «Избранному» — своей высоты,
+            // дальше прокрутка ([_MiddleLayout]). Папки свёрнуты —
+            // «Избранному» всё место. Места совсем мало — всё в одной
+            // прокрутке.
             if (low)
-              ...middle(context, ref).flat()
+              ...middle(context, ref).flat(order.sublist(from, to), foldersBand, solid)
             else
               Expanded(child: LayoutBuilder(builder: (context, mid) {
                 final m = middle(context, ref);
-                if (mid.maxHeight < m.needed(context)) return ListView(padding: EdgeInsets.zero, children: m.flat());
+                final inner = order.sublist(from, to);
+                final between = [for (final b in inner) ...solid(b)];
+                // Сколько займёт часть, поставленная между папками и
+                // «Избранным»: ящики — полоса, имя с адресом и портреты.
+                final extra = [
+                  for (final b in inner)
+                    if (solid(b).isNotEmpty) b == DrawerBlock.boxes ? 176.0 : box.maxHeight * 0.3,
+                ].fold(0.0, (a, b) => a + b);
+                if (mid.maxHeight < m.needed(context) + extra + (foldersBand == null ? 0 : 52)) {
+                  return ListView(padding: EdgeInsets.zero, children: m.flat(inner, foldersBand, solid));
+                }
                 Widget list(List<Widget> items, {bool shrink = true}) =>
                     ListView(shrinkWrap: shrink, padding: EdgeInsets.zero, children: items);
                 return CustomMultiChildLayout(
-                  delegate: _MiddleLayout(MailDrawer._folderRow(context)),
+                  delegate: _MiddleLayout(MailDrawer._folderRow(context), [
+                    for (final b in inner)
+                      ...switch (b) {
+                        DrawerBlock.folders => const [_Mid.folderBand, _Mid.folders],
+                        DrawerBlock.favorites => const [_Mid.favBand, _Mid.fav],
+                        _ => const [_Mid.between],
+                      },
+                  ]),
+                  // Порядок детей — порядок обхода клавишей Tab и чтения вслух.
                   children: [
-                    if (m.folders != null)
-                      LayoutId(id: _Mid.folders, child: list(m.folders!, shrink: false)),
-                    if (favoritesShown) LayoutId(id: _Mid.favBand, child: favoritesBand),
-                    if (favoriteTiles.isNotEmpty) LayoutId(id: _Mid.fav, child: list(favoriteTiles)),
+                    for (final b in inner)
+                      ...switch (b) {
+                        DrawerBlock.folders => [
+                            if (foldersBand != null) LayoutId(id: _Mid.folderBand, child: foldersBand),
+                            if (m.folders != null)
+                              LayoutId(id: _Mid.folders, child: list(m.folders!, shrink: false)),
+                          ],
+                        DrawerBlock.favorites => [
+                            if (favoritesShown) LayoutId(id: _Mid.favBand, child: favoritesBand),
+                            if (favoriteTiles.isNotEmpty) LayoutId(id: _Mid.fav, child: list(favoriteTiles)),
+                          ],
+                        _ => const <Widget>[],
+                      },
+                    if (between.isNotEmpty)
+                      LayoutId(
+                        id: _Mid.between,
+                        child: Column(
+                            mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: between),
+                      ),
                   ],
                 );
               })),
+            for (final b in order.skip(to)) ...solid(b),
             if (!settingsElsewhere) ...[
               Divider(height: 1, thickness: 1, color: theme.colorScheme.outlineVariant),
               ListTile(
@@ -460,7 +504,6 @@ class MailDrawer extends ConsumerWidget {
             // интерфейса 12.11.2026).
             // «Добавить аккаунт» убран из меню: он есть в настройках
             // («Аккаунты»), а здесь занимал строку внизу (замечание 06.10.2026).
-            if (!boxesOnTop) ...mailboxes,
           ];
       return SafeArea(
         child: low
@@ -1996,7 +2039,15 @@ class _DrawerMiddle {
   final List<Widget> favorites;
   const _DrawerMiddle({required this.folders, required this.favoritesBand, required this.favorites});
 
-  List<Widget> flat() => [...?folders, ?favoritesBand, ...favorites];
+  /// Всё подряд, в порядке [order], — когда части прокручиваются вместе.
+  List<Widget> flat(List<DrawerBlock> order, Widget? foldersBand, List<Widget> Function(DrawerBlock) solid) => [
+        for (final b in order)
+          ...switch (b) {
+            DrawerBlock.folders => [?foldersBand, ...?folders],
+            DrawerBlock.favorites => [?favoritesBand, ...favorites],
+            _ => solid(b),
+          },
+      ];
 
   /// Меньше этой высоты части друг над другом не помещаются: четыре строки
   /// папок, полоса «Избранного» и ряд плиток.
@@ -2006,44 +2057,46 @@ class _DrawerMiddle {
       (favorites.isEmpty ? 0.0 : 72.0);
 }
 
-enum _Mid { folders, favBand, fav }
+enum _Mid { folderBand, folders, favBand, fav, between }
 
 /// Папкам — не меньше [MailDrawer._minFolderRows] строк, «Избранному» — его
 /// высота, но не больше 60 % места, пока рядом папки; папки занимают всё
-/// остальное. «Избранное» прижато к низу.
+/// остальное. Папки свёрнуты или убраны — их место пустое, и «Избранное»
+/// остаётся у своего края. Части — сверху вниз в порядке [order].
 class _MiddleLayout extends MultiChildLayoutDelegate {
   final double folderRow;
-  _MiddleLayout(this.folderRow);
+  final List<_Mid> order;
+  _MiddleLayout(this.folderRow, this.order);
 
   @override
   void performLayout(Size size) {
+    final heights = <_Mid, double>{};
     double lay(_Mid id, double maxHeight, {bool fill = false}) {
       if (!hasChild(id)) return 0;
       final h = max(0.0, maxHeight);
-      return layoutChild(id, BoxConstraints(
+      return heights[id] = layoutChild(id, BoxConstraints(
         minWidth: size.width, maxWidth: size.width, minHeight: fill ? h : 0, maxHeight: h)).height;
     }
 
-    final band = lay(_Mid.favBand, size.height);
-    final free = max(0.0, size.height - band);
+    // Полосы и части целиком — своей высоты, как в столбце.
+    final area = size.height - lay(_Mid.folderBand, double.infinity) - lay(_Mid.between, double.infinity);
+    final free = max(0.0, area - lay(_Mid.favBand, double.infinity));
     final fav = lay(
         _Mid.fav,
         hasChild(_Mid.folders)
-            ? min(size.height * 0.6, free - MailDrawer._minFolderRows * folderRow)
+            ? min(area * 0.6, free - MailDrawer._minFolderRows * folderRow)
             : free);
     lay(_Mid.folders, free - fav, fill: true);
 
-    void put(_Mid id, double at) {
-      if (hasChild(id)) positionChild(id, Offset(0, at));
+    var y = 0.0;
+    for (final id in order) {
+      if (hasChild(id)) positionChild(id, Offset(0, y));
+      y += heights[id] ?? (id == _Mid.folders ? free - fav : 0);
     }
-
-    put(_Mid.folders, 0);
-    put(_Mid.favBand, free - fav);
-    put(_Mid.fav, size.height - fav);
   }
 
   @override
-  bool shouldRelayout(_MiddleLayout old) => old.folderRow != folderRow;
+  bool shouldRelayout(_MiddleLayout old) => old.folderRow != folderRow || !listEquals(old.order, order);
 }
 
 /// Тайл папки (и пункта избранного). У папки с подпапками — стрелка

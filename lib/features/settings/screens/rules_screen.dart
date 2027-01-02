@@ -144,7 +144,7 @@ class RulesScreen extends ConsumerWidget {
 
   /// Доступны ли серверные правила для активного аккаунта (EWS с capability).
   bool _serverRulesAvailable(WidgetRef ref) {
-    final acc = ref.read(accountOrActiveProvider(accountId));
+    final acc = ref.read(settingsBoxProvider(accountId));
     return acc != null && TransportCapabilities.forAccount(acc).serverRules;
   }
 
@@ -155,7 +155,7 @@ class RulesScreen extends ConsumerWidget {
   ///    удалить её.
   /// При ошибке правило сохраняется как клиентское (деградация безопасна).
   Future<AutoRule> _syncServerRule(WidgetRef ref, AutoRule rule) async {
-    final acc = ref.read(accountOrActiveProvider(accountId));
+    final acc = ref.read(settingsBoxProvider(accountId));
     final caps = acc == null ? null : TransportCapabilities.forAccount(acc);
     final ews = ref.read(ewsServiceProvider);
 
@@ -209,7 +209,7 @@ class RulesScreen extends ConsumerWidget {
     final rules = ref.read(autoRulesProvider.notifier);
     // Если у правила есть серверная копия — снять её с сервера.
     if (rule.serverRuleId != null) {
-      final acc = ref.read(accountOrActiveProvider(accountId));
+      final acc = ref.read(settingsBoxProvider(accountId));
       if (acc != null && TransportCapabilities.forAccount(acc).serverRules) {
         await ref.read(ewsServiceProvider).deleteInboxRule(acc, rule.serverRuleId!);
       }

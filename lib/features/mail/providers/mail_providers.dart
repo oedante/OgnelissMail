@@ -168,10 +168,6 @@ final accountsProvider =
   return notifier;
 });
 
-/// Текущий активный аккаунт
-/// Аккаунт по id, иначе — активный. Экраны настроек аккаунта (автоответ,
-/// синхронизация папок, подписи, правила) открываются из экрана аккаунта с
-/// его id и должны работать с ним, а не с тем, что выбран в списке писем.
 /// Время последней успешной синхронизации аккаунта — прямо из БД. Через
 /// список аккаунтов его не проводим: каждое обновление списка пересоздаёт
 /// провайдер писем, и список дёргался бы после каждой синхронизации.
@@ -182,14 +178,15 @@ final lastSyncAtProvider = StreamProvider.family<DateTime?, String>((ref, accoun
       .map((r) => r?.lastSyncAt);
 });
 
-final accountOrActiveProvider = Provider.family<AccountModel?, String?>((ref, id) {
-  if (id != null) {
-    final found = ref.watch(accountsProvider).where((a) => a.id == id).firstOrNull;
-    if (found != null) return found;
-  }
-  return ref.watch(activeAccountProvider);
-});
+/// Ящик экрана настроек (автоответ, папки, подписи, правила). Назван [id] —
+/// только он: удалён или скрыт — null, и правка останавливается
+/// (`BoxGate`). До 02.01.2027 вместо него подставлялся активный, и правка
+/// уходила в чужой ящик. Не назван — активный.
+final settingsBoxProvider = Provider.family<AccountModel?, String?>((ref, id) => id == null
+    ? ref.watch(activeAccountProvider)
+    : ref.watch(accountsProvider).where((a) => a.id == id).firstOrNull);
 
+/// Текущий активный аккаунт.
 final activeAccountProvider = Provider<AccountModel?>((ref) {
   final accounts = ref.watch(accountsProvider);
   final settings = ref.watch(settingsProvider);

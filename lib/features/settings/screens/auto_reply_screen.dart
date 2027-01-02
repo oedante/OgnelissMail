@@ -11,6 +11,7 @@
 // Готовые тексты по причине (4 языка) с датой возвращения и тем, кто
 // замещает; текст можно поправить. Итог и ошибки — строкой на экране.
 
+import '../widgets/box_gate.dart' show BoxHeader;
 import '../../../widgets/ui/wheel_pickers.dart';
 import 'dart:async';
 
@@ -108,7 +109,7 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
   bool _serverSide(AccountModel? a) => a != null && a.isMsExchange;
 
   Future<void> _load() async {
-    final account = ref.read(accountOrActiveProvider(widget.accountId));
+    final account = ref.read(settingsBoxProvider(widget.accountId));
     if (account == null) {
       setState(() => _loading = false);
       return;
@@ -228,7 +229,7 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
   }
 
   Future<void> _save() async {
-    final account = ref.read(accountOrActiveProvider(widget.accountId));
+    final account = ref.read(settingsBoxProvider(widget.accountId));
     final l10n = AppLocalizations.of(context);
     if (account == null) return;
     setState(() {
@@ -340,11 +341,16 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
     return l10n.tr('oofStatusOn');
   }
 
+  bool get _dirty => _savedState != null && !_saving && _snapshot() != _savedState;
+
+  /// Сменить ящик, не потеряв правку: сначала вопрос.
+  Future<bool> _canLeave() async => !_dirty || await confirmLeaveUnsaved(context);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final account = ref.watch(accountOrActiveProvider(widget.accountId));
+    final account = ref.watch(settingsBoxProvider(widget.accountId));
     final serverSide = _serverSide(account);
     final muted = AppColors.mutedText(context);
     final fmt = ClockFormat.at('EEE, d MMM', l10n.localeCode);
@@ -359,7 +365,7 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
         );
 
     return UnsavedGuard(
-      isDirty: () => _savedState != null && !_saving && _snapshot() != _savedState,
+      isDirty: () => _dirty,
       listenable: Listenable.merge([_internal, _external]),
       child: Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
@@ -389,10 +395,7 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
               : ListView(
                   padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xxl),
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(Space.l, Space.xs, Space.l, 0),
-                      child: Text(account.email, style: theme.textTheme.titleSmall),
-                    ),
+                    BoxHeader(account: account, where: (a) => !a.isOnlineArchive, canLeave: _canLeave),
                     if (serverSide && _status(l10n).isNotEmpty) note(AppIcons.info, _status(l10n)),
                     if (_otherEmail != null)
                       note(AppIcons.info, l10n.tr('oofOtherAccount').replaceAll('{email}', _otherEmail!)),

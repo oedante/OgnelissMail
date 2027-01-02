@@ -27,6 +27,7 @@ import '../../../services/mail/dav/dav_credentials.dart';
 import '../../../services/mail/dav/dav_pim_service.dart';
 import '../../../widgets/common/app_sheet.dart';
 import '../../../widgets/ui/settings_group.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class DavPimItem extends ConsumerStatefulWidget {
   final AccountModel account;
@@ -120,7 +121,7 @@ class _DavPimItemState extends ConsumerState<DavPimItem> {
                       contentPadding: const EdgeInsets.symmetric(vertical: Space.s),
                       suffixIcon: IconButton(
                         tooltip: AppLocalizations.of(ctx).tr(hidden.contains(c) ? 'showPassword' : 'hidePassword'),
-                        icon: Icon(hidden.contains(c) ? AppIcons.visibility : AppIcons.visibility_off),
+                        icon: SwapIcon(hidden.contains(c) ? AppIcons.visibility : AppIcons.visibility_off),
                         onPressed: () => setField(() => hidden.contains(c) ? hidden.remove(c) : hidden.add(c)),
                       ),
                     ),

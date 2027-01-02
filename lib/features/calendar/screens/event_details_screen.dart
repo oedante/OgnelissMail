@@ -19,7 +19,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../widgets/common/message_sheet.dart' show showMessageSheet;
 import '../../../core/theme/tokens.dart';
 import '../../../core/theme/app_theme.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -48,7 +47,7 @@ import '../../../services/mail/engine/mail_engine_service.dart' show mailEngineS
 import '../../../widgets/ui/action_sheet.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../core/utils/avatar_colors.dart';
-import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
+import '../../../widgets/common/inline_notice.dart' show copyText, showInlineNotice;
 import '../join_meeting.dart';
 import '../../../widgets/common/quick_long_press.dart' show secondaryAsHold;
 import '../../../core/logging/app_logger.dart';
@@ -559,7 +558,7 @@ class _EventDetails extends ConsumerWidget {
           : links.isEmpty
               ? null
               : () => open(links.first.href, place.substring(links.first.start, links.first.end)),
-      onLongPress: () => _copy(context, l10n, place),
+      onLongPress: () => _copy(l10n, place),
     );
   }
 
@@ -573,11 +572,7 @@ class _EventDetails extends ConsumerWidget {
         mode: LaunchMode.externalApplication);
   }
 
-  static void _copy(BuildContext context, AppLocalizations l10n, String text) {
-    Clipboard.setData(ClipboardData(text: text));
-    HapticFeedback.selectionClick();
-    showInlineNotice(l10n.tr('copied'), duration: const Duration(seconds: 2));
-  }
+  static void _copy(AppLocalizations l10n, String text) => copyText(text, l10n.tr('copied'));
 }
 
 /// Ответы участников моего собрания (1.6.7): сводка «приняли / под вопросом /
@@ -1215,7 +1210,7 @@ class _PeopleGroupState extends State<_PeopleGroup> {
       if (collapsible)
         ListTile(
           key: const ValueKey('event_people_toggle'),
-          leading: Icon(_all ? AppIcons.expand_less : AppIcons.expand_more),
+          leading: TurnIcon(open: _all),
           title: Text(_all ? l10n.tr('collapse') : l10n.tr('showAllN').replaceAll('{n}', '${list.length}')),
           onTap: () => setState(() => _all = !_all),
         ),

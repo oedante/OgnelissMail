@@ -163,7 +163,7 @@ class _ArchiveListScreenState extends ConsumerState<ArchiveListScreen> {
             if (widget.folderId != null)
               IconButton(
                 tooltip: _searching ? l10n.tr('cancel') : l10n.search,
-                icon: Icon(_searching ? AppIcons.close : AppIcons.search),
+                icon: SwapIcon(_searching ? AppIcons.close : AppIcons.search),
                 onPressed: () {
                   setState(() {
                     _searching = !_searching;

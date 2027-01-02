@@ -54,7 +54,7 @@ import '../../../widgets/common/app_sheet.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../person_names.dart';
 import '../contact_prefs.dart';
-import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice;
+import '../../../widgets/common/inline_notice.dart' show copyText, showInlineError, showInlineNotice;
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../../services/mail/focus_mode_service.dart' show focusModeProvider;
 import '../../../core/utils/person_names.dart' show PersonNames;
@@ -1059,13 +1059,13 @@ class _ContactTile extends ConsumerWidget {
             PeekAction(
               icon: AppIcons.content_copy,
               label: l10n.tr('copyEmail'),
-              onTap: () => unawaited(Clipboard.setData(ClipboardData(text: email))),
+              onTap: () => copyText(email, l10n.tr('copied')),
             ),
           if ((phone ?? '').trim().isNotEmpty)
             PeekAction(
               icon: AppIcons.content_copy,
               label: l10n.tr('copyPhone'),
-              onTap: () => unawaited(Clipboard.setData(ClipboardData(text: phone!.trim()))),
+              onTap: () => copyText(phone!.trim(), l10n.tr('copied')),
             ),
         ]),
         PeekGroup(title: l10n.tr('peekGroupPerson'), items: [
@@ -1113,10 +1113,7 @@ class _ContactTile extends ConsumerWidget {
           PeekAction(
             icon: AppIcons.content_copy,
             label: l10n.tr('copy'),
-            onTap: () {
-              unawaited(Clipboard.setData(ClipboardData(text: copy)));
-              unawaited(HapticFeedback.selectionClick());
-            },
+            onTap: () => copyText(copy, l10n.tr('copied')),
           ),
         // «Все письма от» — вместо «Изменить» (1.6.49+95); без адреса —
         // по-прежнему «Изменить».
@@ -1482,10 +1479,7 @@ class _ContactCard extends ConsumerWidget {
     }
 
     void write() => afterClose((ctx) => GoRouter.of(ctx).push('/compose?to=${Uri.encodeComponent(email)}'));
-    void copy(String text) {
-      unawaited(Clipboard.setData(ClipboardData(text: text)));
-      unawaited(HapticFeedback.selectionClick());
-    }
+    void copy(String text) => copyText(text, l10n.tr('copied'));
 
     final quick = <PeekAction>[
       if (email.isNotEmpty) PeekAction(icon: AppIcons.mail, label: l10n.tr('writeEmail'), keepOpen: true, onTap: write),

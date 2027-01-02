@@ -11,12 +11,12 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/security/certificate_pinning_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/ui/app_dialog.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// true — пользователь решил доверять сертификату.
 Future<bool> showCertificateTrustDialog(BuildContext context, RejectedCertificate c) async {
@@ -62,9 +62,11 @@ Future<bool> showCertificateTrustDialog(BuildContext context, RejectedCertificat
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Clipboard.setData(ClipboardData(text: c.fingerprintHex)),
-          child: Text(l10n.tr('copy')),
+        TickButton.text(
+          icon: AppIcons.content_copy,
+          label: l10n.tr('copy'),
+          done: l10n.tr('copied'),
+          onPressed: TickButton.copy(() => c.fingerprintHex),
         ),
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.tr('cancel'))),
         FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('certTrust'))),

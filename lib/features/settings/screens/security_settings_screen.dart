@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/security/certificate_pinning_service.dart';
@@ -20,6 +19,7 @@ import '../../../widgets/ui/settings_group.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../widgets/domain_dialog.dart';
 import '../../../widgets/ui/app_dialog.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class SecuritySettingsScreen extends ConsumerStatefulWidget {
   const SecuritySettingsScreen({super.key});
@@ -140,10 +140,12 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
                     ListTile(
                       dense: true,
                       title: Text(fp, style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      trailing: IconButton(
-                        tooltip: l10n.tr('copy'),
-                        icon: const Icon(AppIcons.content_copy, size: Sizes.iconInline),
-                        onPressed: () => Clipboard.setData(ClipboardData(text: fp)),
+                      trailing: TickButton(
+                        icon: AppIcons.content_copy,
+                        size: Sizes.iconInline,
+                        label: l10n.tr('copy'),
+                        done: l10n.tr('copied'),
+                        onPressed: TickButton.copy(() => fp),
                       ),
                     ),
                   TextButton.icon(

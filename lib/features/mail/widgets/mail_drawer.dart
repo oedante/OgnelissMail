@@ -2204,7 +2204,7 @@ class _FolderTile extends StatelessWidget {
               hasChildren
                   ? IconButton(
                       tooltip: expanded ? l10n.tr('collapse') : l10n.tr('expand'),
-                      icon: Icon(expanded ? AppIcons.expand_less : AppIcons.expand_more, size: 20),
+                      icon: TurnIcon(open: expanded, size: 20),
                       onPressed: () {
                         HapticFeedback.selectionClick();
                         onToggle?.call();
@@ -2341,8 +2341,7 @@ class _FavoritesEditor extends ConsumerWidget {
           if (f.isFavorite) sizeToggle(FavoriteIconOnlyNotifier.folderKey(f.accountId, f.id)),
           IconButton(
             tooltip: f.isFavorite ? l10n.tr('removeFromFavorites') : l10n.tr('addToFavorites'),
-            icon: Icon(AppIcons.star, fill: f.isFavorite ? 1 : 0,
-                color: f.isFavorite ? theme.colorScheme.primary : null),
+            icon: FillIcon(AppIcons.star, on: f.isFavorite, color: theme.colorScheme.primary),
             onPressed: () => MailDrawer.setFolderFavorite(ref, f, !f.isFavorite),
           ),
         ]),
@@ -2543,7 +2542,7 @@ class _DrawerBand extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final arrow = IconButton(
       tooltip: l10n.tr(collapsed ? 'expand' : 'collapse'),
-      icon: Icon(collapsed ? AppIcons.expand_more : AppIcons.expand_less,
+      icon: TurnIcon(open: !collapsed,
           size: 20, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
       onPressed: toggle,
     );

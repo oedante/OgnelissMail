@@ -3,11 +3,10 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
-import 'package:flutter/services.dart';
 import '../../../data/models/email_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
+import '../../../widgets/common/inline_notice.dart' show copyText;
 import '../../../widgets/common/quick_long_press.dart' show secondaryAsHold;
 import '../../../core/utils/clock_format.dart';
 
@@ -64,17 +63,9 @@ class EmailHeaderExpanded extends StatelessWidget {
           ),
           Expanded(
             child: GestureDetector(
-              onLongPress: copyable ? () {
-                Clipboard.setData(ClipboardData(text: value));
-                showInlineNotice(l10n.copied, duration: const Duration(seconds: 2));
-              } : null,
+              onLongPress: copyable ? () => copyText(value, l10n.copied) : null,
               // Правая кнопка мыши — скопировать, как удержание (14.11.2026).
-              onSecondaryTapUp: copyable
-                  ? secondaryAsHold(() {
-                      Clipboard.setData(ClipboardData(text: value));
-                      showInlineNotice(l10n.copied, duration: const Duration(seconds: 2));
-                    })
-                  : null,
+              onSecondaryTapUp: copyable ? secondaryAsHold(() => copyText(value, l10n.copied)) : null,
               child: Text(value, style: Theme.of(context).textTheme.bodySmall),
             ),
           ),

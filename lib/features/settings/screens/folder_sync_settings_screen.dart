@@ -199,7 +199,7 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
         if (canNotify)
           IconButton(
             tooltip: l10n.tr(notifyOn ? 'folderNotifyOn' : 'folderNotifyOff'),
-            icon: Icon(notifyOn ? AppIcons.notifications_active : AppIcons.notifications_off,
+            icon: SwapIcon(notifyOn ? AppIcons.notifications_active : AppIcons.notifications_off,
                 color: notifyOn ? scheme.primary : scheme.onSurfaceVariant),
             // Папка не синхронизируется — уведомлять не о чем.
             onPressed: f.isSynced

@@ -6,7 +6,6 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import '../../../widgets/ui/search_decoration.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_icons.dart';
@@ -136,11 +135,11 @@ class _ArchiveItemsScreenState extends ConsumerState<ArchiveItemsScreen> {
               const SizedBox(height: Space.m),
               Align(
                 alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  icon: const Icon(AppIcons.content_copy, size: 18),
-                  label: Text(l10n.tr('copy')),
-                  onPressed: () => Clipboard.setData(ClipboardData(
-                      text: [it.title, for (final (k, v) in rows) '$k: $v'].join('\n'))),
+                child: TickButton.text(
+                  icon: AppIcons.content_copy,
+                  label: l10n.tr('copy'),
+                  done: l10n.tr('copied'),
+                  onPressed: TickButton.copy(() => [it.title, for (final (k, v) in rows) '$k: $v'].join('\n')),
                 ),
               ),
             ],

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
 import 'package:ogneliss/features/mail/widgets/mail_native_body.dart';
+import 'package:ogneliss/widgets/common/inline_notice.dart';
 import 'package:ogneliss/widgets/common/quick_long_press.dart';
 
 Future<void> _rightClick(WidgetTester tester, Finder f) => _rightClickAt(tester, tester.getCenter(f));
@@ -121,6 +122,8 @@ void main() {
     await tester.tap(find.text('Копировать'));
     await tester.pumpAndSettle();
     expect(copied, ['https://example.com/smeta']);
+    expect(appNotice.value?.text, 'Скопировано', reason: 'нажатие не остаётся без ответа');
+    hideInlineError();
     expect(links, isEmpty, reason: 'копирование не открывает ссылку');
 
     await _rightClickAt(tester, word('Анна'));
@@ -128,6 +131,7 @@ void main() {
     await tester.tap(find.text('Копировать адрес'));
     await tester.pumpAndSettle();
     expect(copied.last, 'anna@corp.example');
+    hideInlineError();
 
     // Кнопку подержали (дольше 100 мс): меню одно — ссылки, без меню
     // выделения текста.

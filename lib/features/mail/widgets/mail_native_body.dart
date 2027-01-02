@@ -44,7 +44,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html_parser;
 
@@ -69,6 +68,7 @@ import '../../../widgets/common/peek_card.dart' show AppMenuEntry, showAnchoredM
 import '../../../core/theme/app_icons.dart';
 import '../../../services/mail/letter_fonts.dart';
 import '../../../core/theme/ui_font_loader.dart' show UiFontLoader;
+import '../../../widgets/common/inline_notice.dart' show copyText;
 
 // ───────────────────────── модель (передаётся из изолята) ─────────────────────────
 
@@ -1511,7 +1511,7 @@ class _MailNativeBodyState extends State<MailNativeBody> {
         widget.onLink(href, text);
       case 'copy':
         final value = mail ? Uri.decodeComponent(href.substring(7).split('?').first) : href;
-        await Clipboard.setData(ClipboardData(text: value));
+        copyText(value, l10n.tr('copied'));
     }
   }
 

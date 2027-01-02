@@ -37,6 +37,7 @@ import 'attachment_preview_screen.dart';
 import '../../../widgets/common/quick_long_press.dart' show SecondaryTap;
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/common/inline_notice.dart' show copyText;
 
 /// Вложение беседы и его письмо.
 typedef ConversationFile = ({EmailAttachment file, EmailModel email});
@@ -197,10 +198,7 @@ class _ConversationFilesScreenState extends ConsumerState<ConversationFilesScree
       itemBuilder: (context, i) {
         final l = links[i];
         final sub = [l.host, l.from, AppDateFormat.dayMonth(context, l.at)].join(' · ');
-        void copy() {
-          unawaited(Clipboard.setData(ClipboardData(text: l.url)));
-          unawaited(HapticFeedback.mediumImpact());
-        }
+        void copy() => copyText(l.url, l10n.tr('copied'));
         // Правая кнопка мыши — то же, что удержание (14.11.2026).
         return SecondaryTap(
           onTap: copy,

@@ -115,6 +115,11 @@ void main() {
     'lib/core/theme/tokens.dart',
   });
 
+  // «Человек нажал — приложение отвечает всегда» (владелец 02.01.2027 — ещё и
+  // движением на самой кнопке): голая запись в буфер молчит.
+  only('копирование отвечает', RegExp(r'(?:onPressed|onTap|onLongPress): \(\) => (?:unawaited\()?Clipboard\.setData'),
+      'TickButton.copy — на кнопке, copyText — в меню и по удержанию');
+
   only('загрузка экрана — общая', RegExp(r'Center\(child: CircularProgressIndicator\(\)\)'), 'LoadingCenter');
 
   test('одно действие — один значок', () {

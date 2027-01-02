@@ -17,6 +17,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/errors/error_text.dart';
@@ -97,6 +98,14 @@ void showInlineNotice(String text, {String? log, String? actionLabel, VoidCallba
         kind: AppNoticeKind.info, actionLabel: hasAction ? actionLabel : null, onAction: hasAction ? onAction : null),
     hasAction ? ActionTime.of(duration ?? const Duration(seconds: 8)) : duration ?? const Duration(seconds: 5),
   );
+}
+
+/// Скопировать и сказать об этом ([notice] — «Скопировано»): пункты меню и
+/// удержание. Кнопка на экране отвечает сама — TickButton.copy.
+void copyText(String text, String notice) {
+  Clipboard.setData(ClipboardData(text: text)).ignore();
+  HapticFeedback.selectionClick().ignore();
+  showInlineNotice(notice, duration: const Duration(seconds: 2));
 }
 
 void hideInlineError() {

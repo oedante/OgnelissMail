@@ -28,7 +28,7 @@ import '../../../data/providers/shared_prefs_provider.dart';
 import '../../mail/providers/mail_providers.dart' show accountsProvider;
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/text_scale_cap.dart';
-import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice;
+import '../../../widgets/common/inline_notice.dart' show copyText, showInlineError, showInlineNotice;
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../widgets/report_preview.dart';
 import '../../../widgets/ui/app_menu_button.dart';
@@ -149,6 +149,7 @@ class _LogViewerScreenState extends ConsumerState<LogViewerScreen> {
 
   /// Windows: открыть папку журнала в Проводнике с выделенным файлом.
   Future<void> _openFolder() async {
+    final l10n = AppLocalizations.of(context);
     final path = AppLogger.logFilePath;
     if (path == null) return;
     try {
@@ -160,7 +161,7 @@ class _LogViewerScreenState extends ConsumerState<LogViewerScreen> {
       }
     } catch (e) {
       AppLogger.warning('Не удалось открыть папку журнала: $e');
-      await Clipboard.setData(ClipboardData(text: path));
+      copyText(path, '${l10n.tr('logPathCopied')} $path');
     }
   }
 

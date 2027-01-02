@@ -2623,30 +2623,17 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
 
   /// Кнопка ленты вложений: «Скачать все» → после скачивания «Сохранить».
   Widget _attachmentsAction(EmailModel email, List<EmailAttachment> list, AppLocalizations l10n) {
-    if (_busyAll) {
-      return SizedBox(
-        width: UiZoom.tap(context),
-        height: UiZoom.tap(context),
-        child: const Center(child: SizedBox(width: Sizes.iconRow, height: Sizes.iconRow, child: CircularProgressIndicator(strokeWidth: 2))),
-      );
-    }
     final allLocal = list.isNotEmpty && list.every((a) => _attachmentStates[a.id]?.localPath != null);
     final many = list.length > 1;
-    return allLocal
-        ? IconButton.filledTonal(
-            style: IconButton.styleFrom(shape: Radii.buttonShape),
-            tooltip: l10n.tr(DownloadSaver.supported
-                ? (many ? 'saveAllToDownloads' : 'saveToDownloads')
-                : (many ? 'saveAll' : 'attachShareSave')),
-            icon: const Icon(AppIcons.save_alt),
-            onPressed: () => _saveAll(email),
-          )
-        : IconButton.filledTonal(
-            style: IconButton.styleFrom(shape: Radii.buttonShape),
-            tooltip: l10n.tr(many ? 'downloadAll' : 'downloadAttachment'),
-            icon: const Icon(AppIcons.download),
-            onPressed: () => _downloadAll(email),
-          );
+    return TickButton.tonal(
+      icon: allLocal ? AppIcons.save_alt : AppIcons.download,
+      label: l10n.tr(!allLocal
+          ? (many ? 'downloadAll' : 'downloadAttachment')
+          : DownloadSaver.supported
+              ? (many ? 'saveAllToDownloads' : 'saveToDownloads')
+              : (many ? 'saveAll' : 'attachShareSave')),
+      onPressed: () => allLocal ? _saveAll(email) : _downloadAll(email),
+    );
   }
 
   Widget _attachmentChip(EmailAttachment att, ThemeData theme, AppLocalizations l10n) {
@@ -4117,12 +4104,12 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   /// Скачать все вложения письма. Последовательно — параллельные запросы к
   /// одному ящику всё равно выстроятся в очередь (см. мьютекс в imap_service),
   /// а так виден прогресс и не рвётся соединение.
-  Future<void> _downloadAll(EmailModel email) async {
+  Future<bool> _downloadAll(EmailModel email) async {
     final l10n = AppLocalizations.of(context);
     // Аккаунт мог быть удалён, пока экран открыт: firstWhere без orElse
     // бросал бы StateError и ронял операцию.
     final account = ref.read(accountsProvider).where((a) => a.id == widget.accountId).firstOrNull;
-    if (account == null) return;
+    if (account == null) return false;
 
     setState(() => _busyAll = true);
     var done = 0, failed = 0;
@@ -4141,23 +4128,24 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
         failed++;
       }
     }
-    if (!mounted) return;
+    if (!mounted) return false;
     setState(() => _busyAll = false);
     if (failed == 0) {
       showInlineNotice(l10n.tr('downloadedN').replaceAll('{done}', '$done'));
     } else {
       showInlineError(l10n.tr('downloadedNFailed').replaceAll('{done}', '$done').replaceAll('{failed}', '$failed'));
     }
+    return failed == 0;
   }
 
   /// Сохранить все вложения: сначала докачиваем недостающие, затем отдаём
   /// системному листу «Поделиться» — он умеет «Сохранить в Файлы»/«Загрузки».
-  Future<void> _saveAll(EmailModel email) async {
+  Future<bool> _saveAll(EmailModel email) async {
     // Аккаунт мог быть удалён, пока экран открыт: firstWhere без orElse
     // бросал бы StateError и ронял операцию.
     final l10n = AppLocalizations.of(context);
     final account = ref.read(accountsProvider).where((a) => a.id == widget.accountId).firstOrNull;
-    if (account == null) return;
+    if (account == null) return false;
 
     setState(() => _busyAll = true);
     final items = <({String path, String name})>[];
@@ -4177,23 +4165,23 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
         }
       } catch (_) {}
     }
-    if (!mounted) return;
+    if (!mounted) return false;
     setState(() => _busyAll = false);
 
     if (items.isEmpty) {
       showInlineError(l10n.tr('attachDownloadFailed'));
-      return;
+      return false;
     }
     // Android и компьютер — сразу в «Загрузки» (1.6.33); iPhone — лист
     // «Поделиться» («Сохранить в Файлы»).
     if (DownloadSaver.supported) {
-      await DownloadSaver.saveWithFeedback(context, items);
-      return;
+      return DownloadSaver.saveWithFeedback(context, items);
     }
     final files = [
       for (final it in items) XFile(await FileOpener.namedCopy(it.path, it.name), name: it.name),
     ];
     await appShare(ShareParams(files: files, subject: email.subject));
+    return false;
   }
 
   /// winmail.dat (TNEF) — контейнер Outlook: настоящие файлы лежат ВНУТРИ.

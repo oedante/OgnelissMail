@@ -82,8 +82,9 @@ class DownloadSaver {
   }
 
   /// Сохранить файлы и сказать итог плашкой («Открыть» — у одного файла).
-  static Future<void> saveWithFeedback(BuildContext context, List<({String path, String name})> items) async {
-    if (ManagedPolicy.deny(ManagedRule.share)) return;
+  /// true — сохранены все.
+  static Future<bool> saveWithFeedback(BuildContext context, List<({String path, String name})> items) async {
+    if (ManagedPolicy.deny(ManagedRule.share)) return false;
     final l10n = AppLocalizations.of(context);
     final saved = <SavedDownload>[];
     var failed = 0;
@@ -97,7 +98,7 @@ class DownloadSaver {
     }
     if (saved.isEmpty) {
       if (failed > 0) showInlineError(l10n.tr('saveToDownloadsFailed'));
-      return;
+      return false;
     }
     final one = saved.length == 1 && items.length == 1 ? items.first : null;
     final text = saved.length == 1
@@ -113,6 +114,7 @@ class DownloadSaver {
           : () => unawaited(FileOpener.open(saved.first.path ?? one.path,
               mime: AttachmentSafety.mimeOf(one.name), name: one.name)),
     );
+    return failed == 0;
   }
 
   /// Системный диалог «Сохранить как» (Android 7–9, компьютер без папки

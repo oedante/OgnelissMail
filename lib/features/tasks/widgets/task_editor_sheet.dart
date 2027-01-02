@@ -420,8 +420,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
                 DictationButton(field: _sayTitle),
                 IconButton(
                   tooltip: l10n.tr('important'),
-                  icon: Icon(AppIcons.star, fill: _important ? 1 : 0,
-                      color: _important ? AppColors.brandAmber : theme.hintColor),
+                  icon: FillIcon(AppIcons.star, on: _important, color: AppColors.brandAmber, offColor: theme.hintColor),
                   onPressed: () => setState(() => _important = !_important),
                 ),
               ],
@@ -913,7 +912,22 @@ class _RoundCheck extends StatelessWidget {
           color: value ? color : Colors.transparent,
           border: Border.all(color: value ? color : Theme.of(context).hintColor, width: 2),
         ),
-        child: value ? Icon(AppIcons.check, size: size * 0.7, color: Colors.white) : null,
+        // Галочка прорисовывается; при появлении строки движения нет. Цвет — по
+        // заливке: на светлой (тёмная тема) белая галочка терялась.
+        child: Center(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: value ? 1 : 0),
+            duration: Motion.ms(context, value ? Motion.glow : Motion.press),
+            curve: Motion.enter,
+            builder: (_, v, _) => v == 0
+                ? const SizedBox.shrink()
+                : DrawnTick(
+                    shown: v,
+                    size: size * 0.7,
+                    color: ThemeData.estimateBrightnessForColor(color) == Brightness.dark ? Colors.white : Colors.black,
+                  ),
+          ),
+        ),
       ))),
       ),
     );

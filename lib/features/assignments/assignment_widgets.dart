@@ -30,6 +30,7 @@ import '../compose/widgets/recipients_check.dart' show confirmOutgoing;
 import '../mail/providers/mail_providers.dart' show accountsProvider;
 import 'assignment_screen.dart' show assignmentAsk, assignmentReply;
 import '../../widgets/common/quick_long_press.dart' show secondaryAsHold;
+import '../../widgets/ui/motion_widgets.dart';
 
 /// Поручения, по которым внешних адресатов уже подтвердили (за запуск).
 final Set<String> _externalOk = {};
@@ -453,7 +454,7 @@ class AssignmentSubtaskRow extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: 6),
         child: Row(children: [
-          Icon(done ? AppIcons.check_circle : AppIcons.radio_button_unchecked,
+          SwapIcon(done ? AppIcons.check_circle : AppIcons.radio_button_unchecked,
               size: 20, color: done ? AppColors.successText(context) : assignmentStatusColor(v.status, context)),
           const SizedBox(width: Space.m),
           Expanded(

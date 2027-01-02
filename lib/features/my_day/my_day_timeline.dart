@@ -642,7 +642,7 @@ extension _MyDayTimeline on _MyDayScreenState {
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 28),
                 tooltip: l10n.tr(it.done ? 'taskReopen' : 'taskDone'),
-                icon: Icon(it.done ? AppIcons.check_circle : AppIcons.radio_button_unchecked,
+                icon: SwapIcon(it.done ? AppIcons.check_circle : AppIcons.radio_button_unchecked,
                     size: 18, fill: it.done ? 1 : 0, color: it.done ? AppColors.successText(context) : p),
                 onPressed: () => unawaited(_moveTask(t, it.done ? _Col.upcoming : _Col.done)),
               ),

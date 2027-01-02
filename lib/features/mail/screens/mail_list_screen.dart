@@ -1069,7 +1069,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
             IconButton(
               key: const ValueKey('mail_search_icon'),
               tooltip: _isSearching ? l10n.tr('cancel') : l10n.search,
-              icon: Icon(_isSearching ? AppIcons.close : AppIcons.search),
+              icon: SwapIcon(_isSearching ? AppIcons.close : AppIcons.search),
               onPressed: () {
                 setState(() {
                   _isSearching = !_isSearching;

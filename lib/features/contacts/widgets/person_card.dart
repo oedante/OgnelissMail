@@ -39,6 +39,7 @@ import '../contact_prefs.dart' show isVipEmail, toggleVipEmail;
 import '../../../services/mail/focus_mode_service.dart' show focusModeProvider;
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Открыть карточку человека. [accountId] — ящик письма: через него
 /// запрашивается адресная книга организации.
@@ -252,8 +253,7 @@ class _PersonCardState extends ConsumerState<_PersonCard> {
                       return IconButton(
                         isSelected: vip,
                         tooltip: l10n.tr(vip ? 'vipRemove' : 'vipAdd'),
-                        icon: const Icon(AppIcons.star),
-                        selectedIcon: const Icon(AppIcons.star, fill: 1, color: AppColors.brandAmber),
+                        icon: FillIcon(AppIcons.star, on: vip, color: AppColors.brandAmber),
                         onPressed: () => toggleVipEmail(ref, widget.email),
                       );
                     }),
@@ -342,10 +342,11 @@ class _PersonCardState extends ConsumerState<_PersonCard> {
                   SettingsSectionTitle(l10n.tr('peekGroupContact')),
                   SettingsGroup(children: [
                     row(AppIcons.mail, readableAddress(widget.email), 'E-mail',
-                        trailing: IconButton(
-                          tooltip: l10n.tr('copy'),
-                          icon: const Icon(AppIcons.content_copy),
-                          onPressed: () => Clipboard.setData(ClipboardData(text: widget.email)),
+                        trailing: TickButton(
+                          icon: AppIcons.content_copy,
+                          label: l10n.tr('copy'),
+                          done: l10n.tr('copied'),
+                          onPressed: TickButton.copy(() => widget.email),
                         )),
                     if ((p?.phoneWork ?? '').trim().isNotEmpty)
                       row(AppIcons.phone, p!.phoneWork!, l10n.tr('phoneWork'), phone: true, onTap: () => unawaited(PhoneActions.call(p.phoneWork!, l10n, context: context, email: widget.email))),

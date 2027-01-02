@@ -4,7 +4,6 @@
 // нет; в остальных ящиках шифровать новым ключом начинаем после согласия:
 // отпечаток можно сверить с отправителем по телефону.
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +14,7 @@ import '../../../data/models/account_model.dart' show AccountModel;
 import '../../../l10n/app_localizations.dart';
 import '../../../services/security/smime_service.dart';
 import '../../../widgets/ui/app_dialog.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Что удостоверяющие центры организации говорят о сертификате [signer].
 String smimeTrustText(SmimeTrust trust, SmimeCert signer, AppLocalizations l10n) => l10n
@@ -59,9 +59,12 @@ Future<bool> confirmPeerCertificate(BuildContext context, AccountModel account, 
         ]),
       ),
       actions: [
-        TextButton(
-            onPressed: () => Clipboard.setData(ClipboardData(text: cert.fingerprintHex)),
-            child: Text(l10n.tr('copy'))),
+        TickButton.text(
+          icon: AppIcons.content_copy,
+          label: l10n.tr('copy'),
+          done: l10n.tr('copied'),
+          onPressed: TickButton.copy(() => cert.fingerprintHex),
+        ),
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.tr('cancel'))),
         FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('accept'))),
       ],

@@ -33,6 +33,7 @@ import '../../../core/errors/error_text.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/glass_surface.dart';
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/common/inline_notice.dart' show copyText;
 
 class NotesScreen extends ConsumerStatefulWidget {
   const NotesScreen({super.key});
@@ -343,10 +344,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
           if (note.body.trim().isNotEmpty) 'body': note.body.trim(),
         }).toString());
     void share() => unawaited(appShare(ShareParams(text: text, subject: title)));
-    void copy() {
-      unawaited(Clipboard.setData(ClipboardData(text: text)));
-      unawaited(HapticFeedback.selectionClick());
-    }
+    void copy() => copyText(text, l10n.tr('copied'));
 
     unawaited(showPeekCard(
       context,

@@ -693,9 +693,10 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
           // На вкладке письма файловых действий нет.
           if (current != null) ...[
             ?_rotateAction(attIdx!, l10n),
-            IconButton(
-              icon: const Icon(AppIcons.save_alt),
-              tooltip: l10n.tr('save'),
+            TickButton(
+              key: ValueKey(current.filePath),
+              icon: AppIcons.save_alt,
+              label: l10n.tr('save'),
               onPressed: () => _saveOne(current),
             ),
             IconButton(
@@ -785,20 +786,21 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
   /// Сохранить файл. Через системный лист «Поделиться»: он даёт «Сохранить в
   /// Файлы»/«Загрузки» на всех платформах и не требует прав на запись в чужие
   /// каталоги — в отличие от самостоятельного выбора папки.
-  Future<void> _saveOne(PreviewItem item) async {
+  /// true — файл сохранён (лист «Поделиться» итога не говорит).
+  Future<bool> _saveOne(PreviewItem item) async {
     // Android и компьютер — сразу в «Загрузки» (1.6.33).
     if (DownloadSaver.supported) {
-      await DownloadSaver.saveWithFeedback(context, [(path: item.filePath, name: item.fileName)]);
-      return;
+      return DownloadSaver.saveWithFeedback(context, [(path: item.filePath, name: item.fileName)]);
     }
     try {
       await appShare(ShareParams(
           files: [XFile(await FileOpener.namedCopy(item.filePath, item.fileName), name: item.fileName)],
           subject: item.fileName));
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted) return false;
       showInlineError(AppLocalizations.of(context).tr('cannotOpenFile').replaceAll('{e}', shownErrorText(e, AppLocalizations.of(context))));
     }
+    return false;
   }
 
   Widget _page(int i, bool ru) {

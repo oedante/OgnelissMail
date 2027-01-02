@@ -101,7 +101,7 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
             decoration: InputDecoration(
               suffixIcon: IconButton(
                 tooltip: l10n.tr(hidden ? 'showPassword' : 'hidePassword'),
-                icon: Icon(hidden ? AppIcons.visibility : AppIcons.visibility_off),
+                icon: SwapIcon(hidden ? AppIcons.visibility : AppIcons.visibility_off),
                 onPressed: () => set(() => hidden = !hidden),
               ),
             ),

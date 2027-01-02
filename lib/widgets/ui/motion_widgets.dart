@@ -1,11 +1,27 @@
 // lib/widgets/ui/motion_widgets.dart
 // Общие движения интерфейса (01.01.2027): занятая кнопка, загрузка экрана и
 // подсветка изменённого места. Длительности — core/utils/motion.dart.
+//
+// Отклик кнопок (02.01.2027, просьба владельца: «на кнопки добавим
+// microinteractions»): [TickButton] — ход и итог работы на самой кнопке,
+// [FillIcon] — отметка звёздочкой, [SwapIcon] и [TurnIcon] — значок с двумя
+// состояниями. Каждое движение говорит, что изменилось; украшений нет.
 
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart' show Clipboard, ClipboardData, HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/utils/motion.dart';
+
+/// Прежний значок гаснет, новый проявляется на его месте.
+Widget _swap(Widget child, Animation<double> a) => FadeTransition(
+      opacity: a,
+      child: ScaleTransition(scale: Tween(begin: 0.8, end: 1.0).animate(a), child: child),
+    );
 
 /// Значок, который на время работы сменяется кругом ожидания на том же
 /// месте и того же размера: кнопка не меняет ширину, подпись не прыгает.
@@ -29,10 +45,7 @@ class BusyIcon extends StatelessWidget {
           duration: Motion.ms(context, Motion.swap),
           switchInCurve: Motion.enter,
           switchOutCurve: Motion.exit,
-          transitionBuilder: (child, a) => FadeTransition(
-            opacity: a,
-            child: ScaleTransition(scale: Tween(begin: 0.8, end: 1.0).animate(a), child: child),
-          ),
+          transitionBuilder: _swap,
           child: busy
               ? Padding(
                   key: const ValueKey('busy'),
@@ -180,4 +193,247 @@ class BusyDot extends StatelessWidget {
         builder: (_, v, child) => Opacity(opacity: v, child: child),
         child: SizedBox.square(dimension: size, child: const CircularProgressIndicator(strokeWidth: 2)),
       );
+}
+
+/// Значок с двумя состояниями (глаз у пароля, колокольчик папки, лупа и
+/// крестик): при смене один мягко заменяет другой.
+class SwapIcon extends StatelessWidget {
+  final IconData icon;
+  final double? size;
+  final double? fill;
+  final Color? color;
+
+  const SwapIcon(this.icon, {super.key, this.size, this.fill, this.color});
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+        duration: Motion.ms(context, Motion.swap),
+        switchInCurve: Motion.enter,
+        switchOutCurve: Motion.exit,
+        transitionBuilder: _swap,
+        child: Icon(icon, key: ValueKey(icon), size: size, fill: fill, color: color),
+      );
+}
+
+/// Стрелка «развернуть»: раскрыто — повёрнута вверх. [icon] смотрит вниз.
+class TurnIcon extends StatelessWidget {
+  final bool open;
+  final IconData icon;
+  final double? size;
+  final Color? color;
+
+  const TurnIcon({super.key, required this.open, this.icon = AppIcons.expand_more, this.size, this.color});
+
+  @override
+  Widget build(BuildContext context) => AnimatedRotation(
+        turns: open ? 0.5 : 0,
+        duration: Motion.ms(context, Motion.expand),
+        curve: Motion.move,
+        child: Icon(icon, size: size, color: color),
+      );
+}
+
+/// Отметка значком (звёздочка): включили — наливается цветом и на мгновение
+/// подрастает, сняли — просто гаснет. При появлении строки движения нет.
+class FillIcon extends StatelessWidget {
+  final IconData icon;
+  final bool on;
+
+  /// Цвет отмеченного и неотмеченного; null — цвет значков.
+  final Color? color;
+  final Color? offColor;
+  final double? size;
+
+  const FillIcon(this.icon, {super.key, required this.on, this.color, this.offColor, this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    final plain = IconTheme.of(context).color;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: on ? 1 : 0),
+      duration: Motion.ms(context, on ? Motion.glow : Motion.swap),
+      curve: Motion.enter,
+      builder: (_, v, _) => Transform.scale(
+        scale: on ? 1 + 0.2 * math.sin(math.pi * v) : 1,
+        child: Icon(icon, size: size, fill: v, color: Color.lerp(offColor ?? plain, color ?? plain, v)),
+      ),
+    );
+  }
+}
+
+/// Галочка, которая прорисовывается слева направо; [shown] — видимая доля.
+class DrawnTick extends StatelessWidget {
+  final double shown;
+  final double? size;
+  final Color? color;
+
+  const DrawnTick({super.key, required this.shown, this.size, this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final side = size ?? IconTheme.of(context).size ?? Sizes.icon;
+    return SizedBox.square(
+      dimension: side,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: ClipRect(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            widthFactor: shown.clamp(0, 1),
+            child: Icon(AppIcons.check, size: side, color: color),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum _TickLook { icon, tonal, text, outlined }
+
+/// Кнопка, которая сама показывает ход и итог: пока [onPressed] работает —
+/// круг (и второе нажатие не начнёт то же ещё раз), получилось — галочка и
+/// [done] вместо подписи, через полторы секунды — как было. Сообщение об
+/// ошибке показывает тот, кто работу делал.
+class TickButton extends StatefulWidget {
+  final IconData icon;
+
+  /// Подпись кнопки, у кнопки-значка — подсказка.
+  final String label;
+
+  /// Что говорит кнопка, когда получилось: «Скопировано». null — итог словами
+  /// сообщает тот, кто работу делал.
+  final String? done;
+
+  /// true — получилось.
+  final FutureOr<bool> Function() onPressed;
+  final double? size;
+  final Color? color;
+  final _TickLook _look;
+
+  const TickButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    this.done,
+    required this.onPressed,
+    this.size,
+    this.color,
+  }) : _look = _TickLook.icon;
+
+  /// Значок на подложке.
+  const TickButton.tonal({super.key, required this.icon, required this.label, this.done, required this.onPressed})
+      : _look = _TickLook.tonal,
+        size = null,
+        color = null;
+
+  /// Значок и подпись: «Скопировать» в окне или на листе.
+  const TickButton.text({super.key, required this.icon, required this.label, required this.done, required this.onPressed})
+      : _look = _TickLook.text,
+        size = 18,
+        color = null;
+
+  const TickButton.outlined({super.key, required this.icon, required this.label, required this.done, required this.onPressed})
+      : _look = _TickLook.outlined,
+        size = 18,
+        color = null;
+
+  /// Копирование [text] в буфер: [text] считается в момент нажатия.
+  static FutureOr<bool> Function() copy(String Function() text) => () async {
+        await Clipboard.setData(ClipboardData(text: text()));
+        return true;
+      };
+
+  @override
+  State<TickButton> createState() => _TickButtonState();
+}
+
+class _TickButtonState extends State<TickButton> {
+  /// Сколько держится галочка (время показа, не движение).
+  static const _hold = Duration(milliseconds: 1500);
+
+  bool _busy = false;
+  bool _done = false;
+  Timer? _back;
+
+  Future<void> _press() async {
+    if (_busy) return;
+    final work = widget.onPressed();
+    var ok = false;
+    if (work is Future<bool>) {
+      setState(() => _busy = true);
+      try {
+        ok = await work;
+      } finally {
+        if (mounted) setState(() => _busy = false);
+      }
+    } else {
+      ok = work;
+    }
+    if (!mounted || !ok) return;
+    HapticFeedback.selectionClick().ignore();
+    _back?.cancel();
+    setState(() => _done = true);
+    _back = Timer(_hold, () => setState(() => _done = false));
+  }
+
+  @override
+  void dispose() {
+    _back?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final w = widget;
+    final text = _done ? w.done ?? w.label : w.label;
+    final icon = BusyIcon(
+      busy: _busy,
+      size: w.size,
+      color: w.color,
+      icon: AnimatedSwitcher(
+        duration: Motion.ms(context, Motion.swap),
+        switchInCurve: Motion.enter,
+        switchOutCurve: Motion.exit,
+        transitionBuilder: _swap,
+        child: _done
+            ? TweenAnimationBuilder<double>(
+                key: const ValueKey('done'),
+                tween: Tween(begin: 0, end: 1),
+                duration: Motion.ms(context, Motion.glow),
+                curve: Motion.enter,
+                builder: (_, v, _) => DrawnTick(shown: v, size: w.size, color: w.color),
+              )
+            : Icon(w.icon, key: const ValueKey('idle'), size: w.size, color: w.color),
+      ),
+    );
+    void press() => unawaited(_press());
+    return Semantics(
+      // Диктор сам говорит «Скопировано»: подпись сменилась.
+      liveRegion: _done && w.done != null,
+      child: switch (w._look) {
+        _TickLook.icon => IconButton(tooltip: text, icon: icon, onPressed: press),
+        _TickLook.tonal => IconButton.filledTonal(
+            style: IconButton.styleFrom(shape: Radii.buttonShape),
+            tooltip: text,
+            icon: icon,
+            onPressed: press,
+          ),
+        _TickLook.text => TextButton.icon(icon: icon, label: _label(), onPressed: press),
+        _TickLook.outlined => OutlinedButton.icon(icon: icon, label: _label(), onPressed: press),
+      },
+    );
+  }
+
+  /// Место — по более длинной из двух подписей: кнопка не меняет ширину.
+  Widget _label() => Stack(alignment: AlignmentDirectional.centerStart, children: [
+        for (final (text, on) in [(widget.label, !_done), (widget.done!, _done)])
+          AnimatedOpacity(
+            opacity: on ? 1 : 0,
+            duration: Motion.ms(context, Motion.glow),
+            // Сначала гаснет прежнее слово, потом появляется новое: вместе
+            // они читались кашей.
+            curve: on ? const Interval(0.4, 1, curve: Motion.enter) : const Interval(0, 0.4, curve: Motion.exit),
+            child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+      ]);
 }

@@ -1515,7 +1515,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                 ? null
                 : IconButton(
                     tooltip: l10n.tr(_showPassword ? 'hidePassword' : 'showPassword'),
-                    icon: Icon(_showPassword ? AppIcons.visibility_off : AppIcons.visibility),
+                    icon: SwapIcon(_showPassword ? AppIcons.visibility_off : AppIcons.visibility),
                     onPressed: () => setState(() => _showPassword = !_showPassword),
                   ),
           ),
@@ -1564,7 +1564,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(_showAdvanced ? AppIcons.keyboard_arrow_up : AppIcons.keyboard_arrow_down,
+                    TurnIcon(open: _showAdvanced, icon: AppIcons.keyboard_arrow_down,
                         size: 20, color: scheme.primary),
                     const SizedBox(width: Space.xs),
                     Flexible(

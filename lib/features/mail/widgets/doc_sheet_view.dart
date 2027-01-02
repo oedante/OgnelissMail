@@ -39,6 +39,7 @@ import '../../../services/documents/doc_sheets.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
 import '../../../widgets/common/org_selection.dart';
 import '../../../services/security/managed_config.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class DocSheetView extends StatefulWidget {
   const DocSheetView({super.key, required this.doc});
@@ -370,7 +371,7 @@ class _DocSheetViewState extends State<DocSheetView> {
             if (c != null && long)
               IconButton(
                 tooltip: l10n.tr(_barOpen ? 'collapse' : 'expand'),
-                icon: Icon(_barOpen ? AppIcons.expand_less : AppIcons.expand_more),
+                icon: TurnIcon(open: _barOpen),
                 visualDensity: VisualDensity.compact,
                 onPressed: () => setState(() => _barOpen = !_barOpen),
               ),

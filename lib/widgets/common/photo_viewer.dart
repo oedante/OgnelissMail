@@ -5,7 +5,6 @@
 // 288 точек, см. photoImage).
 
 import 'dart:convert';
-import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show Uint8List;
 
@@ -17,6 +16,7 @@ import '../../l10n/app_localizations.dart';
 import 'image_actions.dart';
 import 'inline_notice.dart' show showInlineError, showInlineNotice;
 import '../../core/utils/motion.dart';
+import '../ui/motion_widgets.dart';
 
 /// Картинка без уменьшения: data URI или https-ссылка.
 ImageProvider? fullPhotoImage(String? photo) {
@@ -95,27 +95,26 @@ class _PhotoViewState extends State<_PhotoView> {
   Future<Uint8List?> Function()? get bytes => widget.bytes;
   String? get name => widget.name;
 
-  Future<void> _act(BuildContext context, String what) async {
+  /// true — скопировано или сохранено.
+  Future<bool> _act(BuildContext context, String what) async {
     final l10n = AppLocalizations.of(context);
     final b = await bytes?.call();
     if (b == null || b.isEmpty) {
       showInlineError(l10n.tr('error'));
-      return;
+      return false;
     }
     switch (what) {
       case 'copy':
-        if (await ImageActions.copy(b, name: name)) {
-          // Android 13+ сам показывает, что скопировано.
-          if (Platform.isIOS) showInlineNotice(l10n.tr('copied'));
-        } else {
-          showInlineError(l10n.tr('error'));
-        }
+        if (await ImageActions.copy(b, name: name)) return true;
+        showInlineError(l10n.tr('error'));
       case 'save':
         final r = await ImageActions.save(b, name: name);
         if (r != null) showInlineNotice(l10n.tr('savedToDownloads').replaceAll('{name}', r.name), log: 'фото сохранено');
+        return r != null;
       case 'share':
         await ImageActions.share(b, name: name);
     }
+    return false;
   }
 
   @override
@@ -172,16 +171,17 @@ class _PhotoViewState extends State<_PhotoView> {
               // Копировать, сохранить, поделиться (1.8.12).
               if (bytes != null) ...[
                 if (ImageActions.canCopy)
-                  IconButton(
-                    tooltip: AppLocalizations.of(context).tr('copy'),
+                  TickButton(
+                    icon: AppIcons.content_copy,
                     color: Colors.white,
-                    icon: const Icon(AppIcons.content_copy),
+                    label: AppLocalizations.of(context).tr('copy'),
+                    done: AppLocalizations.of(context).tr('copied'),
                     onPressed: () => _act(context, 'copy'),
                   ),
-                IconButton(
-                  tooltip: AppLocalizations.of(context).tr('save'),
+                TickButton(
+                  icon: AppIcons.download,
                   color: Colors.white,
-                  icon: const Icon(AppIcons.download),
+                  label: AppLocalizations.of(context).tr('save'),
                   onPressed: () => _act(context, 'save'),
                 ),
                 IconButton(

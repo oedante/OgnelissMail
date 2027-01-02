@@ -34,7 +34,7 @@ import '../../data/models/account_model.dart';
 import '../mail/providers/mail_providers.dart' show accountsProvider;
 import '../../l10n/app_localizations.dart';
 import '../../widgets/ui/action_sheet.dart';
-import '../../widgets/common/inline_notice.dart' show showInlineError;
+import '../../widgets/common/inline_notice.dart' show copyText, showInlineError;
 import '../../widgets/ui/app_dialog.dart';
 
 /// Мессенджер, связанный с номером в контактах телефона.
@@ -483,7 +483,7 @@ abstract final class PhoneActions {
       case 'sms':
         await sms(number, l10n);
       case 'copy':
-        await Clipboard.setData(ClipboardData(text: number));
+        copyText(number, l10n.tr('copied'));
       default:
         if (picked.startsWith('chat')) {
           final c = chats[int.parse(picked.substring(4))];

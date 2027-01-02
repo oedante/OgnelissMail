@@ -217,7 +217,7 @@ class _OwnDavFormState extends ConsumerState<OwnDavForm> {
                       ? null
                       : IconButton(
                           tooltip: l10n.tr(_hidden ? 'showPassword' : 'hidePassword'),
-                          icon: Icon(_hidden ? AppIcons.visibility : AppIcons.visibility_off),
+                          icon: SwapIcon(_hidden ? AppIcons.visibility : AppIcons.visibility_off),
                           onPressed: () => setState(() => _hidden = !_hidden),
                         ),
                 ),

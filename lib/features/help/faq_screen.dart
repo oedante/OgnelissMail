@@ -20,6 +20,7 @@ import '../../widgets/common/text_scale_cap.dart';
 import '../../widgets/ui/settings_group.dart';
 import 'faq_content.dart';
 import '../../core/utils/motion.dart';
+import '../../widgets/ui/motion_widgets.dart';
 
 class FaqScreen extends StatefulWidget {
   /// Раздел, который открыть сразу (id из [faqSections]).
@@ -182,7 +183,7 @@ class _FaqTile extends StatelessWidget {
               ),
             ]),
           ),
-          Icon(open ? AppIcons.expand_less : AppIcons.expand_more, color: scheme.onSurfaceVariant),
+          TurnIcon(open: open, color: scheme.onSurfaceVariant),
         ]),
       ),
     );

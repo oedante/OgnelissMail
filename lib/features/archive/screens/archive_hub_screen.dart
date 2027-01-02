@@ -26,6 +26,7 @@ import '../../../widgets/ui/section_band.dart';
 import '../archive_providers.dart';
 import '../archive_sheets.dart';
 import '../../../widgets/ui/empty_state.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class ArchiveHubScreen extends ConsumerStatefulWidget {
   const ArchiveHubScreen({super.key});
@@ -146,7 +147,7 @@ class _ArchiveHubScreenState extends ConsumerState<ArchiveHubScreen> {
         child: SectionBand(
           title: a.label,
           count: a.messages,
-          trailing: Icon(open ? AppIcons.expand_less : AppIcons.expand_more, size: 20, color: AppColors.mutedText(context)),
+          trailing: TurnIcon(open: open, size: 20, color: AppColors.mutedText(context)),
         ),
       ));
       if (!open) continue;
@@ -216,7 +217,7 @@ class _ArchiveHubScreenState extends ConsumerState<ArchiveHubScreen> {
                 ? null
                 : IconButton(
                     tooltip: AppLocalizations.of(context).tr(expand ? 'collapse' : 'expand'),
-                    icon: Icon(expand ? AppIcons.expand_less : AppIcons.expand_more, size: 20, color: muted),
+                    icon: TurnIcon(open: expand, size: 20, color: muted),
                     onPressed: onExpand,
                   ),
           ),

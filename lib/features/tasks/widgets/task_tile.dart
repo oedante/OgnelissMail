@@ -16,6 +16,7 @@ import '../../../widgets/common/quick_long_press.dart';
 import '../../../widgets/common/shared_mailbox_badge.dart';
 import '../../calendar/calendar_data.dart' show capitalize;
 import 'task_editor_sheet.dart' show TaskRoundCheck;
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Строка задачи: «Задачи» и «Мой день».
 class TaskTile extends StatelessWidget {
@@ -125,8 +126,7 @@ class TaskTile extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: Space.s),
                   child: IconButton(
                   tooltip: l10n.tr('important'),
-                  icon: Icon(AppIcons.star, fill: t.isFlagged ? 1 : 0,
-                      color: t.isFlagged ? AppColors.brandAmber : theme.hintColor),
+                  icon: FillIcon(AppIcons.star, on: t.isFlagged, color: AppColors.brandAmber, offColor: theme.hintColor),
                   onPressed: () {
                     HapticFeedback.selectionClick();
                     onStar();

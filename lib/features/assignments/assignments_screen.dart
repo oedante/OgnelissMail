@@ -33,6 +33,7 @@ import '../../widgets/common/quick_long_press.dart' show secondaryAsHold;
 import '../../widgets/common/glass_surface.dart';
 import '../../widgets/common/ui_zoom.dart';
 import '../../widgets/common/text_scale_cap.dart';
+import '../../widgets/ui/motion_widgets.dart';
 
 enum _Filter { all, overdue, review, control, help, observe }
 
@@ -250,7 +251,7 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
     }
     if (closed.isNotEmpty) {
       children.add(ListTile(
-        leading: Icon(_showDone ? AppIcons.expand_less : AppIcons.expand_more, color: AppColors.mutedText(context)),
+        leading: TurnIcon(open: _showDone, color: AppColors.mutedText(context)),
         title: Text('${l10n.tr('assignClosed')} · ${closed.length}',
             style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.mutedText(context))),
         onTap: () => setState(() => _showDone = !_showDone),

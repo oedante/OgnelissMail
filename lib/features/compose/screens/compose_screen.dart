@@ -3023,7 +3023,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                                 style: theme.textTheme.bodyMedium
                                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                           ),
-                          Icon(_quoteExpanded ? AppIcons.expand_less : AppIcons.expand_more,
+                          TurnIcon(open: _quoteExpanded,
                               size: 20, color: theme.colorScheme.onSurfaceVariant),
                           AppMenuButton<String>(
                             tooltip: l10n.tr('more'),

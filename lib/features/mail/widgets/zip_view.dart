@@ -503,7 +503,7 @@ class _ZipViewState extends State<ZipView> {
                   errorText: _wrongPassword ? l10n.tr('zipWrongPassword') : null,
                   suffixIcon: IconButton(
                     tooltip: l10n.tr(_pwVisible ? 'hidePassword' : 'showPassword'),
-                    icon: Icon(_pwVisible ? AppIcons.visibility_off : AppIcons.visibility),
+                    icon: SwapIcon(_pwVisible ? AppIcons.visibility_off : AppIcons.visibility),
                     onPressed: () => setState(() => _pwVisible = !_pwVisible),
                   ),
                 ),

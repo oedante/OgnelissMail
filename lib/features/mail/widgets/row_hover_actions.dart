@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/theme/tokens.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Наведение мышью или тачпадом; стилус и палец — нет.
 bool isMouseHover(PointerDeviceKind kind) =>
@@ -88,7 +89,7 @@ class _RowHoverActionsState extends State<RowHoverActions> {
                     constraints: const BoxConstraints.tightFor(width: 34, height: 34),
                     padding: EdgeInsets.zero,
                     iconSize: 18,
-                    icon: Icon(a.icon, fill: a.selected ? 1 : 0, color: a.color ?? scheme.onSurfaceVariant),
+                    icon: FillIcon(a.icon, on: a.selected, color: a.color, offColor: scheme.onSurfaceVariant),
                     onPressed: () {
                       HapticFeedback.selectionClick();
                       a.onTap();

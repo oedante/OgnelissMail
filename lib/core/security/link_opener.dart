@@ -16,7 +16,6 @@ import 'package:mail_engine/mail_engine.dart' show readableDomain;
 import 'package:material_ui/material_ui.dart';
 import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -24,6 +23,7 @@ import '../../features/contacts/phone_actions.dart' show PhoneActions;
 import '../../l10n/app_localizations.dart';
 import '../../services/integration/mailto_service.dart' show MailtoRequest;
 import '../../widgets/ui/app_dialog.dart';
+import '../../widgets/common/inline_notice.dart' show copyText;
 
 class LinkCheck {
   final Uri uri;
@@ -252,7 +252,7 @@ class _LinkDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () {
-            Clipboard.setData(ClipboardData(text: check.uri.toString()));
+            copyText(check.uri.toString(), l10n.tr('copied'));
             Navigator.of(context).pop(false);
           },
           child: Text(l10n.tr('copyLink')),

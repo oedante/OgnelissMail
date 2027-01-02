@@ -190,7 +190,7 @@ class _PasswordFieldState extends State<_PasswordField> {
           prefixIcon: const Icon(AppIcons.key),
           suffixIcon: IconButton(
             tooltip: l10n.tr(_show ? 'hidePassword' : 'showPassword'),
-            icon: Icon(_show ? AppIcons.visibility_off : AppIcons.visibility),
+            icon: SwapIcon(_show ? AppIcons.visibility_off : AppIcons.visibility),
             onPressed: () => setState(() => _show = !_show),
           ),
         ),
@@ -214,7 +214,6 @@ class _CodeView extends StatefulWidget {
 
 class _CodeViewState extends State<_CodeView> {
   bool _saved = false;
-  bool _copied = false;
 
   Future<void> _share(AppLocalizations l10n) async {
     final text = '${l10n.tr('archiveCodeFileTitle')}\n\n${widget.code}\n\n${l10n.tr('archiveCodeFileNote')}';
@@ -262,16 +261,13 @@ class _CodeViewState extends State<_CodeView> {
       const SizedBox(height: Space.s),
       Row(children: [
         Expanded(
-          child: OutlinedButton.icon(
-            icon: Icon(_copied ? AppIcons.check : AppIcons.content_copy, size: 18),
-            label: Text(l10n.tr(_copied ? 'copied' : 'copy')),
+          child: TickButton.outlined(
+            icon: AppIcons.content_copy,
+            label: l10n.tr('copy'),
+            done: l10n.tr('copied'),
             onPressed: () async {
               await CodeClipboard.copySecret(widget.code);
-              if (!mounted) return;
-              setState(() => _copied = true);
-              unawaited(Future<void>.delayed(const Duration(seconds: 2), () {
-                if (mounted) setState(() => _copied = false);
-              }));
+              return true;
             },
           ),
         ),

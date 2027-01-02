@@ -18,6 +18,7 @@ import '../../../widgets/common/hero_email_transition.dart';
 import '../../contacts/widgets/person_card.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../core/utils/motion.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Размер портрета в шапке: отправитель (верхняя панель) и получатели —
 /// одинаковые.
@@ -267,8 +268,9 @@ class _MailRecipientsPanelState extends State<MailRecipientsPanel> {
 
   String _short(EmailAddress a) => PersonNames.short(a.displayName, email: a.email);
 
-  Widget _chevron(BuildContext context) => Icon(
-        _open ? AppIcons.keyboard_arrow_up : AppIcons.keyboard_arrow_down,
+  Widget _chevron(BuildContext context) => TurnIcon(
+        open: _open,
+        icon: AppIcons.keyboard_arrow_down,
         size: 20,
         color: AppColors.mutedText(context),
       );

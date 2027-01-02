@@ -32,6 +32,7 @@ import '../../../data/models/email_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/hero_email_transition.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class ConversationThreadView extends StatefulWidget {
   final List<EmailModel> emails;
@@ -232,7 +233,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints.tightFor(width: 40, height: 40),
                       tooltip: l10n.tr(isExpanded ? 'collapse' : 'expand'),
-                      icon: Icon(isExpanded ? AppIcons.expand_less : AppIcons.expand_more,
+                      icon: TurnIcon(open: isExpanded,
                           size: 20, color: scheme.onSurface.withValues(alpha: 0.5)),
                       onPressed: () => setState(() {
                         if (!_expandedIds.remove(email.id)) _expandedIds.add(email.id);

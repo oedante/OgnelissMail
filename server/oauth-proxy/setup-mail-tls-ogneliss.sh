@@ -167,20 +167,46 @@ else
 fi
 
 # ── 2. Сборка fullchain ────────────────────────────────────────────────────
-# fullchain = сертификат домена + промежуточный CA (корневой не обязателен).
+# fullchain = сертификат домена и вся цепочка до корня, кроме самого корня.
+# Раньше брался только первый сертификат из CA-файла. У центра R46 (с 2026
+# года) в файле есть и переходный — R46, подписанный прежним корнем R3: без
+# него телефоны и программы, где корня R46 ещё нет, серверу не доверяют.
 say "Сборка fullchain.pem"
 mkdir -p "$SSL_DIR"
-TMP_CHAIN=$(mktemp)
-cat "$CRT" > "$TMP_CHAIN"
-# берём ТОЛЬКО первый (промежуточный) сертификат из CA-файла
-awk 'BEGIN{n=0} /-----BEGIN CERTIFICATE-----/{n++} n==1{print} /-----END CERTIFICATE-----/{if(n==1) exit}' "$CA" >> "$TMP_CHAIN"
+TMP_DIR=$(mktemp -d)
+TMP_CHAIN="$TMP_DIR/chain.pem"
+openssl x509 -in "$CRT" > "$TMP_CHAIN"
+# По одному сертификату на файл; порядок в CA-файле не важен.
+awk -v dir="$TMP_DIR" '/-----BEGIN CERTIFICATE-----/{n++; on=1} on{print > (dir "/ca" n ".crt")} /-----END CERTIFICATE-----/{on=0}' "$CA"
+want=$(openssl x509 -in "$CRT" -noout -issuer_hash)
+for _ in 1 2 3 4 5; do
+  next=""
+  for f in "$TMP_DIR"/ca*.crt; do
+    [ -f "$f" ] || continue
+    subj=$(openssl x509 -in "$f" -noout -subject_hash 2>/dev/null) || continue
+    iss=$(openssl x509 -in "$f" -noout -issuer_hash)
+    # Корень (сам себе издатель) не нужен: он в хранилищах клиентов.
+    if [ "$subj" = "$want" ] && [ "$subj" != "$iss" ]; then next="$f"; break; fi
+  done
+  [ -n "$next" ] || break
+  openssl x509 -in "$next" >> "$TMP_CHAIN"
+  echo "    + $(openssl x509 -in "$next" -noout -subject | sed 's/^subject= *//') ← $(openssl x509 -in "$next" -noout -issuer | sed 's/^issuer= *//')"
+  want=$(openssl x509 -in "$next" -noout -issuer_hash)
+  rm -f "$next"
+done
 CERTS_IN_CHAIN=$(grep -c "BEGIN CERTIFICATE" "$TMP_CHAIN")
-echo "    сертификатов в цепочке: $CERTS_IN_CHAIN (домен + промежуточный)"
+echo "    сертификатов в цепочке: $CERTS_IN_CHAIN (домен и промежуточные)"
+[ "$CERTS_IN_CHAIN" -ge 2 ] || { rm -rf "$TMP_DIR"; err "в $CA нет промежуточного сертификата, которым выдан $CRT"; }
+if openssl x509 -in "$CRT" -noout -issuer | grep -q "R46" && [ "$CERTS_IN_CHAIN" -lt 3 ]; then
+  echo "    ВНИМАНИЕ: нет переходного сертификата «GlobalSign Root R46», выданного Root R3."
+  echo "    Старые телефоны могут не доверять серверу. Скачать и добавить в $CA:"
+  echo "    https://support.globalsign.com/ca-certificates/globalsign-cross-certificates"
+fi
 
 install -m 0644 "$TMP_CHAIN" "$SSL_DIR/fullchain.pem"
 install -m 0600 "$KEY"       "$SSL_DIR/privkey.pem"
 install -m 0644 "$CA"        "$SSL_DIR/ca.pem"
-rm -f "$TMP_CHAIN"
+rm -rf "$TMP_DIR"
 say "Файлы установлены:"
 ls -l "$SSL_DIR" | sed 's/^/    /'
 

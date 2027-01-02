@@ -4787,4 +4787,5 @@
     <string name="planOffersSetting">แนะนำงานหรือการประชุม</string>
     <string name="planOffersSettingDesc">เมื่อคุณเขียนวันที่ในอีเมล เช่น 12.03 15:00</string>
     <string name="apPresetMalachite">มาลาไคต์</string>
+    <string name="errOccurrenceEdit">เซิร์ฟเวอร์เปลี่ยนรายการที่เกิดซ้ำเพียงรายการเดียวไม่ได้ ให้เปลี่ยนทั้งชุดหรือทำใน Outlook</string>
 </resources>

@@ -4787,4 +4787,5 @@
     <string name="planOffersSetting">タスクや会議を提案</string>
     <string name="planOffersSettingDesc">メールに日付を書いたとき（例：12.03 15:00）</string>
     <string name="apPresetMalachite">マラカイト</string>
+    <string name="errOccurrenceEdit">サーバーでは 1 回分だけを変更できません。シリーズ全体を変更するか、Outlook で変更してください</string>
 </resources>

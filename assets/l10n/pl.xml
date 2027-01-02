@@ -4868,4 +4868,5 @@
     <string name="planOffersSetting">Proponuj zadanie lub spotkanie</string>
     <string name="planOffersSettingDesc">Gdy w wiadomości wpiszesz datę, na przykład 12.03, 15:00</string>
     <string name="apPresetMalachite">Malachit</string>
+    <string name="errOccurrenceEdit">Serwer nie pozwala zmienić jednego wystąpienia. Zmień całą serię lub zrób to w Outlooku</string>
 </resources>

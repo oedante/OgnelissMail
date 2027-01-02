@@ -4787,4 +4787,5 @@
     <string name="planOffersSetting">建议创建任务或会议</string>
     <string name="planOffersSettingDesc">当您在邮件中写到日期时，例如 12.03 15:00</string>
     <string name="apPresetMalachite">孔雀石</string>
+    <string name="errOccurrenceEdit">服务器无法只更改其中一次。请更改整个系列，或在 Outlook 中操作</string>
 </resources>

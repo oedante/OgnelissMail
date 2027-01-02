@@ -4814,4 +4814,5 @@
     <string name="planOffersSetting">Taak of vergadering voorstellen</string>
     <string name="planOffersSettingDesc">Als u een datum in een bericht schrijft: ‘12 maart’, ‘vrijdag om 15:00’</string>
     <string name="apPresetMalachite">Malachiet</string>
+    <string name="errOccurrenceEdit">De server kan niet één exemplaar wijzigen. Wijzig de hele reeks of doe het in Outlook</string>
 </resources>

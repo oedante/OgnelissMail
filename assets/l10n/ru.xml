@@ -4868,4 +4868,5 @@
     <string name="planOffersSetting">Предлагать задачу или встречу</string>
     <string name="planOffersSettingDesc">Когда в письме написана дата: «завтра», «в пятницу в 15:00»</string>
     <string name="apPresetMalachite">Малахит</string>
+    <string name="errOccurrenceEdit">Сервер не даёт изменить одно повторение. Измените всю серию или сделайте это в Outlook</string>
 </resources>

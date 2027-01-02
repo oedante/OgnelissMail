@@ -4820,4 +4820,5 @@
     <string name="planOffersSetting">Proposer une tâche ou une réunion</string>
     <string name="planOffersSettingDesc">Quand vous écrivez une date dans un message : « 12 mars », « vendredi à 15:00 »</string>
     <string name="apPresetMalachite">Malachite</string>
+    <string name="errOccurrenceEdit">Le serveur ne peut pas modifier une seule occurrence. Modifiez toute la série ou passez par Outlook</string>
 </resources>

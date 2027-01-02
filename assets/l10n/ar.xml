@@ -4917,4 +4917,5 @@
     <string name="planOffersSetting">اقتراح مهمة أو اجتماع</string>
     <string name="planOffersSettingDesc">عندما تكتب تاريخًا في الرسالة، مثل 12.03 15:00</string>
     <string name="apPresetMalachite">ملكيت</string>
+    <string name="errOccurrenceEdit">لا يتيح الخادم تغيير تكرار واحد. غيّر السلسلة كاملة أو نفّذ ذلك في Outlook</string>
 </resources>

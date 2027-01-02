@@ -4814,4 +4814,5 @@
     <string name="planOffersSetting">Suggerisci attività o riunione</string>
     <string name="planOffersSettingDesc">Quando scrivi una data nel messaggio: «12 marzo», «venerdì alle 15:00»</string>
     <string name="apPresetMalachite">Malachite</string>
+    <string name="errOccurrenceEdit">Il server non consente di modificare una singola occorrenza. Modifichi tutta la serie o usi Outlook</string>
 </resources>

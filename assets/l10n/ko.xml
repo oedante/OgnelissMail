@@ -4787,4 +4787,5 @@
     <string name="planOffersSetting">작업 또는 회의 제안</string>
     <string name="planOffersSettingDesc">메일에 날짜를 쓰면 제안합니다. 예: 12.03 15:00</string>
     <string name="apPresetMalachite">말라카이트</string>
+    <string name="errOccurrenceEdit">서버에서 한 번의 반복만 변경할 수 없습니다. 전체 시리즈를 변경하거나 Outlook에서 변경하세요</string>
 </resources>

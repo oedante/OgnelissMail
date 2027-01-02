@@ -4814,4 +4814,5 @@
     <string name="planOffersSetting">Ehdota tehtävää tai kokousta</string>
     <string name="planOffersSettingDesc">Kun kirjoitat viestiin päivämäärän, esimerkiksi 12.03. klo 15:00</string>
     <string name="apPresetMalachite">Malakiitti</string>
+    <string name="errOccurrenceEdit">Palvelin ei voi muuttaa yksittäistä toistokertaa. Muuta koko sarja tai tee muutos Outlookissa</string>
 </resources>

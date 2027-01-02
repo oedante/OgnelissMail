@@ -4847,4 +4847,5 @@
     <string name="planOffersSetting">Navrhovat úkol nebo schůzku</string>
     <string name="planOffersSettingDesc">Když ve zprávě napíšete datum, například 12.03. 15:00</string>
     <string name="apPresetMalachite">Malachit</string>
+    <string name="errOccurrenceEdit">Server neumí změnit jediné opakování. Změňte celou sérii, nebo to proveďte v Outlooku</string>
 </resources>

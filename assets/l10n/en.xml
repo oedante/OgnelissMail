@@ -4814,4 +4814,5 @@
     <string name="planOffersSetting">Suggest a task or meeting</string>
     <string name="planOffersSettingDesc">When you write a date in a message: “tomorrow”, “Friday at 3 pm”</string>
     <string name="apPresetMalachite">Malachite</string>
+    <string name="errOccurrenceEdit">The server can’t change a single occurrence. Change the whole series or do it in Outlook</string>
 </resources>

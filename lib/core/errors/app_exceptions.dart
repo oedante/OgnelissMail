@@ -258,3 +258,13 @@ class OAuthRefreshFailure implements Exception {
       ? 'Вход отозван — нужен повторный вход: $reason'
       : 'Не удалось обновить OAuth-токен: $reason';
 }
+
+/// Одно повторение серии сервер отдельно не меняет (ActiveSync без EWS).
+class OccurrenceEditException extends AppException {
+  const OccurrenceEditException()
+      : super(
+          userMessage: 'Сервер не даёт изменить одно повторение серии',
+          messageKey: 'errOccurrenceEdit',
+          code: 'OCCURRENCE_EDIT',
+        );
+}

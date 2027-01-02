@@ -4814,4 +4814,5 @@
     <string name="planOffersSetting">Foreslå opgave eller møde</string>
     <string name="planOffersSettingDesc">Når du skriver en dato i meddelelsen, for eksempel 12.03 15:00</string>
     <string name="apPresetMalachite">Malakit</string>
+    <string name="errOccurrenceEdit">Serveren kan ikke ændre en enkelt forekomst. Ret hele serien, eller gør det i Outlook</string>
 </resources>

@@ -4813,4 +4813,5 @@
     <string name="planOffersSetting">कार्य या मीटिंग सुझाएँ</string>
     <string name="planOffersSettingDesc">जब आप संदेश में तारीख लिखते हैं, जैसे 12.03 15:00</string>
     <string name="apPresetMalachite">मैलाकाइट</string>
+    <string name="errOccurrenceEdit">सर्वर केवल एक दोहराव नहीं बदल सकता। पूरी श्रृंखला बदलें या Outlook में करें</string>
 </resources>

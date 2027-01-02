@@ -9,7 +9,7 @@ import '../marks/mark_sync.dart' show MarkFlag;
 import 'package:flutter/widgets.dart' show WidgetsBinding, AppLifecycleState;
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform, visibleForTesting;
 import 'dart:math';
-import '../../../core/errors/app_exceptions.dart' show PushAuthFailure, NetworkException, ServerUnavailableException;
+import '../../../core/errors/app_exceptions.dart' show OccurrenceEditException, PushAuthFailure, NetworkException, ServerUnavailableException;
 import '../../../core/device/device_user_agent.dart';
 import '../../../core/platform/device_time_zone.dart';
 import 'dart:async';
@@ -1347,8 +1347,7 @@ class MailEngineService {
     // Отдельное вхождение серии в ActiveSync меняется через исключение
     // повторения; изменение «всего элемента» сдвинуло бы всю серию.
     if (isOccurrenceId(e.id)) {
-      throw UnsupportedError('Изменение отдельного вхождения повторяющейся встречи '
-          'пока доступно только в Outlook');
+      throw const OccurrenceEditException();
     }
     final eas = await _easEngine(account);
     final fid = await _pimFolderId(account, me.MailFolderType.calendar);
@@ -3234,7 +3233,7 @@ class MailEngineService {
   /// * [original] — встреча до изменения: по ней элемент находится в EWS у
   ///   ящиков ActiveSync (у EAS и EWS разные идентификаторы).
   /// ActiveSync сам этого не умеет — нужен EWS ([canManageMeetings]); без
-  /// него вхождение отдельно не меняется (UnsupportedError с пояснением).
+  /// него вхождение отдельно не меняется ([OccurrenceEditException]).
   /// [keepCategories] — цвет встречи не меняли: категории на сервере
   /// остаются как были (см. [saveEvent]).
   /// [seen] — событие, каким его видел человек (CalDAV): чужая правка не

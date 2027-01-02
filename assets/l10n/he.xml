@@ -4839,4 +4839,5 @@
     <string name="planOffersSetting">הצעת משימה או פגישה</string>
     <string name="planOffersSettingDesc">כשכותבים תאריך בהודעה, למשל 12.03 15:00</string>
     <string name="apPresetMalachite">מלכיט</string>
+    <string name="errOccurrenceEdit">השרת אינו מאפשר לשנות מופע בודד. יש לשנות את כל הסדרה או לעשות זאת ב-Outlook</string>
 </resources>

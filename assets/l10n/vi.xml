@@ -4787,4 +4787,5 @@
     <string name="planOffersSetting">Gợi ý việc cần làm hoặc cuộc họp</string>
     <string name="planOffersSettingDesc">Khi bạn viết ngày trong thư, ví dụ 12.03 15:00</string>
     <string name="apPresetMalachite">Malachit</string>
+    <string name="errOccurrenceEdit">Máy chủ không đổi được riêng một lần lặp. Hãy đổi cả chuỗi hoặc làm việc này trong Outlook</string>
 </resources>

@@ -12,9 +12,6 @@
 
 По умолчанию исходник — assets/branding/app-icon-source.png.
 
-С 02.01.2027 значки собирает make_icon_v7.py (цвета «Малахита») на основе этого
-скрипта; прежний сланцевый макет — assets/branding/app-icon-source-slate.png.
-
 Что пишется в build:
   assets/icons/app_icon*.png               — исходники (трей Windows, web)
   assets/icons/tray_icon.ico               — значок трея Windows и значок

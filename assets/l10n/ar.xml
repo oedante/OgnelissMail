@@ -3840,10 +3840,6 @@
     <string name="apDynamicOverrides">الألوان الآن من الخلفية. اختر نسقًا أو لون تمييز لإيقاف ألوان الخلفية.</string>
     <string name="apColorsHc">لا يُستخدم نسق الألوان ولون التمييز مع التباين العالي</string>
     <string name="apColorsReading">لمظهر «القراءة» ألوانه الخاصة: لا يُستخدم نسق الألوان ولون التمييز</string>
-    <string name="apListTint">خلفية القائمة والمحادثة</string>
-    <string name="apTintNone">بدون صبغة</string>
-    <string name="apTintSubtle">صبغة خفيفة</string>
-    <string name="apTintSoft">صبغة أوضح</string>
     <string name="apCorners">استدارة الزوايا</string>
     <string name="apCornersSmall">صغيرة</string>
     <string name="apCornersMedium">متوسطة</string>

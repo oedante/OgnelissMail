@@ -13,6 +13,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/theme/app_theme.dart';
+import 'package:ogneliss/core/theme/appearance.dart' show AccentFit;
 import 'package:ogneliss/core/theme/tokens.dart';
 import 'package:ogneliss/widgets/navigation/app_bottom_bar.dart';
 import 'package:ogneliss/widgets/navigation/system_strip.dart';
@@ -31,6 +32,11 @@ Widget _bar({bool island = false}) => AppBottomBar(
 Material _barMaterial(WidgetTester tester) => tester.widget<Material>(find
     .descendant(of: find.byType(AppBottomBar), matching: find.byType(Material))
     .first);
+
+/// Место значка вкладки — 56×32.
+Finder _pill(IconData icon) => find.ancestor(
+    of: find.byIcon(icon),
+    matching: find.byWidgetPredicate((w) => w is SizedBox && w.width == Sizes.panelPillWidth));
 
 void main() {
   tearDown(() => SystemStrip.color.value = null);
@@ -154,11 +160,10 @@ void main() {
         // Затемнение и волна — ровно на пилюле над подписью.
         final box = tester.renderObject<RenderBox>(inkFinder);
         final rect = ink.getRectCallback(box)!();
-        final pill = find.ancestor(of: find.byIcon(icon), matching: find.byType(Ink));
+        final pill = _pill(icon);
         expect(box.localToGlobal(rect.topLeft) & rect.size, tester.getRect(pill), reason: '$why, $label');
         expect(rect.size, const Size(Sizes.panelPillWidth, Sizes.panelPillHeight));
-        // Заливка выбранной пилюли — на слое Material (Ink), отклик виден
-        // поверх неё; непрозрачной коробки над откликом нет.
+        // Непрозрачной коробки над откликом нет.
         expect(
             find.descendant(of: inkFinder, matching: find.byType(DecoratedBox)), findsNothing, reason: why);
       }
@@ -170,7 +175,7 @@ void main() {
       final inkFeatures = tester.renderObject<RenderBox>(find
           .descendant(of: find.byType(AppBottomBar), matching: find.byType(Material))
           .first);
-      final pillGlobal = tester.getRect(find.ancestor(of: find.byIcon(Icons.event), matching: find.byType(Ink)));
+      final pillGlobal = tester.getRect(_pill(Icons.event));
       final pill = inkFeatures.globalToLocal(pillGlobal.topLeft) & pillGlobal.size;
       expect(
         inkFeatures,
@@ -187,6 +192,84 @@ void main() {
       await tester.pumpAndSettle();
       expect(taps, 1, reason: 'вкладку нажимают и по подписи');
     }
+  });
+
+  // 02.01.2027, владелец по ролику с вариантами меню: «Второй вариант вроде
+  // неплох» — край панели над выбранной вкладкой светится, свет переезжает.
+  group('свет выбранной вкладки', () {
+    const icons = [Icons.mail, Icons.event, Icons.people, Icons.menu];
+    Widget bar(int selected, {bool island = true, bool center = true, TextDirection dir = TextDirection.ltr, ThemeData? theme}) =>
+        MaterialApp(
+          theme: theme ?? AppTheme.lightTheme(1.0),
+          home: Directionality(
+            textDirection: dir,
+            child: Scaffold(
+              extendBody: true,
+              body: const SizedBox.expand(),
+              bottomNavigationBar: AppBottomBar(
+                selectedIndex: selected,
+                onSelected: (_) {},
+                island: island,
+                destinations: [for (final i in icons) NavigationDestination(icon: Icon(i), label: '${i.codePoint}')],
+                center: center ? PanelAction(icon: Icons.edit, label: 'Написать', onPressed: () {}) : null,
+              ),
+            ),
+          ),
+        );
+
+    /// Середина света по горизонтали на экране: края полосы у верха панели.
+    double lightAt(WidgetTester tester) {
+      final rim = find.byWidgetPredicate((w) => w is CustomPaint && '${w.foregroundPainter.runtimeType}' == '_TabGlow');
+      final box = tester.renderObject<RenderBox>(rim);
+      late Rect zone;
+      expect(box, paints..something((method, args) {
+        if (method != #clipRect) return false;
+        zone = args[0] as Rect;
+        return true;
+      }));
+      return box.localToGlobal(zone.center).dx;
+    }
+
+    testWidgets('над выбранной вкладкой — островом и полосой, с кнопкой в середине и без, справа налево', (tester) async {
+      for (final island in [true, false]) {
+        for (final center in [true, false]) {
+          for (final dir in TextDirection.values) {
+            for (var i = 0; i < icons.length; i++) {
+              await tester.pumpWidget(const SizedBox());
+              await tester.pumpWidget(bar(i, island: island, center: center, dir: dir));
+              expect(lightAt(tester), closeTo(tester.getCenter(find.byIcon(icons[i])).dx, 0.5),
+                  reason: 'остров $island, кнопка $center, $dir, вкладка $i');
+            }
+          }
+        }
+      }
+    });
+
+    testWidgets('сменили раздел — свет едет к новой вкладке', (tester) async {
+      await tester.pumpWidget(bar(0));
+      final from = lightAt(tester);
+      await tester.pumpWidget(bar(3));
+      await tester.pump(const Duration(milliseconds: 60));
+      final middle = lightAt(tester);
+      await tester.pumpAndSettle();
+      final to = lightAt(tester);
+      expect(middle, allOf(greaterThan(from), lessThan(to)));
+      expect(to, closeTo(tester.getCenter(find.byIcon(Icons.menu)).dx, 0.5));
+    });
+
+    testWidgets('значок и подпись выбранной вкладки читаются на панели', (tester) async {
+      for (final theme in [AppTheme.lightTheme(1.0), AppTheme.darkTheme(1.0), AppTheme.lightTheme(1.0, highContrast: true)]) {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(bar(0, theme: theme));
+        final text = tester.widget<Text>(find.text('${Icons.mail.codePoint}')).style!;
+        expect(text.color, theme.colorScheme.primary);
+        expect(text.fontWeight, FontWeight.w700, reason: 'выбор виден не только цветом');
+        // Под значком — пятно света, самое плотное место.
+        final bg = BarIsland.background(tester.element(find.byIcon(Icons.mail)));
+        final spot = Color.alphaBlend(theme.colorScheme.primary.withValues(alpha: 0.20), bg);
+        expect(AccentFit.contrast(text.color!, spot), greaterThan(4.5), reason: '${theme.brightness}');
+      }
+    });
   });
 
   testWidgets('без острова отступ списка — прежний', (tester) async {

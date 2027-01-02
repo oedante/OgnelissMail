@@ -17,7 +17,6 @@ void main() {
   const fancy = Appearance(
     preset: ThemePreset.forest,
     accent: 0xFF3366CC,
-    tint: ListTint.soft,
     corners: CornerSize.large,
     density: ListDensity.compact,
   );
@@ -46,9 +45,9 @@ void main() {
     expect(const OgnelissLook(outlined: true), OgnelissLook(outlined: true, cardBorder: false));
     expect(const OgnelissLook(outlined: true) == const OgnelissLook(), isFalse);
     expect(
-        const AppearanceLook(density: ListDensity.compact, listFill: Color(0xFF010203)),
+        const AppearanceLook(density: ListDensity.compact, threadFill: Color(0xFF010203)),
         // ignore: prefer_const_constructors — сравнение не-const экземпляра с const
-        AppearanceLook(density: ListDensity.compact, listFill: const Color(0xFF010203)));
+        AppearanceLook(density: ListDensity.compact, threadFill: const Color(0xFF010203)));
     expect(const AppearanceLook(openAnimation: true) == const AppearanceLook(), isFalse);
   });
 

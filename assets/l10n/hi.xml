@@ -3744,10 +3744,6 @@
     <string name="apDynamicOverrides">अभी रंग वॉलपेपर से आ रहे हैं। उन्हें बंद करने के लिए कोई थीम या एक्सेंट चुनें।</string>
     <string name="apColorsHc">हाई कंट्रास्ट में रंग थीम और एक्सेंट लागू नहीं होते</string>
     <string name="apColorsReading">«पढ़ना» थीम के अपने रंग हैं: रंग थीम और एक्सेंट लागू नहीं होते</string>
-    <string name="apListTint">सूची और बातचीत की पृष्ठभूमि</string>
-    <string name="apTintNone">कोई रंगत नहीं</string>
-    <string name="apTintSubtle">हल्की रंगत</string>
-    <string name="apTintSoft">गहरी रंगत</string>
     <string name="apCorners">कोनों की गोलाई</string>
     <string name="apCornersSmall">कम</string>
     <string name="apCornersMedium">मध्यम</string>

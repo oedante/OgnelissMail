@@ -3745,10 +3745,6 @@
     <string name="apDynamicOverrides">Agora as cores vêm do papel de parede. Escolha um tema ou um destaque para as desativar.</string>
     <string name="apColorsHc">Com alto contraste, o tema de cores e o destaque não se aplicam</string>
     <string name="apColorsReading">O tema Leitura tem cores próprias: o tema de cores e o destaque não se aplicam</string>
-    <string name="apListTint">Fundo da lista e das conversas</string>
-    <string name="apTintNone">Sem tom</string>
-    <string name="apTintSubtle">Tom suave</string>
-    <string name="apTintSoft">Tom marcado</string>
     <string name="apCorners">Arredondamento dos cantos</string>
     <string name="apCornersSmall">Pequeno</string>
     <string name="apCornersMedium">Médio</string>

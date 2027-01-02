@@ -1,5 +1,5 @@
 // «Оформление» (1.9.x, просьба владельца 31.10.2026): выбор сохраняется в
-// настройках и переживает перезапуск, по умолчанию — «Малахит», анимация
+// настройках и переживает перезапуск, по умолчанию — «Классика», анимация
 // открытия письма выключена и уступает «Уменьшить движение».
 
 import 'package:flutter_test/flutter_test.dart';
@@ -13,36 +13,42 @@ Future<SettingsNotifier> _notifier([Map<String, Object> values = const {}]) asyn
 }
 
 void main() {
-  test('по умолчанию — «Малахит» (02.01.2027), обычная плотность, анимация открытия письма включена (1.10.1)', () async {
+  // Просьба владельца 02.01.2027: «тему по умолчанию делаем Классической.
+  // Разовый переход не нужен» — сохранённая тема остаётся.
+  test('по умолчанию — «Классика», обычная плотность, анимация открытия письма включена (1.10.1)', () async {
     final s = (await _notifier()).state;
-    expect(s.themePreset, ThemePreset.malachite);
+    expect(s.themePreset, ThemePreset.classic);
+    expect((await _notifier({'s_theme_preset': 'malachite'})).state.themePreset, ThemePreset.malachite);
     expect(s.accentColor, isNull);
-    // Цвета от обоев (Android 12+) не перекрывают «Малахит» (02.01.2027);
+    // Цвета от обоев (Android 12+) не перекрывают основную тему (02.01.2027);
     // включённые человеком остаются.
     expect(s.dynamicColor, isFalse);
     expect((await _notifier({'s_dynamic_color': true})).state.dynamicColor, isTrue);
-    // Лёгкий оттенок — по умолчанию (владелец 27.12.2026).
-    expect(s.listTint, ListTint.none);
     expect(s.corners, CornerSize.medium);
     expect(s.listDensity, ListDensity.normal);
-    expect(s.appearance(), const Appearance(preset: ThemePreset.malachite, tint: ListTint.none));
-    expect(s.appearance().classicColors, isFalse);
+    expect(s.appearance(), const Appearance());
+    expect(s.appearance().classicColors, isTrue);
   });
 
   test('выбор сохраняется и читается заново', () async {
     final n = await _notifier();
     await n.setThemePreset(ThemePreset.forest);
     await n.setAccentColor(0xFFC62828);
-    await n.setListTint(ListTint.soft);
     await n.setCorners(CornerSize.large);
     await n.setListDensity(ListDensity.compact);
 
     final again = SettingsNotifier(await SharedPreferences.getInstance()).state;
     expect(again.themePreset, ThemePreset.forest);
     expect(again.accentColor, 0xFFC62828);
-    expect(again.listTint, ListTint.soft);
     expect(again.corners, CornerSize.large);
     expect(again.listDensity, ListDensity.compact);
+  });
+
+  // Просьба владельца 02.01.2027: фон ленты — светлый или тёмный, как тема.
+  // Настройка «Фон ленты и беседы» убрана, а выбранный раньше оттенок
+  // оставался в сохранённых настройках.
+  test('сохранённый прежде оттенок ленты не действует', () async {
+    expect((await _notifier({'s_list_tint': 2})).state.appearance(), (await _notifier()).state.appearance());
   });
 
   test('акцент «как в теме» стирает свой цвет', () async {
@@ -60,10 +66,9 @@ void main() {
     expect(n.state.appearance(systemNoAnimations: true).openAnimation, isFalse);
   });
 
-  test('неизвестная тема — «Малахит», номер вне списка — ближайший вариант', () async {
-    final s = (await _notifier({'s_theme_preset': 'neon', 's_list_tint': 99, 's_corners': -3, 's_density': 42})).state;
-    expect(s.themePreset, ThemePreset.malachite);
-    expect(s.listTint, ListTint.soft);
+  test('неизвестная тема — «Классика», номер вне списка — ближайший вариант', () async {
+    final s = (await _notifier({'s_theme_preset': 'neon', 's_corners': -3, 's_density': 42})).state;
+    expect(s.themePreset, ThemePreset.classic);
     expect(s.corners, CornerSize.small);
     expect(s.listDensity, ListDensity.comfortable);
   });
@@ -72,14 +77,13 @@ void main() {
     final n = await _notifier({
       's_theme_preset': 'midnight',
       's_accent': 0xFF8E3FB5,
-      's_list_tint': 2,
       's_corners': 0,
       's_density': 0,
       's_open_anim': false,
     });
     await n.resetAll();
     final again = SettingsNotifier(await SharedPreferences.getInstance()).state;
-    expect(again.appearance(), const Appearance(preset: ThemePreset.malachite, tint: ListTint.none));
+    expect(again.appearance(), const Appearance());
   });
 
   test('плотность: строки превью', () {

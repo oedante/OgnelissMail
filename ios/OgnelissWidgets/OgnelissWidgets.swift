@@ -94,10 +94,10 @@ private let cDivider = dyn(0xD2D7DD, 0x3B4149)
 private let cText = dyn(0x1A1F26, 0xE6E9ED)
 private let cSub = dyn(0x4A5462, 0xB4BBC5)
 private let cMuted = dyn(0x5F6875, 0x949CA7)
-private let cAccent = dyn(0x075E57, 0xA2E8C7)
-private let cOnAccent = dyn(0xFFFFFF, 0x0D352E)
+private let cAccent = dyn(0x2A63A6, 0x8AB1E6)
+private let cOnAccent = dyn(0xFFFFFF, 0x10223A)
 private let cTask = dyn(0x3F6E4B, 0x8CC59A)
-private let cTabSel = dyn(0xCDEBDD, 0x214849)
+private let cTabSel = dyn(0xD6E3F4, 0x2B3B50)
 // Выходные в календарях (18.11.2026, просьба владельца «выделить выходные дни»).
 private let cWeekend = dyn(0xB3261E, 0xF2B8B5)
 // «Не обновлялось с …» (1.6.48).

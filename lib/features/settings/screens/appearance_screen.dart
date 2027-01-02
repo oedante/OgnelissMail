@@ -2,7 +2,7 @@
 // «Оформление» (1.9.x, просьба владельца 31.10.2026: «темы как в
 // Telegram»). Вверху — живой пример (строки ленты и «пузыри» беседы в
 // выбранной теме), ниже — тема (светлая, тёмная…), цвета от обоев,
-// цветовая тема, акцент, оттенок фона ленты, скругление, плотность ленты и
+// цветовая тема, акцент, скругление, плотность ленты и
 // анимация открытия письма. Всё применяется сразу во всём приложении.
 // На планшете и компьютере — ещё «Область чтения» (1.12.x): письмо справа
 // от ленты, снизу или отдельным экраном, как в Outlook.
@@ -155,22 +155,6 @@ class AppearanceScreen extends ConsumerWidget {
                 accent: (wallpaper || locked) ? -1 : settings.accentColor,
                 enabled: !locked,
                 onPick: pickAccent,
-              ),
-            ],
-          ),
-
-          // ── Фон ленты и беседы ──
-          SettingsSectionTitle(l10n.tr('apListTint')),
-          SettingsGroup(
-            children: [
-              _Chips<ListTint>(
-                value: settings.listTint,
-                options: [
-                  (ListTint.none, l10n.tr('apTintNone'), null),
-                  (ListTint.subtle, l10n.tr('apTintSubtle'), null),
-                  (ListTint.soft, l10n.tr('apTintSoft'), null),
-                ],
-                onChanged: notifier.setListTint,
               ),
             ],
           ),

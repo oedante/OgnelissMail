@@ -3720,10 +3720,6 @@
     <string name="apDynamicOverrides">ตอนนี้สีมาจากวอลเปเปอร์ เลือกธีมหรือสีเน้นเพื่อปิดสีจากวอลเปเปอร์</string>
     <string name="apColorsHc">เมื่อเปิดความเปรียบต่างสูง จะไม่ใช้ธีมสีและสีเน้น</string>
     <string name="apColorsReading">ธีม «การอ่าน» มีสีของตัวเอง จะไม่ใช้ธีมสีและสีเน้น</string>
-    <string name="apListTint">พื้นหลังรายการและการสนทนา</string>
-    <string name="apTintNone">ไม่แต่งสี</string>
-    <string name="apTintSubtle">แต่งสีอ่อน</string>
-    <string name="apTintSoft">แต่งสีชัดขึ้น</string>
     <string name="apCorners">ความโค้งของมุม</string>
     <string name="apCornersSmall">น้อย</string>
     <string name="apCornersMedium">ปานกลาง</string>

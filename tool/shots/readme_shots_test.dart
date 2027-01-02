@@ -163,8 +163,8 @@ Future<void> _settle(WidgetTester tester) async {
 /// устройстве его берут из системного шрифта, а в тесте — из DejaVu.
 const _dots = 'ReadmeDots';
 ThemeData _theme(bool dark) {
-  // Основной вид приложения («Малахит», 02.01.2027).
-  const look = Appearance(preset: ThemePreset.malachite);
+  // Основной вид приложения.
+  const look = Appearance();
   final t = dark ? AppTheme.darkTheme(1.0, appearance: look) : AppTheme.lightTheme(1.0, appearance: look);
   return t.copyWith(textTheme: t.textTheme.apply(fontFamilyFallback: const [_dots]));
 }

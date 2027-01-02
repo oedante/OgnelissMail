@@ -3720,10 +3720,6 @@
     <string name="apDynamicOverrides">Màu hiện lấy theo hình nền. Chọn một chủ đề hoặc màu nhấn để tắt.</string>
     <string name="apColorsHc">Khi bật độ tương phản cao, chủ đề màu và màu nhấn không được dùng</string>
     <string name="apColorsReading">Giao diện «Đọc» có màu riêng: chủ đề màu và màu nhấn không được dùng</string>
-    <string name="apListTint">Nền danh sách và cuộc trò chuyện</string>
-    <string name="apTintNone">Không phủ màu</string>
-    <string name="apTintSubtle">Phủ màu nhẹ</string>
-    <string name="apTintSoft">Phủ màu rõ</string>
     <string name="apCorners">Bo góc</string>
     <string name="apCornersSmall">Nhỏ</string>
     <string name="apCornersMedium">Vừa</string>

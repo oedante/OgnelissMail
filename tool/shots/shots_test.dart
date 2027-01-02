@@ -939,7 +939,7 @@ void main() {
         final db = (await tester.runAsync(dayDb))!;
         if (size.width == 1440) debugDefaultTargetPlatformOverride = TargetPlatform.windows;
         try {
-          const look = Appearance(preset: ThemePreset.malachite);
+          const look = Appearance();
           await _shellShot(tester, 'mald_${name}_$t', '/my-day',
               db: db,
               prefs: prefs,
@@ -1714,7 +1714,7 @@ void main() {
     }
   }
 
-  // «Малахит» — основной вид (02.01.2027): те же экраны, что в концепции
+  // Основной вид (02.01.2027, раскладка «Малахита»): те же экраны, что в концепции
   // владельца (docs/design/MALACHITE.md), — сравнивать с её картинками.
   // Запуск: flutter test tool/shots --plain-name «малахит» --update-goldens
   for (final (name, location, size, dark) in const [
@@ -1746,7 +1746,7 @@ void main() {
       final desktop = size.width == 1440;
       if (desktop) debugDefaultTargetPlatformOverride = TargetPlatform.windows;
       try {
-        const look = Appearance(preset: ThemePreset.malachite);
+        const look = Appearance();
         await _shellShot(tester, 'mal_$name', location,
             db: db,
             prefs: prefs,
@@ -1767,11 +1767,11 @@ void main() {
   // «Малахит» в остальных режимах: тёмный, чёрный, «Чтение», высокий
   // контраст, крупный шрифт, справа налево.
   // Запуск: flutter test tool/shots --plain-name «малахит-режим» --update-goldens
-  for (final mode in const ['dark', 'amoled', 'reading', 'contrast', 'large', 'rtl']) {
+  for (final mode in const ['dark', 'amoled', 'reading', 'contrast', 'large', 'rtl', 'malachite']) {
     testWidgets('малахит-режим — $mode', (tester) async {
       SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 'reading_pane_asked_v1': true});
       final prefs = await SharedPreferences.getInstance();
-      const look = Appearance(preset: ThemePreset.malachite);
+      final look = Appearance(preset: mode == 'malachite' ? ThemePreset.malachite : ThemePreset.classic);
       final theme = switch (mode) {
         'dark' => AppTheme.darkTheme(1.0, appearance: look),
         'amoled' => AppTheme.amoledTheme(1.0, appearance: look),
@@ -1806,7 +1806,7 @@ void main() {
     testWidgets('малахит-ввод — $t', (tester) async {
       SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 'reading_pane_asked_v1': true});
       final prefs = await SharedPreferences.getInstance();
-      const look = Appearance(preset: ThemePreset.malachite);
+      const look = Appearance();
       final theme = dark ? AppTheme.darkTheme(1.0, appearance: look) : AppTheme.lightTheme(1.0, appearance: look);
       Future<AppDatabase> data() async => (await tester.runAsync(() async {
             final db = await _db();
@@ -1907,7 +1907,7 @@ void main() {
       testWidgets('углы и фон: ${corners.name}, $lang', (tester) async {
         SharedPreferences.setMockInitialValues({'s_active_account': 'a1'});
         final prefs = await SharedPreferences.getInstance();
-        final look = Appearance(preset: ThemePreset.graphite, tint: ListTint.subtle, corners: corners);
+        final look = Appearance(preset: ThemePreset.graphite, corners: corners);
         Radii.scale = look.radiusScale;
         addTearDown(() => Radii.scale = 1);
         final db = (await tester.runAsync(_db))!;
@@ -2239,7 +2239,6 @@ void main() {
   }
   for (final (name, prefsMap, dark) in const [
     ('forest_light', {'s_theme_preset': 'forest'}, false),
-    ('sunset_tint_light', {'s_theme_preset': 'sunset', 's_list_tint': 2}, false),
     ('sky_large_dark', {'s_theme_preset': 'sky', 's_corners': 2}, true),
     ('midnight_dark', {'s_theme_preset': 'midnight'}, true),
     ('accent_custom_light', {'s_theme_preset': 'classic', 's_accent': 0xFFC2185B, 's_corners': 0}, false),

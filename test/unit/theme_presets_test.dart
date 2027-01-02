@@ -18,8 +18,7 @@ const _aa = 4.5;
 /// Пары «текст — фон», которые встречаются в приложении.
 Map<String, (Color, Color)> _pairs(ThemeData t) {
   final s = t.colorScheme;
-  final look = t.extension<AppearanceLook>()!;
-  final list = look.listFill ?? s.surface;
+  final list = s.surface;
   final card = t.cardTheme.color ?? s.surface;
   return {
     'onSurface/surface': (s.onSurface, s.surface),
@@ -132,7 +131,6 @@ void main() {
         of(const Appearance(), wall: wall),
       ]) {
         expect(flat(t), flat(base));
-        expect(t.extension<AppearanceLook>()!.listFill, isNull, reason: 'лента — фоном экрана');
       }
       final s = base.colorScheme;
       final bg = base.scaffoldBackgroundColor;
@@ -171,40 +169,35 @@ void main() {
     final t = AppTheme.lightTheme(1.0);
     expect(t.colorScheme.primary, AppColors.brandBlue);
     expect(AppTheme.darkTheme(1.0).colorScheme.primary, const Color(0xFF9DBDEB));
-    expect(t.extension<AppearanceLook>()!.listFill, isNull);
   });
 
   for (final p in ThemePreset.values) {
-    for (final tint in ListTint.values) {
-      test('тема ${p.name}, оттенок ${tint.name} — AA', () {
-        for (final (name, t) in _themes(Appearance(preset: p, tint: tint))) {
-          _expectAA('${p.name}/$name/${tint.name}', t);
-        }
-      });
-    }
+    test('тема ${p.name} — AA', () {
+      for (final (name, t) in _themes(Appearance(preset: p))) {
+        _expectAA('${p.name}/$name', t);
+      }
+    });
   }
 
   // 27.12.2026, замечание владельца: «в беседе фон ленты сливается с
   // сообщениями» — с оттенком «Оформления» разница была меньше 1 %.
   test('беседа: письма отличимы от фона и друг от друга в любой теме', () {
     for (final p in ThemePreset.values) {
-      for (final tint in ListTint.values) {
-        for (final (name, t) in _themes(Appearance(preset: p, tint: tint))) {
-          final bg = light(AppColors.threadFill(t));
-          final other = light(AppColors.threadCard(t));
-          final mine = light(AppColors.threadCard(t, mine: true));
-          final what = '${p.name}/$name/${tint.name}: фон ${bg.toStringAsFixed(1)}, '
-              'чужое ${other.toStringAsFixed(1)}, своё ${mine.toStringAsFixed(1)}';
-          // «Чтение» и AMOLED — ещё и с рамкой карточки.
-          // Порог 2,8 — как у белых карточек настроек на фоне экрана.
-          final min = t.extension<OgnelissLook>()?.cardBorder ?? false ? 2.0 : 2.8;
-          expect((bg - other).abs(), greaterThan(min), reason: what);
-          expect((bg - mine).abs(), greaterThan(3.5), reason: what);
-          expect((other - mine).abs(), greaterThan(3.5), reason: what);
-          // Фон беседы — светло-серый, не темнее (замечание владельца
-          // 02.01.2027: «в теме слишком тёмный фон»; было 90–93).
-          if (name.startsWith('light')) expect(bg, greaterThan(94.5), reason: what);
-        }
+      for (final (name, t) in _themes(Appearance(preset: p))) {
+        final bg = light(AppColors.threadFill(t));
+        final other = light(AppColors.threadCard(t));
+        final mine = light(AppColors.threadCard(t, mine: true));
+        final what = '${p.name}/$name: фон ${bg.toStringAsFixed(1)}, '
+            'чужое ${other.toStringAsFixed(1)}, своё ${mine.toStringAsFixed(1)}';
+        // «Чтение» и AMOLED — ещё и с рамкой карточки.
+        // Порог 2,8 — как у белых карточек настроек на фоне экрана.
+        final min = t.extension<OgnelissLook>()?.cardBorder ?? false ? 2.0 : 2.8;
+        expect((bg - other).abs(), greaterThan(min), reason: what);
+        expect((bg - mine).abs(), greaterThan(3.5), reason: what);
+        expect((other - mine).abs(), greaterThan(3.5), reason: what);
+        // Фон беседы — светло-серый, не темнее (замечание владельца
+        // 02.01.2027: «в теме слишком тёмный фон»; было 90–93).
+        if (name.startsWith('light')) expect(bg, greaterThan(94.5), reason: what);
       }
     }
   });
@@ -235,7 +228,7 @@ void main() {
   test('готовые акценты в каждой теме — AA', () {
     for (final p in ThemePreset.values) {
       for (final c in accentSwatches) {
-        for (final (name, t) in _themes(Appearance(preset: p, accent: c.toARGB32(), tint: ListTint.soft))) {
+        for (final (name, t) in _themes(Appearance(preset: p, accent: c.toARGB32()))) {
           _expectAA('${p.name}/$name/${c.toARGB32().toRadixString(16)}', t);
         }
       }
@@ -274,11 +267,6 @@ void main() {
         AppTheme.lightTheme(1.0, appearance: const Appearance(corners: CornerSize.large)).bottomSheetTheme.shape!
             as RoundedRectangleBorder;
     expect(sheet.borderRadius, const BorderRadius.vertical(top: Radius.circular(32)));
-  });
-
-  test('высокий контраст: оттенка ленты нет', () {
-    final t = AppTheme.lightTheme(1.0, highContrast: true, appearance: const Appearance(tint: ListTint.soft));
-    expect(t.extension<AppearanceLook>()!.listFill, isNull);
   });
 
   // 26.12.2026: плашки адресатов в высоком контрасте были красными — у

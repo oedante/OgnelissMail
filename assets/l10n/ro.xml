@@ -3770,10 +3770,6 @@
     <string name="apDynamicOverrides">Acum culorile vin din imaginea de fundal. Alegeți o temă sau un accent pentru a le dezactiva.</string>
     <string name="apColorsHc">Cu contrast ridicat, tema de culori și accentul nu se aplică</string>
     <string name="apColorsReading">Tema Citire are culori proprii: tema de culori și accentul nu se aplică</string>
-    <string name="apListTint">Fundalul listei și al conversației</string>
-    <string name="apTintNone">Fără nuanță</string>
-    <string name="apTintSubtle">Nuanță discretă</string>
-    <string name="apTintSoft">Nuanță vizibilă</string>
     <string name="apCorners">Rotunjirea colțurilor</string>
     <string name="apCornersSmall">Mică</string>
     <string name="apCornersMedium">Medie</string>

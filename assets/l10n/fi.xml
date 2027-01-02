@@ -3745,10 +3745,6 @@
     <string name="apDynamicOverrides">Värit tulevat nyt taustakuvasta. Valitse teema tai korostusväri, niin taustakuvan värit poistuvat käytöstä.</string>
     <string name="apColorsHc">Suurella kontrastilla väriteemaa ja korostusväriä ei käytetä</string>
     <string name="apColorsReading">Lukeminen-teemalla on omat värit: väriteemaa ja korostusväriä ei käytetä</string>
-    <string name="apListTint">Listan ja keskustelun tausta</string>
-    <string name="apTintNone">Ei sävyä</string>
-    <string name="apTintSubtle">Kevyt sävy</string>
-    <string name="apTintSoft">Selvä sävy</string>
     <string name="apCorners">Kulmien pyöristys</string>
     <string name="apCornersSmall">Pieni</string>
     <string name="apCornersMedium">Keskikoko</string>

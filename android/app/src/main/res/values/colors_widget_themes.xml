@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Сгенерировано tool/dev/widget_themes.py — не править вручную. -->
 <resources>
-    <color name="widget_accent_lt">#075E57</color>
-    <color name="widget_accent_dk">#A2E8C7</color>
+    <color name="widget_accent_lt">#2A63A6</color>
+    <color name="widget_accent_dk">#8AB1E6</color>
     <color name="widget_bg_lt">#E8EBEE</color>
     <color name="widget_bg_dk">#121417</color>
     <color name="widget_bg_soft_lt">#B3E8EBEE</color>
@@ -14,19 +14,19 @@
     <color name="widget_divider_lt">#D2D7DD</color>
     <color name="widget_divider_dk">#3B4149</color>
     <color name="widget_join_text_lt">#FFFFFF</color>
-    <color name="widget_join_text_dk">#0D352E</color>
+    <color name="widget_join_text_dk">#10223A</color>
     <color name="widget_muted_lt">#5F6875</color>
     <color name="widget_muted_dk">#949CA7</color>
     <color name="widget_on_accent_lt">#FFFFFF</color>
-    <color name="widget_on_accent_dk">#0D352E</color>
+    <color name="widget_on_accent_dk">#10223A</color>
     <color name="widget_rain_lt">#2F6FB5</color>
     <color name="widget_rain_dk">#7FB2EE</color>
     <color name="widget_sub_lt">#4A5462</color>
     <color name="widget_sub_dk">#B4BBC5</color>
     <color name="widget_sun_lt">#B26A00</color>
     <color name="widget_sun_dk">#F2B84B</color>
-    <color name="widget_tab_sel_lt">#CDEBDD</color>
-    <color name="widget_tab_sel_dk">#214849</color>
+    <color name="widget_tab_sel_lt">#D6E3F4</color>
+    <color name="widget_tab_sel_dk">#2B3B50</color>
     <color name="widget_task_lt">#3F6E4B</color>
     <color name="widget_task_dk">#8CC59A</color>
     <color name="widget_text_lt">#1A1F26</color>

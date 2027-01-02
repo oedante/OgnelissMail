@@ -127,15 +127,15 @@ class AppColors {
   }
 
   /// Фон ленты писем — фон экрана: белый или тёмно-серый, строки разделены
-  /// тонкой линией. С оттенком, если его выбрали в «Оформлении», — чуть цвета
-  /// акцента поверх.
-  static Color listFill(BuildContext c) => AppearanceLook.of(c).listFill ?? Theme.of(c).colorScheme.surface;
+  /// тонкой линией. Без оттенка при любой теме: настройка «Фон ленты и
+  /// беседы» убрана, сохранённый выбор не читается (просьба владельца
+  /// 02.01.2027: «фон светлым или тёмным в зависимости от темы»).
+  static Color listFill(BuildContext c) => Theme.of(c).colorScheme.surface;
 
   /// Беседа (замечание владельца 27.12.2026: «фон ленты сливается с
-  /// сообщениями» — оттенок из «Оформления» сближал фон с карточками до
-  /// 1 %). Как в мессенджерах: чужое письмо светлее фона, своё — с цветом
+  /// сообщениями»). Как в мессенджерах: чужое письмо светлее фона, своё — с цветом
   /// акцента и темнее; в тёмной теме оба светлее фона. Все цвета считаются от
-  /// фона, поэтому не сливаются ни при каком оттенке (theme_presets_test).
+  /// фона, поэтому не сливаются ни в одной теме (theme_presets_test).
   static Color threadFill(ThemeData t) =>
       t.extension<AppearanceLook>()?.threadFill ?? t.scaffoldBackgroundColor;
 
@@ -329,30 +329,22 @@ class AppTheme {
   }
 
   /// «Оформление» поверх собранной темы (1.9.x, просьба владельца
-  /// 31.10.2026): плотность, оттенок ленты и анимация — расширением темы
+  /// 31.10.2026): плотность, фон беседы и анимация — расширением темы
   /// (AppearanceLook), скругление — формой карточек, полей, кнопок, меню,
   /// диалогов и шторок. Среднее скругление тему не трогает.
-  static ThemeData _withAppearance(ThemeData base, Appearance a, {bool tint = true}) {
+  static ThemeData _withAppearance(ThemeData base, Appearance a, {bool highContrast = false}) {
     final s = base.colorScheme;
     final t = _fieldStates(base);
-    final dark = s.brightness == Brightness.dark;
-    // Оттенок фона ленты — доля акцента поверх поверхности: заметно, но
-    // текст строк остаётся выше AA (проверка — theme_presets_test).
-    final alpha = switch (a.tint) {
-      ListTint.none => 0.0,
-      ListTint.subtle => dark ? 0.05 : 0.035,
-      ListTint.soft => dark ? 0.09 : 0.07,
-    };
     final look = AppearanceLook(
       density: a.density,
-      listFill: tint && alpha > 0 ? Color.alphaBlend(s.primary.withValues(alpha: alpha), s.surface) : null,
       // Беседа в светлой теме — светло-серая, письма на ней белые: в письме
       // обычно свой белый фон. Темнее нельзя (замечание владельца 02.01.2027:
       // «в теме слишком тёмный фон»).
-      threadFill: tint
-          ? Color.alphaBlend(s.primary.withValues(alpha: alpha * (dark ? 0.7 : 0.15)),
-              dark ? base.scaffoldBackgroundColor : s.surfaceContainerLow)
-          : null,
+      threadFill: highContrast
+          ? null
+          : s.brightness == Brightness.dark
+              ? base.scaffoldBackgroundColor
+              : s.surfaceContainerLow,
       openAnimation: a.openAnimation,
     );
     final themed = t.copyWith(extensions: [
@@ -448,7 +440,7 @@ class AppTheme {
               dyslexiaFont: dyslexiaFont,
               palette: _palette(appearance, Brightness.light, highContrast ? null : dynamicScheme)),
           appearance,
-          tint: !highContrast);
+          highContrast: highContrast);
 
   static ThemeData _lightBase(double fontScale,
       {bool highContrast = false, bool dyslexiaFont = false, required ThemePalette palette}) {
@@ -637,7 +629,7 @@ class AppTheme {
               dyslexiaFont: dyslexiaFont,
               palette: _palette(appearance, Brightness.dark, highContrast ? null : dynamicScheme)),
           appearance,
-          tint: !highContrast);
+          highContrast: highContrast);
 
   static ThemeData _darkBase(double fontScale,
       {bool highContrast = false, bool dyslexiaFont = false, required ThemePalette palette}) {
@@ -782,7 +774,7 @@ class AppTheme {
               dyslexiaFont: dyslexiaFont,
               palette: _palette(appearance, Brightness.dark, highContrast ? null : dynamicScheme)),
           appearance,
-          tint: !highContrast);
+          highContrast: highContrast);
 
   static ThemeData _amoledBase(double fontScale,
       {bool highContrast = false, bool dyslexiaFont = false, required ThemePalette palette}) {

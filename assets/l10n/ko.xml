@@ -3720,10 +3720,6 @@
     <string name="apDynamicOverrides">지금은 배경화면 색상입니다. 테마나 강조 색상을 고르면 배경화면 색상이 꺼집니다.</string>
     <string name="apColorsHc">고대비에서는 색상 테마와 강조 색상이 적용되지 않습니다</string>
     <string name="apColorsReading">「읽기」 테마는 자체 색상을 써서 색상 테마와 강조 색상이 적용되지 않습니다</string>
-    <string name="apListTint">목록과 대화 배경</string>
-    <string name="apTintNone">색조 없음</string>
-    <string name="apTintSubtle">은은한 색조</string>
-    <string name="apTintSoft">진한 색조</string>
     <string name="apCorners">모서리 둥글기</string>
     <string name="apCornersSmall">작게</string>
     <string name="apCornersMedium">보통</string>

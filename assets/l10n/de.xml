@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">Die Ordner werden nicht mehr geladen. Nachrichten daraus auf dem Gerät: {n}. Vom Gerät löschen? Auf dem Server bleiben sie, die Serversuche findet sie.</string>
     <string name="folderDropKeep">Behalten</string>
     <string name="folderDropDelete">Vom Gerät löschen</string>
-    <string name="wideMailFit">Breite Nachrichten an Bildschirm anpassen</string>
-    <string name="wideMailFitDesc">Nachrichten, die breiter als der Bildschirm sind, sofort verkleinern. Aus: normale Größe mit Ihrer Schriftgröße und eine Schaltfläche „An Breite anpassen“ darüber</string>
+    <string name="wideMailFit">Breite Tabellen ganz anzeigen</string>
+    <string name="wideMailFitDesc">Nachrichten mit einer Tabelle, die breiter als der Bildschirm ist, sofort verkleinern. Aus: Text in normaler Größe, die Tabelle lässt sich seitlich scrollen, darüber die Schaltfläche „An Breite anpassen“</string>
     <string name="folderCleanup">E-Mails nicht synchronisierter Ordner entfernen</string>
     <string name="folderCleanupTitle">E-Mails nicht synchronisierter Ordner entfernen?</string>
     <string name="folderCleanupBody">In Ordnern mit ausgeschalteter Synchronisierung ({folders}) liegen {n} Nachrichten auf dem Gerät. Sie werden nur vom Gerät gelöscht: Auf dem Server bleiben sie, die Serversuche findet sie. Entwürfe und Nachrichten mit nicht gesendeten Änderungen bleiben erhalten.</string>
@@ -4813,4 +4813,5 @@
     <string name="planForAll">mit Empfängern</string>
     <string name="planOffersSetting">Aufgabe oder Termin vorschlagen</string>
     <string name="planOffersSettingDesc">Wenn in der E-Mail ein Datum steht: „morgen“, „Freitag um 15:00“</string>
+    <string name="apPresetMalachite">Malachit</string>
 </resources>

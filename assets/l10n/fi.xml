@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">Kansioita ei enää ladata. Niiden viestejä tällä laitteella: {n}. Poistetaanko ne tältä laitteelta? Ne säilyvät palvelimella, ja palvelinhaku löytää ne.</string>
     <string name="folderDropKeep">Säilytä</string>
     <string name="folderDropDelete">Poista laitteelta</string>
-    <string name="wideMailFit">Sovita leveät viestit näyttöön</string>
-    <string name="wideMailFitDesc">Pienennä näyttöä leveämmät viestit heti. Pois: viesti avautuu normaalikokoisena tekstikokosi mukaan, ja sen yläpuolella on ”Sovita leveyteen” -painike</string>
+    <string name="wideMailFit">Näytä leveät taulukot kokonaan</string>
+    <string name="wideMailFitDesc">Pienennä heti viesti, jonka taulukko on näyttöä leveämpi. Pois: teksti on normaalikokoinen, taulukkoa vieritetään sivusuunnassa ja viestin yläpuolella on painike ”Sovita leveyteen”</string>
     <string name="folderCleanup">Poista viestit synkronoimattomista kansioista</string>
     <string name="folderCleanupTitle">Poistetaanko viestit synkronoimattomista kansioista?</string>
     <string name="folderCleanupBody">Kansioissa, joiden synkronointi on pois päältä ({folders}), on tällä laitteella {n} viestiä. Ne poistetaan vain tältä laitteelta: ne säilyvät palvelimella, ja palvelinhaku löytää ne. Luonnokset ja viestit, joissa on lähettämättömiä muutoksia, säilytetään.</string>
@@ -4813,4 +4813,5 @@
     <string name="planForAll">vastaanottajien kanssa</string>
     <string name="planOffersSetting">Ehdota tehtävää tai kokousta</string>
     <string name="planOffersSettingDesc">Kun kirjoitat viestiin päivämäärän, esimerkiksi 12.03. klo 15:00</string>
+    <string name="apPresetMalachite">Malakiitti</string>
 </resources>

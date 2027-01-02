@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">Mapperne downloades ikke længere. Mails fra dem på denne enhed: {n}. Vil du slette dem fra denne enhed? De bliver på serveren, og serversøgning finder dem.</string>
     <string name="folderDropKeep">Behold</string>
     <string name="folderDropDelete">Slet fra enheden</string>
-    <string name="wideMailFit">Tilpas brede mails til skærmen</string>
-    <string name="wideMailFitDesc">Formindsk mails, der er bredere end skærmen, med det samme. Fra: mailen åbnes i normal størrelse med din tekststørrelse, og der er en knap »Tilpas til bredde« over den</string>
+    <string name="wideMailFit">Vis brede tabeller i fuld bredde</string>
+    <string name="wideMailFitDesc">Formindsk straks beskeder med en tabel, der er bredere end skærmen. Fra: teksten har normal størrelse, tabellen ruller sidelæns, og knappen »Tilpas til bredde« vises over beskeden</string>
     <string name="folderCleanup">Fjern mails fra ikke-synkroniserede mapper</string>
     <string name="folderCleanupTitle">Fjern mails fra ikke-synkroniserede mapper?</string>
     <string name="folderCleanupBody">Mapper, hvor synkronisering er slået fra ({folders}), har {n} mails på denne enhed. De slettes kun fra denne enhed: de bliver på serveren, og serversøgning finder dem. Kladder og mails med usendte ændringer beholdes.</string>
@@ -4813,4 +4813,5 @@
     <string name="planForAll">med modtagerne</string>
     <string name="planOffersSetting">Foreslå opgave eller møde</string>
     <string name="planOffersSettingDesc">Når du skriver en dato i meddelelsen, for eksempel 12.03 15:00</string>
+    <string name="apPresetMalachite">Malakit</string>
 </resources>

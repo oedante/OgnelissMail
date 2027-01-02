@@ -31,15 +31,16 @@
 // Прокрутку по вертикали ведёт экран письма, горизонтальную (широкие
 // таблицы) — сам WebView.
 //
-// Широкие письма (рассылки с вёрсткой 600–800 px) по умолчанию вписываются
-// в ширину экрана: документ размечается на свою ширину (viewport) и
-// уменьшается движком. Кнопка в углу письма возвращает обычный масштаб
-// (100 %, широкие части прокручиваются вбок) и обратно.
+// Вёрстка рассылок (600–800 px) сужается до экрана, текст — одного размера у
+// всех писем (MailFluidWidth, MailTextSize; 02.01.2027). Вбок листается
+// только широкая таблица с данными; «По ширине экрана» показывает её целиком:
+// документ размечается на её ширину (viewport) и уменьшается движком.
 
 import 'dart:async';
 import 'dart:convert' show base64Decode;
 import '../../../core/theme/app_icons.dart';
 import 'dart:io' show Platform;
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -58,6 +59,8 @@ import '../../../core/security/mail_body_processor.dart';
 import '../../../core/utils/date_links.dart';
 import '../../../core/utils/linkify.dart';
 import '../../../core/utils/mail_clip.dart';
+import '../../../core/utils/mail_fluid_width.dart';
+import '../../../core/utils/mail_text_size.dart';
 import '../../../core/utils/mail_color_scheme.dart';
 import '../../../core/utils/mail_dark_canvas.dart';
 import '../../../core/utils/symbol_fonts.dart';
@@ -92,8 +95,8 @@ class MailHtmlDocument {
   /// домен»: в WebView без JavaScript текст нажатой ссылки не узнать).
   final Map<String, String> linkTexts;
 
-  /// Ширина вёрстки письма в CSS-пикселях по объявленным размерам
-  /// (width у таблиц и картинок, width/min-width в стилях); null — не задана.
+  /// Ширина самой широкой таблицы с данными в CSS-пикселях (листается вбок);
+  /// null — письмо помещается в экран ([MailFluidWidth]).
   final int? declaredWidth;
 
   /// У письма своё тёмное оформление (@media (prefers-color-scheme: dark)
@@ -152,92 +155,6 @@ class MailHtmlDocument {
         _viewportTag,
         '<meta name="viewport" content="width=$width, initial-scale=${f(scale * zoom)}, '
         'minimum-scale=${f(scale * zoom)}, maximum-scale=${f(max * zoom)}, user-scalable=yes">');
-  }
-
-  /// Ширина вёрстки: максимум объявленных размеров от 320 до 3000 px (широкие
-  /// таблицы-трекеры тоже вписываются, а не обрезаются справа).
-  /// Учитываются px и pt (Outlook пишет ширины колонок подписи в pt:
-  /// «width:225.0pt»), а у строк таблиц — сумма ширин ячеек: подпись из двух
-  /// колонок по 300 px не помещалась в экран, но ни один элемент не был
-  /// шире 320 px, и письмо не вписывалось — справа обрезалось.
-  static int? _declaredWidth(dom.Element body) {
-    var best = 0;
-    void consider(int? v) {
-      if (v != null && v >= 320 && v <= 3000 && v > best) best = v;
-    }
-
-    final cssWidth = RegExp(r'(?<![-\w])(?:min-)?width\s*:\s*(\d{2,4}(?:\.\d+)?)(px|pt)', caseSensitive: false);
-    int? toPx(String num, String unit) {
-      final v = double.tryParse(num);
-      if (v == null) return null;
-      return (unit.toLowerCase() == 'pt' ? v * 4 / 3 : v).round();
-    }
-
-    // Резиновая ширина в стиле элемента: «width:100%», «width:auto»,
-    // «max-width:100%» — атрибут width тогда не действует (1.10.3, письмо
-    // Google Cloud: <img width="640" style="width:100%"> делало письмо
-    // «шире экрана», и оно открывалось уменьшенным, хотя вёрстка резиновая).
-    final fluid = RegExp(r'(?<![-\w])(?:max-)?width\s*:\s*(?:\d+(?:\.\d+)?%|auto)', caseSensitive: false);
-
-    int? widthOf(dom.Element e) {
-      final st = e.attributes['style'];
-      if (st != null) {
-        // Стиль важнее атрибута: ширина в px/pt — она, в % или auto — нет.
-        final m = cssWidth.firstMatch(st);
-        if (m != null) return toPx(m.group(1)!, m.group(2)!);
-        if (fluid.hasMatch(st)) return null;
-      }
-      final w = e.attributes['width']?.trim();
-      if (w != null && RegExp(r'^\d+(px)?$').hasMatch(w)) return int.tryParse(w.replaceAll('px', ''));
-      return null;
-    }
-
-    for (final e in body.querySelectorAll('[width],[style]')) {
-      consider(widthOf(e));
-    }
-    for (final tr in body.querySelectorAll('tr')) {
-      var sum = 0;
-      for (final td in tr.children.where((c) => c.localName == 'td' || c.localName == 'th')) {
-        sum += widthOf(td) ?? 0;
-      }
-      consider(sum);
-    }
-    for (final st in body.querySelectorAll('style')) {
-      // Без блоков @media: условие «(min-width:950px)» — не ширина
-      // элемента, а правила внутри — для другого размера экрана (настольные
-      // ширины или мобильные 100 %). Раньше «min-width:950px» из условия
-      // считалось шириной вёрстки 950 px (1.10.3, письмо Google Cloud).
-      for (final m in cssWidth.allMatches(_withoutMedia(st.text))) {
-        consider(toPx(m.group(1)!, m.group(2)!));
-      }
-    }
-    return best == 0 ? null : best;
-  }
-
-  /// CSS без блоков `@media … { … }` (со вложенными скобками).
-  static String _withoutMedia(String css) {
-    final low = css.toLowerCase();
-    if (!low.contains('@media')) return css;
-    final out = StringBuffer();
-    var i = 0;
-    while (i < css.length) {
-      final at = low.indexOf('@media', i);
-      if (at < 0) {
-        out.write(css.substring(i));
-        break;
-      }
-      out.write(css.substring(i, at));
-      final open = css.indexOf('{', at);
-      if (open < 0) break;
-      var depth = 0;
-      var j = open;
-      for (; j < css.length; j++) {
-        if (css[j] == '{') depth++;
-        if (css[j] == '}' && --depth == 0) break;
-      }
-      i = j + 1;
-    }
-    return out.toString();
   }
 
   /// [build] вне UI-изолята для крупного письма.
@@ -442,7 +359,11 @@ class MailHtmlDocument {
         "font-src 'none'; media-src 'none'; frame-src 'none'; child-src 'none'; "
         "object-src 'none'; script-src 'none'; form-action 'none'; base-uri 'none'$upgrade";
 
-    final declared = _declaredWidth(body);
+    // Один размер текста у всех писем и вёрстка по ширине экрана (02.01.2027,
+    // просьба владельца). После остальной подготовки: плашки цитат и ссылок —
+    // тоже части письма.
+    MailTextSize.apply(body);
+    final declared = MailFluidWidth.apply(body);
     final out = '<!DOCTYPE html><html><head><meta charset="utf-8">'
         '<meta http-equiv="Content-Security-Policy" content="$csp">'
         '$_viewportTag'
@@ -832,7 +753,7 @@ class MailHtmlDocument {
   static const _baseCss = '''
 html,body{margin:0;padding:0;background:#ffffff;color:#1b1c1f;color-scheme:light;}
 body{padding:4px 0 12px;font-family:-apple-system,Roboto,"Segoe UI",Arial,sans-serif;
-font-size:15px;line-height:1.4;overflow-wrap:anywhere;word-wrap:break-word;-webkit-text-size-adjust:100%;}
+font-size:16px;line-height:1.4;overflow-wrap:anywhere;word-wrap:break-word;-webkit-text-size-adjust:100%;}
 p{margin:0 0 .4em;}
 p.MsoNormal,li.MsoNormal,div.MsoNormal{margin:0;}
 img{max-width:100% !important;}
@@ -874,7 +795,9 @@ blockquote{margin:8px 0 8px 4px;padding-left:10px;border-left:3px solid #c7cdd6;
 :where(table:not([cellspacing])){border-collapse:collapse;}
 /* Широкая таблица листается вбок, даже если письмо запретило прокрутку. */
 html,body{overflow-x:auto !important;}
-/* Встроенная картинка, которая ещё не подставлена: без пустого места. */
+/* Таблица с данными — в своей рамке (MailFluidWidth): текст вокруг неё
+   переносится по ширине экрана. */
+${MailFluidWidth.css}/* Встроенная картинка, которая ещё не подставлена: без пустого места. */
 img[src^="cid:" i]{display:none !important;}
 ''';
 }
@@ -1200,23 +1123,29 @@ class MailHtmlView extends StatefulWidget {
   /// Адрес «data:…» (ссылка письма на такой адрес не открывается).
   static bool isDataUrl(Uri? u) => u?.scheme.toLowerCase() == 'data';
 
-  /// Масштаб текста письма (1.8.12, замечание владельца 30.10.2026: «у нас
-  /// очень мелкий шрифт»). Текст письма — и в окне браузера, и в простом
-  /// письме — рисовался 14 px без учёта системного размера шрифта, а
-  /// масштаб интерфейса уменьшал его ещё: 360 dp, шрифт ×1,15, масштаб 85 %
-  /// давали 12 dp на экране против ~17 у других программ. Теперь — шрифт
-  /// приложения с системным (как у остального текста, предел ×1,6), а
-  /// масштаб интерфейса текст письма не уменьшает: письмо прокручивается и
-  /// переносит строки, ему место не нужно. Шаг 0,05 — у запасного окна и
-  /// кэша письма один и тот же масштаб.
+  /// Масштаб текста письма — и в окне браузера, и в простом письме, и в
+  /// редакторе (02.01.2027, просьба владельца: масштаб зависит от настроек
+  /// интерфейса и одинаков во всех письмах). Складывается из размера шрифта
+  /// (системный × «Размер шрифта», как у остального текста) и масштаба
+  /// интерфейса; сам размер текста одинаков благодаря [MailTextSize].
+  ///
+  /// Возвращает множитель шрифта внутри письма: масштаб интерфейса к окну
+  /// уже применён ([webZoom] на Android, Flutter на других). На экране —
+  /// [MailTextSize.base] × шрифт × масштаб, но не меньше [minShown]: при
+  /// обычном шрифте и масштабе 85 % письмо снова стало бы мелким (замечание
+  /// 30.10.2026, тогда масштаб интерфейса на письмо не влиял вовсе).
+  /// Шаг 0,05 — у запасного окна и кэша письма один и тот же масштаб.
   static double textScaleOf(BuildContext context) {
-    // Множитель — на базовом размере текста письма (15 px): на Android 14+
-    // системный шрифт масштабируется нелинейно, и крупный текст (100 px)
-    // почти не увеличивается — по scale(100) письмо не росло вовсе.
-    final system = MediaQuery.textScalerOf(context).scale(15) / 15;
+    // Множитель — на базовом размере текста письма: на Android 14+ системный
+    // шрифт масштабируется нелинейно, и крупный текст (100 px) почти не
+    // увеличивается — по scale(100) письмо не росло вовсе.
+    final system = MediaQuery.textScalerOf(context).scale(MailTextSize.base) / MailTextSize.base;
     final zoom = UiZoom.current <= 0 ? 1.0 : UiZoom.current;
-    return ((system / zoom).clamp(0.8, 3.0) * 20).roundToDouble() / 20;
+    return (math.max(system, minShown / zoom).clamp(0.8, 3.0) * 20).roundToDouble() / 20;
   }
+
+  /// Наименьший масштаб текста письма на экране.
+  static const double minShown = 0.95;
 
   /// Ширина тела письма на экране письма (телефон): ширина экрана без
   /// вырезов и боковых панелей (SafeArea), не больше удобной ширины чтения
@@ -1230,8 +1159,10 @@ class MailHtmlView extends StatefulWidget {
     return (avail < 860 ? avail : 860) - 2 * 16;
   }
 
-  /// Широкое письмо при открытии — сразу по ширине экрана (true) или в
+  /// Письмо с широкой таблицей при открытии — целиком на экране (true) или в
   /// обычном масштабе с кнопкой «По ширине экрана» (false, по умолчанию).
+  /// С 02.01.2027 обычная вёрстка на 600–800 px сюда не относится: она
+  /// сужается до экрана сама ([MailFluidWidth]).
   ///
   /// 1.5.11 (замечание 12.10.2026: «каждое письмо открывается со своим
   /// масштабом»): широкое письмо раньше всегда уменьшалось до ширины экрана —

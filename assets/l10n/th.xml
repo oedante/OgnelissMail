@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">โฟลเดอร์เหล่านี้จะไม่ถูกดาวน์โหลดอีกต่อไป อีเมลจากโฟลเดอร์เหล่านี้บนอุปกรณ์นี้: {n} ลบออกจากอุปกรณ์นี้หรือไม่ อีเมลจะยังอยู่บนเซิร์ฟเวอร์ และการค้นหาบนเซิร์ฟเวอร์จะพบอีเมลเหล่านั้น</string>
     <string name="folderDropKeep">เก็บไว้</string>
     <string name="folderDropDelete">ลบออกจากอุปกรณ์</string>
-    <string name="wideMailFit">ปรับอีเมลที่กว้างให้พอดีหน้าจอ</string>
-    <string name="wideMailFitDesc">ย่ออีเมลที่กว้างกว่าหน้าจอทันที เมื่อปิด: อีเมลจะเปิดในขนาดปกติตามขนาดตัวอักษรของคุณ และมีปุ่ม “พอดีความกว้าง” อยู่ด้านบน</string>
+    <string name="wideMailFit">แสดงตารางกว้างทั้งหมด</string>
+    <string name="wideMailFitDesc">ย่อข้อความที่มีตารางกว้างกว่าหน้าจอทันที ปิด: ตัวอักษรมีขนาดปกติ เลื่อนตารางไปด้านข้างได้ และมีปุ่ม “พอดีความกว้าง” อยู่เหนือข้อความ</string>
     <string name="folderCleanup">ลบอีเมลของโฟลเดอร์ที่ไม่ซิงค์</string>
     <string name="folderCleanupTitle">ลบอีเมลของโฟลเดอร์ที่ไม่ซิงค์หรือไม่</string>
     <string name="folderCleanupBody">โฟลเดอร์ที่ปิดการซิงค์ ({folders}) มีอีเมล {n} ฉบับบนอุปกรณ์นี้ อีเมลจะถูกลบออกจากอุปกรณ์นี้เท่านั้น: ยังอยู่บนเซิร์ฟเวอร์ และการค้นหาบนเซิร์ฟเวอร์จะพบอีเมลเหล่านั้น ฉบับร่างและอีเมลที่มีการเปลี่ยนแปลงที่ยังไม่ได้ส่งจะถูกเก็บไว้</string>
@@ -4786,4 +4786,5 @@
     <string name="planForAll">พร้อมผู้รับ</string>
     <string name="planOffersSetting">แนะนำงานหรือการประชุม</string>
     <string name="planOffersSettingDesc">เมื่อคุณเขียนวันที่ในอีเมล เช่น 12.03 15:00</string>
+    <string name="apPresetMalachite">มาลาไคต์</string>
 </resources>

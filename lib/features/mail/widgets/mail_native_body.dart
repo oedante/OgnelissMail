@@ -50,6 +50,7 @@ import 'package:html/parser.dart' as html_parser;
 
 import '../../../core/theme/mail_page_color.dart';
 import '../../../core/utils/date_links.dart';
+import '../../../core/utils/mail_text_size.dart';
 import '../../../core/utils/date_phrase.dart';
 import '../../../core/utils/linkify.dart';
 import '../../../core/utils/quote_people.dart';
@@ -369,7 +370,7 @@ NativeMail? buildNativeMailRemote(String html, {DateContext? dates}) =>
 NativeMail? _buildBlocks(dom.Element body, String html, DateContext? dates) {
   if (SymbolFonts.mayContain(html)) SymbolFonts.mapDom(body);
 
-  final b = _Builder();
+  final b = _Builder(normalFrom: MailTextSize.bodyFrom(body));
   b.walk(body, const _Ctx());
   b.flush();
   final blocks = b.blocks;
@@ -764,6 +765,10 @@ class _Ctx {
 }
 
 class _Builder {
+  _Builder({required this.normalFrom});
+
+  /// С какого размера текст письма — обычный ([MailTextSize.bodyFrom]).
+  final double normalFrom;
   final List<NBlock> blocks = [];
   List<NSpan> _spans = [];
   _Ctx _blockCtx = const _Ctx();
@@ -1006,7 +1011,7 @@ class _Builder {
         sidesRow.add(sd);
         final bg = _parseColor(td.attributes['bgcolor']) ?? _styleColor(st, 'background-color') ?? _styleColor(st, 'background');
         final w = _dim(td.attributes['width'], st, 'width');
-        final sub = _Builder();
+        final sub = _Builder(normalFrom: normalFrom);
         var cx = _Ctx(quote: 0, align: _alignOf(td, st) ?? 0);
         if (tag == 'th') cx = cx.copy(bold: true);
         sub._blockCtx = cx;
@@ -1090,8 +1095,8 @@ class _Builder {
       case 'font':
         final fc = _parseColor(e.attributes['color']);
         if (fc != null) x = x.copy(color: fc);
-        final fs = int.tryParse(e.attributes['size']?.trim() ?? '');
-        if (fs != null) x = x.copy(size: const [0.7, 0.8, 1.0, 1.15, 1.45, 1.9, 2.6][(fs - 1).clamp(0, 6)]);
+        final fs = MailTextSize.ofFontTag(e.attributes['size']);
+        if (fs != null) x = x.copy(size: MailTextSize.shown(fs, from: normalFrom) / MailTextSize.base);
         final face = (e.attributes['face'] ?? '').toLowerCase();
         if (face.contains('courier') || face.contains('consolas') || face.contains('mono')) x = x.copy(mono: true);
     }
@@ -1122,17 +1127,22 @@ class _Builder {
     if (RegExp(r'font-style\s*:\s*italic').hasMatch(st)) x = x.copy(italic: true);
     if (RegExp(r'text-decoration[^;]*underline').hasMatch(st)) x = x.copy(underline: true);
     if (RegExp(r'text-decoration[^;]*line-through').hasMatch(st)) x = x.copy(strike: true);
-    final fsz = RegExp(r'font-size\s*:\s*(\d+(?:\.\d+)?)\s*(pt|px|em|%)').firstMatch(st);
+    final fsz = RegExp(r'font-size\s*:\s*(?:(\d+(?:\.\d+)?)\s*(pt|px|em|%)|([a-z-]+))').firstMatch(st);
     if (fsz != null) {
-      final v = double.parse(fsz.group(1)!);
-      final rel = switch (fsz.group(2)) {
-        'pt' => v * 4 / 3 / 14.67,
-        'px' => v / 14.67,
-        'em' => v,
-        _ => v / 100,
+      // Обычный текст любой программы — обычный текст приложения, как и в
+      // окне браузера ([MailTextSize]).
+      final v = double.tryParse(fsz.group(1) ?? '') ?? 0;
+      final px = switch (fsz.group(2)) {
+        'pt' => v * 4 / 3,
+        'px' => v,
+        null => MailTextSize.ofWord(fsz.group(3)!),
+        _ => null,
       };
-      // Обычный текст Outlook (11 pt) — обычный текст приложения.
-      x = x.copy(size: (fsz.group(2) == 'em' || fsz.group(2) == '%' ? x.size * rel : rel).clamp(0.7, 2.2));
+      if (px != null) {
+        x = x.copy(size: (MailTextSize.shown(px, from: normalFrom) / MailTextSize.base).clamp(0.7, 2.2));
+      } else if (fsz.group(2) != null) {
+        x = x.copy(size: (x.size * (fsz.group(2) == 'em' ? v : v / 100)).clamp(0.7, 2.2));
+      }
     }
     final ff = RegExp(r'font-family\s*:([^;]*)').firstMatch(st)?.group(1) ?? '';
     if (ff.contains('courier') || ff.contains('consolas') || ff.contains('monospace')) x = x.copy(mono: true);
@@ -1514,8 +1524,8 @@ class _MailNativeBodyState extends State<MailNativeBody> {
     final page = mailPageColor(theme);
     final fg = theme.colorScheme.onSurface;
     final link = theme.colorScheme.primary;
-    // 15 px, как в окне браузера (MailHtmlView._baseCss, 1.8.12: было 14).
-    final base = TextStyle(fontSize: 15 * widget.textScale, height: 1.4, color: fg);
+    // Как в окне браузера (MailHtmlView._baseCss).
+    final base = TextStyle(fontSize: MailTextSize.base * widget.textScale, height: 1.4, color: fg);
 
     Color? textColor(NSpan s, Color? cellBg) {
       if (s.background == null && cellBg != null) {

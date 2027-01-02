@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">Le cartelle non vengono più scaricate. Messaggi al loro interno su questo dispositivo: {n}. Eliminarli da questo dispositivo? Restano sul server e la ricerca sul server li troverà.</string>
     <string name="folderDropKeep">Mantieni</string>
     <string name="folderDropDelete">Elimina dal dispositivo</string>
-    <string name="wideMailFit">Adatta i messaggi larghi allo schermo</string>
-    <string name="wideMailFitDesc">Riduce subito i messaggi più larghi dello schermo. Disattivato: il messaggio si apre a dimensione normale, con la dimensione del testo da te scelta, e sopra compare il pulsante “Adatta alla larghezza”</string>
+    <string name="wideMailFit">Mostra per intero le tabelle larghe</string>
+    <string name="wideMailFitDesc">Riduci subito i messaggi con una tabella più larga dello schermo. Disattivato: il testo resta di dimensione normale, la tabella scorre di lato e sopra compare il pulsante «Adatta alla larghezza»</string>
     <string name="folderCleanup">Rimuovi la posta delle cartelle non sincronizzate</string>
     <string name="folderCleanupTitle">Rimuovere la posta delle cartelle non sincronizzate?</string>
     <string name="folderCleanupBody">Le cartelle con la sincronizzazione disattivata ({folders}) contengono {n} messaggi su questo dispositivo. Verranno eliminati solo da questo dispositivo: restano sul server e la ricerca sul server li troverà. Le bozze e i messaggi con modifiche non inviate vengono conservati.</string>
@@ -4813,4 +4813,5 @@
     <string name="planForAll">con i destinatari</string>
     <string name="planOffersSetting">Suggerisci attività o riunione</string>
     <string name="planOffersSettingDesc">Quando scrivi una data nel messaggio: «12 marzo», «venerdì alle 15:00»</string>
+    <string name="apPresetMalachite">Malachite</string>
 </resources>

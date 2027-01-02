@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">Klasörler artık indirilmiyor. Bu cihazda bu klasörlere ait iletiler: {n}. Bunlar bu cihazdan silinsin mi? Sunucuda kalırlar ve sunucu araması bunları bulur.</string>
     <string name="folderDropKeep">Sakla</string>
     <string name="folderDropDelete">Cihazdan sil</string>
-    <string name="wideMailFit">Geniş iletileri ekrana sığdır</string>
-    <string name="wideMailFitDesc">Ekrandan geniş iletileri hemen küçültür. Kapalıyken: ileti normal boyutta ve sizin metin boyutunuzla açılır, üstünde de “Genişliğe sığdır” düğmesi bulunur</string>
+    <string name="wideMailFit">Geniş tabloları tam göster</string>
+    <string name="wideMailFitDesc">Ekrandan geniş tablo içeren iletileri hemen küçült. Kapalıyken metin normal boyutta kalır, tablo yana kaydırılır ve iletinin üstünde “Genişliğe sığdır” düğmesi görünür</string>
     <string name="folderCleanup">Senkronize edilmeyen klasörlerdeki iletileri kaldır</string>
     <string name="folderCleanupTitle">Senkronize edilmeyen klasörlerdeki iletiler kaldırılsın mı?</string>
     <string name="folderCleanupBody">Senkronizasyonu kapalı klasörlerin ({folders}) bu cihazda {n} iletisi var. Yalnızca bu cihazdan silinecekler: sunucuda kalırlar ve sunucu araması bunları bulur. Taslaklar ve gönderilmemiş değişiklikleri olan iletiler korunur.</string>
@@ -4807,4 +4807,5 @@
     <string name="planForAll">alıcılarla</string>
     <string name="planOffersSetting">Görev veya toplantı öner</string>
     <string name="planOffersSettingDesc">İletiye tarih yazdığınızda, örneğin 12.03 15:00</string>
+    <string name="apPresetMalachite">Malakit</string>
 </resources>

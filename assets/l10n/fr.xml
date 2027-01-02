@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">Les dossiers ne sont plus téléchargés. Messages sur l’appareil : {n}. Les supprimer de l’appareil ? Ils restent sur le serveur et la recherche sur le serveur les trouvera.</string>
     <string name="folderDropKeep">Conserver</string>
     <string name="folderDropDelete">Supprimer de l’appareil</string>
-    <string name="wideMailFit">Ajuster les messages larges à l’écran</string>
-    <string name="wideMailFitDesc">Réduire tout de suite les messages plus larges que l’écran. Désactivé : le message s’ouvre à taille normale, avec votre taille de texte, et un bouton « Ajuster à la largeur » au-dessus</string>
+    <string name="wideMailFit">Afficher les tableaux larges en entier</string>
+    <string name="wideMailFitDesc">Réduire tout de suite les messages dont un tableau dépasse l’écran. Désactivé : le texte garde sa taille normale, le tableau défile sur le côté et un bouton « Ajuster à la largeur » s’affiche au-dessus</string>
     <string name="folderCleanup">Retirer le courrier des dossiers non synchronisés</string>
     <string name="folderCleanupTitle">Retirer le courrier des dossiers non synchronisés ?</string>
     <string name="folderCleanupBody">Les dossiers dont la synchronisation est désactivée ({folders}) contiennent {n} messages sur l’appareil. Ils seront supprimés de l’appareil uniquement : ils restent sur le serveur et la recherche sur le serveur les trouvera. Les brouillons et les messages avec des modifications non envoyées sont conservés.</string>
@@ -4819,4 +4819,5 @@
     <string name="planForAll">avec les destinataires</string>
     <string name="planOffersSetting">Proposer une tâche ou une réunion</string>
     <string name="planOffersSettingDesc">Quand vous écrivez une date dans un message : « 12 mars », « vendredi à 15:00 »</string>
+    <string name="apPresetMalachite">Malachite</string>
 </resources>

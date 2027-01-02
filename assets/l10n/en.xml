@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">The folders are no longer downloaded. Messages from them on this device: {n}. Delete them from this device? They stay on the server, and server search will find them.</string>
     <string name="folderDropKeep">Keep</string>
     <string name="folderDropDelete">Delete from device</string>
-    <string name="wideMailFit">Fit wide messages to the screen</string>
-    <string name="wideMailFitDesc">Shrink messages wider than the screen at once. Off: the message opens at normal size with your text size, and a “Fit to width” button above it</string>
+    <string name="wideMailFit">Show wide tables in full</string>
+    <string name="wideMailFitDesc">Shrink a message with a table wider than the screen at once. Off: text stays at normal size, the table scrolls sideways, and a “Fit to width” button appears above the message</string>
     <string name="folderCleanup">Remove mail of unsynced folders</string>
     <string name="folderCleanupTitle">Remove mail of unsynced folders?</string>
     <string name="folderCleanupBody">Folders with sync turned off ({folders}) have {n} messages on this device. They will be deleted from this device only: they stay on the server, and server search will find them. Drafts and messages with unsent changes are kept.</string>
@@ -4813,4 +4813,5 @@
     <string name="planForAll">with recipients</string>
     <string name="planOffersSetting">Suggest a task or meeting</string>
     <string name="planOffersSettingDesc">When you write a date in a message: “tomorrow”, “Friday at 3 pm”</string>
+    <string name="apPresetMalachite">Malachite</string>
 </resources>

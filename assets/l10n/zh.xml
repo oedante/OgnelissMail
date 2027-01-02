@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">这些文件夹不再下载。此设备上来自它们的邮件：{n} 封。要从此设备删除吗？它们仍保留在服务器上，通过服务器搜索可以找到。</string>
     <string name="folderDropKeep">保留</string>
     <string name="folderDropDelete">从设备删除</string>
-    <string name="wideMailFit">将宽邮件适配屏幕</string>
-    <string name="wideMailFitDesc">立即缩小比屏幕宽的邮件。关闭后：邮件按正常大小并采用您的文字大小打开，上方有“适应宽度”按钮</string>
+    <string name="wideMailFit">完整显示宽表格</string>
+    <string name="wideMailFitDesc">立即缩小含有比屏幕宽的表格的邮件。关闭时：文字保持正常大小，表格可左右滑动，邮件上方显示“适应宽度”按钮</string>
     <string name="folderCleanup">清除未同步文件夹的邮件</string>
     <string name="folderCleanupTitle">清除未同步文件夹的邮件？</string>
     <string name="folderCleanupBody">已关闭同步的文件夹（{folders}）在此设备上有 {n} 封邮件。它们只会从此设备删除：仍保留在服务器上，通过服务器搜索可以找到。草稿和有未发送更改的邮件会保留。</string>
@@ -4786,4 +4786,5 @@
     <string name="planForAll">含收件人</string>
     <string name="planOffersSetting">建议创建任务或会议</string>
     <string name="planOffersSettingDesc">当您在邮件中写到日期时，例如 12.03 15:00</string>
+    <string name="apPresetMalachite">孔雀石</string>
 </resources>

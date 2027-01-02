@@ -733,6 +733,26 @@
           try { editor.getBody().addEventListener('load', measure, true); } catch (e) {}
           try { editor.getWin().addEventListener('resize', measure); } catch (e) {}
         });
+        // Размер на панели — выбранный, а не увеличенный для показа
+        // (02.01.2027): окно масштабирует текст само, и размер из браузера
+        // получается «12 pt» вместо 11. Во сколько раз — по пробной строке.
+        editor.on('init', function () {
+          editor.editorCommands.addQueryValueHandler('FontSize', function () {
+            var body = editor.getBody();
+            var at = editor.selection.getStart(true) || body;
+            for (var n = at; n && n.style; n = n.parentNode) {
+              if (n.style.fontSize) return n.style.fontSize;
+              if (n === body) break;
+            }
+            var win = editor.getWin();
+            var probe = editor.getDoc().createElement('span');
+            probe.style.cssText = 'position:absolute;visibility:hidden;font-size:100px';
+            editor.getDoc().documentElement.appendChild(probe);
+            var k = parseFloat(win.getComputedStyle(probe).fontSize) / 100 || 1;
+            probe.remove();
+            return Math.round(parseFloat(win.getComputedStyle(at).fontSize) / k * 100) / 100 + 'px';
+          });
+        });
         editor.on('ExecCommand', fontPicked);
         editor.on('NodeChange', mixedLabels);
         // Курсор поставили в текст заново — прежнее выделение не нужно.

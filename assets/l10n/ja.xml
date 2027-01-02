@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">これらのフォルダーはダウンロードされなくなりました。このデバイス内のこれらのフォルダーのメール: {n} 件。このデバイスから削除しますか？ メールはサーバーに残り、サーバー検索で見つけられます。</string>
     <string name="folderDropKeep">残す</string>
     <string name="folderDropDelete">デバイスから削除</string>
-    <string name="wideMailFit">幅の広いメールを画面に合わせる</string>
-    <string name="wideMailFitDesc">画面より幅の広いメールをすぐに縮小します。オフの場合: メールは通常のサイズで、設定した文字サイズで開き、上部に「幅に合わせる」ボタンが表示されます</string>
+    <string name="wideMailFit">幅の広い表を全体表示</string>
+    <string name="wideMailFitDesc">画面より幅の広い表があるメールを最初から縮小します。オフの場合、文字は通常の大きさのままで、表は横にスクロールでき、メールの上に「幅に合わせる」ボタンが表示されます</string>
     <string name="folderCleanup">同期しないフォルダーのメールを削除</string>
     <string name="folderCleanupTitle">同期しないフォルダーのメールを削除しますか？</string>
     <string name="folderCleanupBody">同期をオフにしたフォルダー（{folders}）のメールが、このデバイスに {n} 件あります。メールはこのデバイスからのみ削除され、サーバーには残り、サーバー検索で見つけられます。下書きと、未送信の変更があるメールは残ります。</string>
@@ -4786,4 +4786,5 @@
     <string name="planForAll">宛先の人と一緒に</string>
     <string name="planOffersSetting">タスクや会議を提案</string>
     <string name="planOffersSettingDesc">メールに日付を書いたとき（例：12.03 15:00）</string>
+    <string name="apPresetMalachite">マラカイト</string>
 </resources>

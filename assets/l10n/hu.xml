@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">A mappák már nem töltődnek le. Az onnan származó üzenetek az eszközön: {n}. Törli őket erről az eszközről? A szerveren megmaradnak, és a szerveres keresés megtalálja őket.</string>
     <string name="folderDropKeep">Megtartás</string>
     <string name="folderDropDelete">Törlés az eszközről</string>
-    <string name="wideMailFit">Széles levelek igazítása a képernyőhöz</string>
-    <string name="wideMailFitDesc">A képernyőnél szélesebb levelek azonnali kicsinyítése. Kikapcsolva: a levél normál méretben nyílik meg, az Ön szövegméretével, fölötte pedig egy „Szélességhez igazítás” gomb jelenik meg</string>
+    <string name="wideMailFit">Széles táblázatok teljes megjelenítése</string>
+    <string name="wideMailFitDesc">A képernyőnél szélesebb táblázatot tartalmazó üzenet azonnali kicsinyítése. Kikapcsolva: a szöveg normál méretű, a táblázat oldalra görgethető, az üzenet fölött pedig az „Igazítás szélességhez” gomb látható</string>
     <string name="folderCleanup">A nem szinkronizált mappák leveleinek eltávolítása</string>
     <string name="folderCleanupTitle">Eltávolítja a nem szinkronizált mappák leveleit?</string>
     <string name="folderCleanupBody">A kikapcsolt szinkronizálású mappák ({folders}) üzenetei az eszközön: {n}. Csak erről az eszközről törlődnek: a szerveren megmaradnak, és a szerveres keresés megtalálja őket. A piszkozatok és az el nem küldött módosításokat tartalmazó üzenetek megmaradnak.</string>
@@ -4807,4 +4807,5 @@
     <string name="planForAll">a címzettekkel</string>
     <string name="planOffersSetting">Feladat vagy értekezlet javaslása</string>
     <string name="planOffersSettingDesc">Ha dátumot ír a levélbe, például 03.12. 15:00</string>
+    <string name="apPresetMalachite">Malachit</string>
 </resources>

@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">Папки больше не загружаются. На устройстве из них писем: {n}. Удалить их с устройства? На сервере письма останутся, поиск на сервере их найдёт.</string>
     <string name="folderDropKeep">Оставить</string>
     <string name="folderDropDelete">Удалить с устройства</string>
-    <string name="wideMailFit">Широкие письма — по ширине экрана</string>
-    <string name="wideMailFitDesc">Сразу уменьшать письмо, которое шире экрана. Выключено — письмо открывается в обычном масштабе, текст размера из настроек, над письмом — кнопка «По ширине экрана»</string>
+    <string name="wideMailFit">Широкие таблицы — целиком на экране</string>
+    <string name="wideMailFitDesc">Сразу уменьшать письмо с таблицей шире экрана. Выключено — текст обычного размера, таблица листается вбок, над письмом — кнопка «По ширине экрана»</string>
     <string name="folderCleanup">Очистить от несинхронизируемых писем</string>
     <string name="folderCleanupTitle">Очистить от несинхронизируемых писем?</string>
     <string name="folderCleanupBody">В папках, синхронизация которых выключена (папок: {folders}), на устройстве писем: {n}. Они будут удалены только с устройства: на сервере письма останутся, поиск на сервере их найдёт. Черновики и письма с неотправленными изменениями не удаляются.</string>
@@ -4867,4 +4867,5 @@
     <string name="planForAll">с получателями</string>
     <string name="planOffersSetting">Предлагать задачу или встречу</string>
     <string name="planOffersSettingDesc">Когда в письме написана дата: «завтра», «в пятницу в 15:00»</string>
+    <string name="apPresetMalachite">Малахит</string>
 </resources>

@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">Dosarele nu mai sunt descărcate. Mesaje din ele pe acest dispozitiv: {n}. Le ștergi de pe acest dispozitiv? Rămân pe server, iar căutarea pe server le va găsi.</string>
     <string name="folderDropKeep">Păstrează</string>
     <string name="folderDropDelete">Șterge de pe dispozitiv</string>
-    <string name="wideMailFit">Potrivește mesajele late la ecran</string>
-    <string name="wideMailFitDesc">Micșorează imediat mesajele mai late decât ecranul. Dezactivat: mesajul se deschide la dimensiunea normală, cu dimensiunea textului tău, iar deasupra apare butonul „Potrivește la lățime”</string>
+    <string name="wideMailFit">Afișează integral tabelele late</string>
+    <string name="wideMailFitDesc">Micșorează imediat mesajele cu un tabel mai lat decât ecranul. Dezactivat: textul are mărimea normală, tabelul se derulează lateral, iar deasupra apare butonul „Potrivește la lățime”</string>
     <string name="folderCleanup">Elimină mesajele din dosarele nesincronizate</string>
     <string name="folderCleanupTitle">Elimini mesajele din dosarele nesincronizate?</string>
     <string name="folderCleanupBody">Dosarele cu sincronizarea dezactivată ({folders}) conțin {n} mesaje pe acest dispozitiv. Vor fi șterse doar de pe acest dispozitiv: rămân pe server, iar căutarea pe server le va găsi. Ciornele și mesajele cu modificări netrimise sunt păstrate.</string>
@@ -4840,4 +4840,5 @@
     <string name="planForAll">cu destinatarii</string>
     <string name="planOffersSetting">Sugerează o sarcină sau o întâlnire</string>
     <string name="planOffersSettingDesc">Când scrieți o dată în mesaj, de exemplu 12.03, 15:00</string>
+    <string name="apPresetMalachite">Malachit</string>
 </resources>

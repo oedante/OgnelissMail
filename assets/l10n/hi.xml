@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">ये फ़ोल्डर अब डाउनलोड नहीं होते। इस डिवाइस पर उनके ईमेल: {n}। क्या उन्हें इस डिवाइस से मिटाना है? वे सर्वर पर बने रहते हैं और सर्वर की खोज में मिलेंगे।</string>
     <string name="folderDropKeep">रहने दें</string>
     <string name="folderDropDelete">डिवाइस से मिटाएं</string>
-    <string name="wideMailFit">चौड़े ईमेल को स्क्रीन में समाएं</string>
-    <string name="wideMailFitDesc">स्क्रीन से चौड़े ईमेल को तुरंत छोटा करें। बंद होने पर: ईमेल सामान्य आकार में आपके टेक्स्ट साइज़ के साथ खुलता है, और उसके ऊपर “चौड़ाई के अनुसार” बटन होता है</string>
+    <string name="wideMailFit">चौड़ी तालिकाएँ पूरी दिखाएँ</string>
+    <string name="wideMailFitDesc">स्क्रीन से चौड़ी तालिका वाले संदेश को तुरंत छोटा करें। बंद होने पर: पाठ सामान्य आकार में रहता है, तालिका बगल में स्क्रॉल होती है और संदेश के ऊपर “चौड़ाई के अनुसार” बटन दिखता है</string>
     <string name="folderCleanup">बिना सिंक वाले फ़ोल्डर के ईमेल हटाएं</string>
     <string name="folderCleanupTitle">बिना सिंक वाले फ़ोल्डर के ईमेल हटाएं?</string>
     <string name="folderCleanupBody">जिन फ़ोल्डर का सिंक बंद है ({folders}) उनके {n} ईमेल इस डिवाइस पर हैं। वे केवल इस डिवाइस से मिटेंगे: सर्वर पर बने रहेंगे और सर्वर की खोज में मिलेंगे। ड्राफ़्ट और बिना भेजे बदलावों वाले ईमेल रखे जाएंगे।</string>
@@ -4812,4 +4812,5 @@
     <string name="planForAll">प्राप्तकर्ताओं के साथ</string>
     <string name="planOffersSetting">कार्य या मीटिंग सुझाएँ</string>
     <string name="planOffersSettingDesc">जब आप संदेश में तारीख लिखते हैं, जैसे 12.03 15:00</string>
+    <string name="apPresetMalachite">मैलाकाइट</string>
 </resources>

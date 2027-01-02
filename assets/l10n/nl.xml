@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">De mappen worden niet meer gedownload. Berichten ervan op dit apparaat: {n}. Wil je ze van dit apparaat verwijderen? Ze blijven op de server staan en zoeken op de server vindt ze.</string>
     <string name="folderDropKeep">Behouden</string>
     <string name="folderDropDelete">Van apparaat verwijderen</string>
-    <string name="wideMailFit">Brede berichten aan het scherm aanpassen</string>
-    <string name="wideMailFitDesc">Berichten die breder zijn dan het scherm direct verkleinen. Uit: het bericht opent op normale grootte met jouw tekstgrootte, met een knop “Aanpassen aan breedte” erboven</string>
+    <string name="wideMailFit">Brede tabellen volledig tonen</string>
+    <string name="wideMailFitDesc">Berichten met een tabel die breder is dan het scherm meteen verkleinen. Uit: de tekst houdt de normale grootte, de tabel schuift opzij en boven het bericht staat de knop ‘Aanpassen aan breedte’</string>
     <string name="folderCleanup">E-mail van niet-gesynchroniseerde mappen verwijderen</string>
     <string name="folderCleanupTitle">E-mail van niet-gesynchroniseerde mappen verwijderen?</string>
     <string name="folderCleanupBody">Mappen waarvoor synchronisatie is uitgeschakeld ({folders}): berichten op dit apparaat: {n}. Ze worden alleen van dit apparaat verwijderd: ze blijven op de server staan en zoeken op de server vindt ze. Concepten en berichten met niet-verzonden wijzigingen blijven behouden.</string>
@@ -4813,4 +4813,5 @@
     <string name="planForAll">met ontvangers</string>
     <string name="planOffersSetting">Taak of vergadering voorstellen</string>
     <string name="planOffersSettingDesc">Als u een datum in een bericht schrijft: ‘12 maart’, ‘vrijdag om 15:00’</string>
+    <string name="apPresetMalachite">Malachiet</string>
 </resources>

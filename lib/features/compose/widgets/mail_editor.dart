@@ -43,6 +43,8 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/logging/app_logger.dart';
+import '../../../core/utils/mail_text_size.dart';
+import '../../mail/widgets/mail_html_view.dart' show MailHtmlView;
 import '../../../core/utils/ui_quiet.dart';
 import '../../../services/background/work_scheduler.dart';
 import '../../../widgets/common/ui_zoom.dart';
@@ -545,9 +547,10 @@ class _MailEditorState extends State<MailEditor> {
   Future<void> _build() async {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final lang = _lang(Localizations.localeOf(context).languageCode);
+    _text = _textScale(context, widget.bodyStyle);
     if (widget.usePool && MailEditorPool.supported) {
       MailEditorPool.editorOpen = true;
-      final key = MailEditorPool.keyOf(lang: lang, dark: dark, placeholder: widget.placeholder, zoom: _zoom);
+      final key = MailEditorPool.keyOf(lang: lang, dark: dark, placeholder: widget.placeholder, textZoom: _zoom * _text);
       final size = Size(MediaQuery.sizeOf(context).width * _zoom, widget.height * _zoom);
       final t = MailEditorPool.take(key, size: size);
       if (t != null) {
@@ -573,7 +576,7 @@ class _MailEditorState extends State<MailEditor> {
           'dark': dark,
           'placeholder': widget.placeholder,
           'contentCss': dark ? a.contentDark : a.content,
-          'extraCss': _contentExtraCss,
+          'extraCss': '$_contentExtraCss$_textCss',
           'imageTooltip': _imageTooltip(lang),
           'bodyStyle': widget.bodyStyle,
           'toolbarHidden': widget.toolbarHidden,
@@ -689,6 +692,24 @@ class _MailEditorState extends State<MailEditor> {
   /// письмо было того же размера, что и остальной экран.
   static double get _zoom => !kIsWeb && Platform.isAndroid ? UiZoom.current : 1.0;
 
+  /// Размер текста редактора — как у открытого письма (02.01.2027, просьба
+  /// владельца: входящие и исходящие — одинаково). Обычный текст в редакторе
+  /// — [ComposeStyle] (11 pt), у открытого письма — [MailTextSize.base];
+  /// множитель уравнивает их на экране. Письмо уходит с выбранным размером.
+  static double _textScale(BuildContext context, String bodyStyle) {
+    final pt = RegExp(r'font-size:\s*([\d.]+)pt').firstMatch(bodyStyle)?.group(1);
+    final px = (double.tryParse(pt ?? '') ?? 11) * 4 / 3;
+    return ((MailTextSize.shown(px) / px) * MailHtmlView.textScaleOf(context)).clamp(0.8, 3.0);
+  }
+
+  /// Множитель текста окна; [_build] берёт его один раз — как и тему.
+  double _text = 1;
+
+  /// iPhone: textZoom нет — масштаб текста стилем, как у письма.
+  String get _textCss => !kIsWeb && Platform.isIOS
+      ? 'html,body{-webkit-text-size-adjust:${(_text * 100).round()}% !important;}'
+      : '';
+
   /// Высота текста из редактора (в точках экрана); null — ещё не пришла.
   double? _contentHeight;
 
@@ -715,7 +736,9 @@ class _MailEditorState extends State<MailEditor> {
   }
 
   /// Настройки окна редактора (и запасного — те же).
-  static InAppWebViewSettings _settings([double? zoom]) => InAppWebViewSettings(
+  /// [textZoom] — масштаб текста окна (Android): масштаб интерфейса ×
+  /// [_textScale].
+  static InAppWebViewSettings _settings([double textZoom = 1]) => InAppWebViewSettings(
         javaScriptEnabled: true,
         javaScriptCanOpenWindowsAutomatically: false,
         supportMultipleWindows: false,
@@ -749,7 +772,7 @@ class _MailEditorState extends State<MailEditor> {
         supportZoom: false,
         builtInZoomControls: false,
         displayZoomControls: false,
-        textZoom: UiZoom.isIdentity(zoom ?? _zoom) ? 100 : ((zoom ?? _zoom) * 100).round(),
+        textZoom: (textZoom * 100).round(),
       );
 
   Future<void> _onReady(InAppWebViewController c) async {
@@ -778,7 +801,7 @@ class _MailEditorState extends State<MailEditor> {
               encoding: 'utf-8',
               baseUrl: WebUri('about:blank'),
             ),
-      initialSettings: _settings(),
+      initialSettings: _settings(_zoom * _text),
       gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
         Factory<VerticalDragGestureRecognizer>(() => VerticalDragGestureRecognizer()),
         Factory<HorizontalDragGestureRecognizer>(() => HorizontalDragGestureRecognizer()),
@@ -929,10 +952,10 @@ class MailEditorPool {
   @visibleForTesting
   static bool get debugSpareReady => _spare != null && _ready;
 
-  /// Ключ окна: язык, тема, подсказка, масштаб интерфейса (textZoom окна
+  /// Ключ окна: язык, тема, подсказка, масштаб текста (textZoom окна
   /// задаётся при создании) и список шрифтов панели (тоже).
-  static String keyOf({required String lang, required bool dark, required String placeholder, double zoom = 1}) =>
-      jsonEncode({'l': lang, 'd': dark, 'p': placeholder, 'z': (zoom * 100).round(), 'f': LetterFonts.formats});
+  static String keyOf({required String lang, required bool dark, required String placeholder, double textZoom = 1}) =>
+      jsonEncode({'l': lang, 'd': dark, 'p': placeholder, 'z': (textZoom * 100).round(), 'f': LetterFonts.formats});
 
   /// Открыт экран с редактором: второе окно в это время не готовится —
   /// не разбирать 1,3 МБ скрипта, пока человек пишет письмо.
@@ -1000,7 +1023,7 @@ class MailEditorPool {
     final cfg = jsonDecode(key) as Map<String, dynamic>;
     final dark = cfg['d'] == true;
     final lang = cfg['l'] as String? ?? 'en';
-    final zoom = ((cfg['z'] as num?) ?? 100) / 100;
+    final textZoom = ((cfg['z'] as num?) ?? 100) / 100;
     final a = await _EditorAssets.load();
     if (gen != _gen || editorOpen) return;
     // Окно с HugeRTE (1,3 МБ скрипта) — только в тихий момент: создание окна
@@ -1027,7 +1050,7 @@ class MailEditorPool {
       initialSize: size,
       initialData: InAppWebViewInitialData(
           data: page, mimeType: 'text/html', encoding: 'utf-8', baseUrl: WebUri('about:blank')),
-      initialSettings: _MailEditorState._settings(zoom),
+      initialSettings: _MailEditorState._settings(textZoom),
       // Процесс страницы упал — окно больше не годится (без обработчика
       // плагин завершает приложение).
       onRenderProcessGone: (c, detail) async {
